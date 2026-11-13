@@ -71,7 +71,14 @@ knowledge: vec![
 | Computing | 1 | 6 |
 | Biology | 1 | 6 |
 | Economics | 1 | 6 |
-| **Total** | **8** | **48** |
+| Engineering — pipeline cleaning | 1 | 12 |
+| Geophysics — utility detection | 1 | 13 |
+| Logistics — materials traceability | 1 | 7 |
+| **Total** | **11** | **80** |
+
+Industry optimisation examples that consume these libraries (exhaustive EPR search, data self-checks, closure assertion, top-5, optimum):
+`examples/industry_beam_optimize.rs`, `examples/ypf_pipeline_cleaning_optimize.rs`,
+`examples/syria_utility_detect_optimize.rs`, `examples/ypf_traceability_optimize.rs`.
 
 ---
 

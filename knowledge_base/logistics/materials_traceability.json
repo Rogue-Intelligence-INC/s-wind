@@ -1,0 +1,57 @@
+{
+  "domain": "Logistics — Materials Identification & Traceability",
+  "formulas": [
+    {
+      "id": "KEYING_ERROR_PER_CODE",
+      "name": "Manual keying error for an n-character code",
+      "latex": "e_{key}(n) = 1-(1-p_c)^n,\\ p_c = 1/300",
+      "variables": {"p_c": "Per-character keying error", "n": "Code length"},
+      "values": {"p_char": "1/300", "code_length": "12"},
+      "source": "Data-entry error literature (approx. 1 error per 300 keystrokes)"
+    },
+    {
+      "id": "BARCODE_SUBSTITUTION_ERROR",
+      "name": "Barcode substitution error",
+      "latex": "e_{scan} \\approx 1/3{,}000{,}000\\ (\\text{spec}),\\ \\approx 1/84{,}000\\ (\\text{field, incl. wrong-item scans})",
+      "variables": {},
+      "values": {"spec": "1/3000000", "field": "1/84000"},
+      "source": "AIM / GS1 symbology specifications; clinical laboratory barcode field studies (Clin Chem)"
+    },
+    {
+      "id": "RFID_INVENTORY_ACCURACY",
+      "name": "Inventory record accuracy with item-level RFID",
+      "latex": "IRA: 63\\% \\rightarrow 95\\%",
+      "variables": {"IRA": "Inventory record accuracy"},
+      "source": "Auburn University RFID Lab retail studies"
+    },
+    {
+      "id": "VISUAL_RETRIEVAL_ACCURACY",
+      "name": "Visual product recognition accuracy",
+      "latex": "R@1 \\approx 50\\%,\\ R@5 \\approx 75\\%\\ (\\text{open catalogue});\\ >95\\%\\ (\\text{restricted candidate list});\\ 85\\text{-}92\\%\\ (\\text{few-shot})",
+      "variables": {"R@k": "Recall at rank k"},
+      "values": {"r_at_1": "1/2", "r_at_5": "3/4", "restricted": "95/100", "few_shot_low": "85/100"},
+      "source": "Industrial part/product retrieval benchmarks (open-set vs order-restricted retrieval; few-shot recognition papers)"
+    },
+    {
+      "id": "CASCADE_EXPECTED_ERROR",
+      "name": "Expected error of an identification cascade",
+      "latex": "E = \\sum_i P(\\text{route}_i)\\,e_i,\\quad \\bar t = \\sum_i P(\\text{route}_i)\\,t_i",
+      "variables": {"P(route_i)": "Probability an item takes route i", "e_i": "Error on route", "t_i": "Handling time on route"},
+      "source": "Law of total probability"
+    },
+    {
+      "id": "EPCIS_EVENT_MODEL",
+      "name": "GS1 EPCIS 2.0 event dimensions",
+      "latex": "\\text{event} = (\\text{what}, \\text{when}, \\text{where}, \\text{why}, \\text{how})",
+      "variables": {},
+      "source": "GS1 EPCIS & CBV 2.0 (2022)"
+    },
+    {
+      "id": "SAP_GOODS_MOVEMENTS",
+      "name": "SAP goods movement types used for traceability",
+      "latex": "101\\ (GR\\ to\\ PO),\\ 261\\ (GI\\ to\\ order),\\ 262\\ (reversal)",
+      "variables": {},
+      "source": "SAP S/4HANA API_MATERIAL_DOCUMENT_SRV / API_INBOUND_DELIVERY_SRV documentation"
+    }
+  ]
+}

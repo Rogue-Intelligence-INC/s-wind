@@ -22,6 +22,11 @@ swind explore "1/2,1/3,1/4" --mode full
 (§1–§3, selected by `--mode`), prints the graded assessment, and with
 `--save-pending` writes surviving candidates into the KnowledgeBase
 pending-review queue (§5) — the propose → review loop through one command.
+For industry work the fixed end-to-end workflow is
+`swind pipeline <manifest.json | dir>` (`src/pipeline.rs`, see `pipelines/README.md`):
+full KB (fundamentals + OEIS b-files + Blondle + industry library) → exhaustive
+optimiser example → verified / self-loop / full + Voyager derivations → fits →
+PendingReview + KB JSON/TeX → report and optional public PDF, each stage gated.
 Other CLI verbs (`list`, `optimize`, `paper`, `batch`) are project-catalog
 utilities. The 87 binaries under `src/bin/` are archived research scripts,
 not entry points (a usage census found only 12 of them call the engine at

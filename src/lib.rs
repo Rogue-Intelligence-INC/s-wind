@@ -47,6 +47,9 @@ pub mod blondle;
 pub mod conjecture;
 pub mod conjecture_algebraic;
 pub mod search;
+pub mod pipeline;
+pub mod evidence;
+pub mod industry;
 
 // Re-export Voyager
 pub use voyager::{

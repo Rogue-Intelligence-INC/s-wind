@@ -1,5 +1,9 @@
 # Build
 target/
+studio/build/
+SwindStudio.exe
+__pycache__/
+*.pyc
 
 # IDE
 .idea/
