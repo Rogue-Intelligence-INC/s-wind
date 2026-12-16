@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "reliability",
+  "count": 3,
+  "paths": [
+    "knowledge_base/reliability/series_reliability.json",
+    "knowledge_base/reliability/parallel_redundant.json",
+    "knowledge_base/reliability/mtbf_availability.json"
+  ]
+}

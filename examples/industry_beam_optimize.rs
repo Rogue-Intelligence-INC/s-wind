@@ -65,7 +65,7 @@ fn main() {
         let dm = (mass.to_f64_lossy() - s.kgm100 as f64 / 100.0).abs() / (s.kgm100 as f64 / 100.0);
         let wx = 2.0 * s.ix as f64 / (s.h as f64 / 10.0); // h converted mm -> cm
         let dw = (wx - s.wx100 as f64 / 100.0).abs() / (s.wx100 as f64 / 100.0);
-        println!("data-check {}: mass dev {:.2}%, Wx dev {:.2}%", s.name, dm * 100.0, dw * 100.0);
+        println!("data-check {}: mass dev {:.2}%, Wx dev {:.2}%: OK", s.name, dm * 100.0, dw * 100.0);
         assert!(dm < 0.02 && dw < 0.03, "section data inconsistent: {}", s.name);
     }
 

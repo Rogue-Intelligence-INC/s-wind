@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "edu",
+  "title": "Education — discrete planning packs",
+  "note": "Separate from industry/subjects/cs. Timetable and credit grids only — not an LMS.",
+  "packs": [
+    {"id": "credit_load", "title": "Term credit load markers", "path": "knowledge_base/edu/credit_load.json", "tags": ["credits", "term"]},
+    {"id": "timetable_slots", "title": "Timetable slot cover markers", "path": "knowledge_base/edu/timetable_slots.json", "tags": ["timetable", "rooms"]},
+    {"id": "cohort_sections", "title": "Cohort section sizing", "path": "knowledge_base/edu/cohort_sections.json", "tags": ["sections", "enrollment"]}
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "kind": "subjects",
+  "note": "Science & mathematics subject packs — SEPARATE from industry sectors/. Exact SI/defined constants + classical identities only. No dual-use synthesis/pathogen/weapons content.",
+  "fields": [
+    {
+      "id": "mathematics",
+      "title": "Mathematics",
+      "subjects": [
+        {"id": "algebra_basics", "title": "Elementary algebra identities", "hint": "distributive / difference of squares"},
+        {"id": "linear_algebra", "title": "Linear algebra (matrix identities)", "hint": "det/tr/identity markers"},
+        {"id": "calculus_limits", "title": "Calculus — derivative / integral markers", "hint": "power rule markers as rationals"},
+        {"id": "probability_basics", "title": "Probability axioms (discrete)", "hint": "fair coin / Bayes markers"},
+        {"id": "statistics_basics", "title": "Descriptive statistics identities", "hint": "mean/variance relations"},
+        {"id": "discrete_math", "title": "Discrete mathematics", "hint": "binomial / modular markers"},
+        {"id": "numerical_analysis", "title": "Numerical analysis markers", "hint": "error order / π approx"},
+        {"id": "optimization_math", "title": "Mathematical optimisation markers", "hint": "convexity / KKT scope PENDING"}
+      ]
+    },
+    {
+      "id": "physics",
+      "title": "Physics",
+      "subjects": [
+        {"id": "classical_mechanics", "title": "Classical mechanics", "hint": "Newton / energy / momentum"},
+        {"id": "thermodynamics", "title": "Thermodynamics", "hint": "ideal gas / Carnot markers"},
+        {"id": "electromagnetism", "title": "Electromagnetism", "hint": "Coulomb / Ohm / Faraday markers"},
+        {"id": "waves_optics", "title": "Waves and optics", "hint": "v=fλ / Snell markers"},
+        {"id": "fluid_dynamics", "title": "Fluid dynamics", "hint": "continuity / Bernoulli markers"},
+        {"id": "statistical_mechanics", "title": "Statistical mechanics markers", "hint": "kT / equipartition markers"},
+        {"id": "quantum_markers", "title": "Quantum markers (non-operational)", "hint": "E=hf identity; no device design"},
+        {"id": "relativity_markers", "title": "Special relativity markers", "hint": "c exact; γ marker"}
+      ]
+    },
+    {
+      "id": "chemistry",
+      "title": "Chemistry",
+      "subjects": [
+        {"id": "general_chemistry", "title": "General chemistry", "hint": "mole / Avogadro / stoichiometry markers"},
+        {"id": "physical_chemistry", "title": "Physical chemistry", "hint": "Arrhenius / equilibrium K markers"},
+        {"id": "inorganic_markers", "title": "Inorganic chemistry markers", "hint": "periodic trends scope; tables PENDING"},
+        {"id": "analytical_chemistry", "title": "Analytical chemistry markers", "hint": "Beer-Lambert marker"},
+        {"id": "organic_markers", "title": "Organic chemistry markers (non-synthetic)", "hint": "nomenclature scope only; synthesis Not computed"}
+      ]
+    },
+    {
+      "id": "biology",
+      "title": "Biology",
+      "subjects": [
+        {"id": "cell_basics", "title": "Cell biology basics", "hint": "scale markers; pathways Not computed"},
+        {"id": "genetics_mendel", "title": "Mendelian genetics markers", "hint": "Punnett ratios"},
+        {"id": "ecology_basics", "title": "Ecology basics", "hint": "logistic growth marker"},
+        {"id": "biochemistry_markers", "title": "Biochemistry markers", "hint": "ATP energy marker; pathways Not computed"},
+        {"id": "physiology_markers", "title": "Physiology markers (non-clinical)", "hint": "allometric markers; clinical Not computed"}
+      ]
+    },
+    {
+      "id": "earth_science",
+      "title": "Earth science",
+      "subjects": [
+        {"id": "geology_basics", "title": "Geology basics", "hint": "density / plate scale markers"},
+        {"id": "meteorology", "title": "Meteorology markers", "hint": "ideal gas atmosphere marker"},
+        {"id": "oceanography", "title": "Oceanography markers", "hint": "hydrostatic pressure marker"},
+        {"id": "geophysics_basics", "title": "Geophysics basics", "hint": "gravity / seismic velocity markers"},
+        {"id": "hydrology", "title": "Hydrology markers", "hint": "continuity / runoff markers"}
+      ]
+    },
+    {
+      "id": "astronomy",
+      "title": "Astronomy",
+      "subjects": [
+        {"id": "celestial_mechanics", "title": "Celestial mechanics markers", "hint": "Kepler / GM markers"},
+        {"id": "stellar_markers", "title": "Stellar markers", "hint": "Wien / Stefan markers"},
+        {"id": "cosmology_markers", "title": "Cosmology markers", "hint": "H0 planning marker; surveys PENDING"}
+      ]
+    },
+    {
+      "id": "computing",
+      "title": "Computer science",
+      "subjects": [
+        {"id": "algorithms_basics", "title": "Algorithms complexity markers", "hint": "O-notation markers as rationals where listed"},
+        {"id": "information_theory", "title": "Information theory markers", "hint": "bit / entropy log2 markers"},
+        {"id": "automata_markers", "title": "Automata markers", "hint": "FSM scope; decidability Not computed"},
+        {"id": "numerical_computing", "title": "Numerical computing markers", "hint": "IEEE float scope PENDING; exact EPR preferred"}
+      ]
+    },
+    {
+      "id": "metrology",
+      "title": "Metrology & SI",
+      "subjects": [
+        {"id": "si_base_units", "title": "SI base units (2019)", "hint": "defined exact constants"},
+        {"id": "si_derived_units", "title": "SI derived unit identities", "hint": "N, J, W, Pa exact compositions"},
+        {"id": "unit_conversions", "title": "Exact unit conversions", "hint": "inch/ft/kWh identities"},
+        {"id": "codata_markers", "title": "CODATA / defined constant markers", "hint": "exact SI defining constants as rationals"}
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Materials science",
+      "subjects": [
+        {"id": "continuum_mechanics", "title": "Continuum mechanics markers", "hint": "stress/strain Hooke marker"},
+        {"id": "thermal_materials", "title": "Thermal materials markers", "hint": "expansion / conductivity markers"},
+        {"id": "phase_markers", "title": "Phase / microstructure markers", "hint": "lever rule marker; diagrams PENDING"}
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "Economics (formal)",
+      "subjects": [
+        {"id": "micro_markers", "title": "Microeconomics markers", "hint": "elasticity / CRRA markers"},
+        {"id": "macro_markers", "title": "Macro accounting markers", "hint": "Y=C+I+G+NX identity"},
+        {"id": "finance_math", "title": "Financial mathematics markers", "hint": "CRF / discount identities"}
+      ]
+    },
+    {
+      "id": "engineering_science",
+      "title": "Engineering science (fundamentals)",
+      "subjects": [
+        {"id": "statics_strength", "title": "Statics / strength markers", "hint": "equilibrium / stress markers"},
+        {"id": "heat_transfer", "title": "Heat transfer markers", "hint": "conduction / convection markers"},
+        {"id": "transport_phenomena", "title": "Transport phenomena markers", "hint": "diffusion / Reynolds markers"},
+        {"id": "control_markers", "title": "Control systems markers", "hint": "1st-order τ marker; stability PENDING"}
+      ]
+    }
+  ]
+}

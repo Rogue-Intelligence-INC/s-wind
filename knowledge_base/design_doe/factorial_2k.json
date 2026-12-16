@@ -1,0 +1,24 @@
+{
+  "domain": "2^k run-count markers (DOE)",
+  "kind": "design_doe",
+  "status": "compute",
+  "identities": [
+    {"name": "two_cubed", "lhs": "PLAN.runs", "rhs": "2 * 2 * 2"},
+    {"name": "k_is_3", "lhs": "PLAN.k", "rhs": "3"}
+  ],
+  "formulas": [
+    {
+      "id": "PLAN",
+      "name": "Full factorial size",
+      "latex": "N=2^k",
+      "values": {"k": "3", "runs": "8", "k_max": "5"},
+      "source": "k=3 ⇒ N=8. Fractional factorials and alias structures Not computed."
+    },
+    {
+      "id": "FRACTIONAL_ALIAS",
+      "name": "Fractional factorial aliasing",
+      "latex": "I=ABC",
+      "source": "Alias structures and resolution analysis are Not computed."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "logistics_net",
+  "title": "Logistics network — hub / frequency markers",
+  "note": "Discrete network planning markers. Overlaps OR/industry fleets but kept as its own category.",
+  "packs": [
+    {"id": "hub_spoke_balance", "title": "Hub-spoke flow balance", "path": "knowledge_base/logistics_net/hub_spoke_balance.json", "tags": ["hub", "spoke"]},
+    {"id": "service_frequency", "title": "Service frequency markers", "path": "knowledge_base/logistics_net/service_frequency.json", "tags": ["frequency", "lanes"]},
+    {"id": "crossdock_waves", "title": "Cross-dock wave markers", "path": "knowledge_base/logistics_net/crossdock_waves.json", "tags": ["crossdock", "waves"]}
+  ]
+}

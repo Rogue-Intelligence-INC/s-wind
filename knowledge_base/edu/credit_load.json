@@ -1,0 +1,24 @@
+{
+  "domain": "Term credit load markers (education)",
+  "kind": "edu",
+  "status": "compute",
+  "identities": [
+    {"name": "credits_sum", "lhs": "TERM.major + TERM.elective + TERM.gened", "rhs": "TERM.total"},
+    {"name": "cap_gate", "lhs": "TERM.total", "rhs": "TERM.cap"}
+  ],
+  "formulas": [
+    {
+      "id": "TERM",
+      "name": "Declared credit split",
+      "latex": "c_m+c_e+c_g\\le C_{\\max}",
+      "values": {"major": "9", "elective": "3", "gened": "3", "total": "15", "cap": "15"},
+      "source": "Planning full-time load 15. Registrar policy tables Not computed."
+    },
+    {
+      "id": "REGISTRAR_POLICY",
+      "name": "Registrar overload petitions",
+      "latex": "\\text{policy}",
+      "source": "Institutional overload / visa / athletic eligibility rules are Not computed."
+    }
+  ]
+}

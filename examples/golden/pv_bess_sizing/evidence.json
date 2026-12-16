@@ -1,0 +1,37 @@
+{
+  "baselines": [],
+  "eliminated": [
+    {
+      "count": 12,
+      "reason": "infeasible_or_dominated"
+    }
+  ],
+  "pending_scope": [],
+  "ranks": [
+    {
+      "decision": "pcs 2 MW | 4 cabinets",
+      "detail": "base BESS",
+      "gap_f": 0.0,
+      "value": "1000/1",
+      "value_f": 1000.0
+    },
+    {
+      "decision": "pcs 1 MW | 2 cabinets",
+      "detail": "smaller",
+      "gap_f": 0.05,
+      "value": "1050/1",
+      "value_f": 1050.0
+    }
+  ],
+  "reference": {
+    "case": "golden-pv_bess_sizing",
+    "decision": "pcs 2 MW | 4 cabinets",
+    "detail": "golden synthetic rank-1",
+    "evaluated": 24,
+    "feasible": 2,
+    "objective": "planning_index",
+    "unit": "index",
+    "value": "1000/1",
+    "value_f": 1000.0
+  }
+}

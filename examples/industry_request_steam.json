@@ -1,0 +1,18 @@
+{
+  "customer_id": "cust-maple-demo",
+  "case_id": "steam-brampton-001",
+  "title": "Food-plant steam electrification screening",
+  "brief": "Replace natural-gas steam boilers with electric boilers and high-temperature heat pumps; need ASME pressure-equipment scope and EPA CO2 accounting for Ontario food processing.",
+  "prefer_standards": ["ASME_BPVC", "EPA_40CFR98_C1"],
+  "tags": ["steam", "electrification"],
+  "labels": {
+    "plant": "brampton",
+    "line": "sanitation-wash",
+    "engagement": "screening"
+  },
+  "params": [
+    { "name": "steam_psig", "value": "110", "unit": "psig", "status": "published specification or quote", "source": "process requirement" }
+  ],
+  "objective": { "name": "annualised_cost", "sense": "minimize", "unit": "CAD/a" },
+  "alternatives": 0
+}

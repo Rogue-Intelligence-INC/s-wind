@@ -1,0 +1,31 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-steam_electrification",
+  "title": "Golden — Industrial steam / hot-water electrification",
+  "brief": "Golden evidence→assemble for pack steam_electrification (ASME I/IV/VIII scope triage, EPA CO2 factor, Legionella supply setpoint; CRN/registration and refrigerant codes PENDING.).",
+  "prefer_standards": [
+    "ASME_BPVC",
+    "CSA_B51_ONTARIO",
+    "ASHRAE_G12_LEGIONELLA",
+    "EPA_40CFR98_C1",
+    "CSA_B52_ASHRAE_15_34"
+  ],
+  "tags": [
+    "steam",
+    "electrification",
+    "food_process",
+    "heat_pump",
+    "boiler"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "steam_electrification"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

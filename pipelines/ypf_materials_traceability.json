@@ -2,8 +2,12 @@
   "project": "ypf_materials_traceability",
   "title": "YPF Materials Traceability — identification cascade design",
   "output_dir": "../ypf-traceability/swind_run",
-  "libraries": ["knowledge_base/logistics/materials_traceability.json"],
-  "optimizer": { "example": "ypf_traceability_optimize" },
+  "libraries": [
+    "knowledge_base/logistics/materials_traceability.json"
+  ],
+  "optimizer": {
+    "example": "ypf_traceability_optimize"
+  },
   "verify": [
     {
       "name": "keying_no_error_probability",
@@ -12,38 +16,95 @@
     }
   ],
   "fit": [
-    { "name": "vaca_muerta_lag_yoy", "data": "../ypf-traceability/swind/fit_lag_yoy.json", "grid": 60 },
-    { "name": "vaca_muerta_lag_ma3_yoy", "data": "../ypf-traceability/swind/fit_lag_ma3_yoy.json", "grid": 60 }
+    {
+      "name": "vaca_muerta_lag_yoy",
+      "data": "../ypf-traceability/swind/fit_lag_yoy.json",
+      "grid": 60
+    },
+    {
+      "name": "vaca_muerta_lag_ma3_yoy",
+      "data": "../ypf-traceability/swind/fit_lag_ma3_yoy.json",
+      "grid": 60
+    }
   ],
   "evidence": {
-    "factors": ["7/10", "13/10"],
+    "factors": [
+      "9/10",
+      "11/10"
+    ],
     "scenarios": [
-      { "name": "devices within the 35 % pilot line (USD 7,000), integration tooling paid from the integration line", "set": { "fixed_integration_tooling_usd": "0", "capex_budget_usd": "7/20" } },
-      { "name": "operators 50 % slower on every manual step", "set": { "order_list_pick_s": "3/2", "top5_pick_s": "3/2", "storekeeper_search_s": "3/2", "dimension_reject_review_s": "3/2" } },
-      { "name": "dimension check rejects only half the confusable candidates", "set": { "dimension_check_rejection": "5/8" } }
+      {
+        "name": "devices within the 35 % pilot line (USD 7,000), integration tooling paid from the integration line",
+        "set": {
+          "fixed_integration_tooling_usd": "0",
+          "capex_budget_usd": "7/20"
+        }
+      },
+      {
+        "name": "operators 50 % slower on every manual step",
+        "set": {
+          "order_list_pick_s": "3/2",
+          "top5_pick_s": "3/2",
+          "storekeeper_search_s": "3/2",
+          "dimension_reject_review_s": "3/2"
+        }
+      },
+      {
+        "name": "dimension check rejects only half the confusable candidates",
+        "set": {
+          "dimension_check_rejection": "5/8"
+        }
+      },
+      {
+        "name": "no reliable detection of missing correct top-5 candidate",
+        "set": {
+          "top5_miss_escalation": "0"
+        }
+      }
     ],
     "claims": [
-      { "claim": "Barcode field read error about 1 in 84,000", "status": "third-party measured", "basis": "published field studies of 1D/2D scanning" },
-      { "claim": "Manual keying error 1 − (299/300)^n for an n-character code", "status": "third-party measured", "basis": "published data-entry error rates (about 1 in 300 keystrokes)" },
-      { "claim": "Visual retrieval R@1 50 % / R@5 75 % on an open catalogue, 95 % within the order list", "status": "third-party measured", "basis": "public retrieval benchmarks on industrial-part datasets, not on YPF materials" },
-      { "claim": "8.1 s per item, 0.53 % error and 93 % automation in the reference case", "status": "model prediction", "basis": "cascade model with declared handling times (section 6); measured in pilot weeks 2–8" },
-      { "claim": "Hardware and tooling costs", "status": "to be validated", "basis": "planning prices; vendor quotes required" }
+      {
+        "claim": "The declared reference decision and time/error figures",
+        "status": "model prediction",
+        "basis": "Recomputed cascade includes an explicit 0.8 assumed chance of escalating a top-5 miss; never measured on YPF material."
+      },
+      {
+        "claim": "Handling times, human error rates, visual recall and device costs transfer to YPF",
+        "status": "to be validated",
+        "basis": "Illustrative planning inputs; no YPF labelled dataset, field benchmarks or supplier quotations."
+      }
     ],
     "boundaries": [
+      "Release review 2026-11-16: computational prototype only. Applicant reports no relevant field tests, implementation partner or delivery track record. No integrated TRL 4/5/7 or ability to execute a field pilot is claimed.",
       "The implementing organisation (proposal section 7) must be named, with its SAP/WMS integration and warehouse deployment record; YPF requires demonstrated technical, operational and financial capacity.",
       "Device spend must fit the pilot budget line; the named scenario in section 7 shows which cascade is optimal with USD 7,000 of devices.",
       "Enrolment of reference photos and dimensions for the pilot materials is done on site with YPF stock.",
-      "YPF provides SAP staging access, a receiving dock and returns area, and real receipts for the pilot.",
-      "Accuracy figures become performance claims only after the pilot measures them on YPF materials."
+      "Any proposed YPF contribution requires agreement; it may include SAP staging access, a receiving dock and returns area, and real receipts for the pilot.",
+      "Accuracy figures become performance claims only after the pilot measures them on YPF materials.",
+      "Conditional expected error is not a calibrated per-item confidence threshold. Shadow mode and human validation precede any posting.",
+      "All comparisons are illustrative policies under identical model inputs; no YPF baseline was observed.",
+      "The demand-lag fits are descriptive and not evidence of forecasting performance or field validation."
     ],
-    "annex": { "markdown": "../ypf-traceability/EVIDENCE_ANNEX.md", "pdf": "../ypf-traceability/YPF_Materials_Traceability_Evidence_Annex.pdf" }
+    "annex": {
+      "markdown": "../ypf-traceability/EVIDENCE_ANNEX.md",
+      "pdf": "../ypf-traceability/YPF_Materials_Traceability_Evidence_Annex.pdf"
+    }
   },
   "publish": {
     "markdown": "../ypf-traceability/PROPOSAL.md",
     "pdf": "../ypf-traceability/YPF_Materials_Traceability_Proposal.pdf",
-    "renderer": "../utils/md2pdf.py",
-    "forbidden_terms": ["s-wind", "swind", "s_wind"],
+    "renderer": "../outputs/ypf-undp-review-20261116/render_review.py",
+    "forbidden_terms": [
+      "s-wind",
+      "swind",
+      "s_wind"
+    ],
     "collect_to": "../deliverables",
-    "extra": [ { "markdown": "../ypf-traceability/SOURCES.md", "pdf": "../ypf-traceability/YPF_Materials_Traceability_Sources.pdf" } ]
+    "extra": [
+      {
+        "markdown": "../ypf-traceability/SOURCES.md",
+        "pdf": "../ypf-traceability/YPF_Materials_Traceability_Sources.pdf"
+      }
+    ]
   }
 }

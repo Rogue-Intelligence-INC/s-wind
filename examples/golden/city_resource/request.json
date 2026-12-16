@@ -1,0 +1,24 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-city_resource",
+  "title": "Golden — Municipal crew allocation",
+  "brief": "Golden evidence→assemble for pack city_resource (Allocate limited crews across demand areas (planning model).).",
+  "prefer_standards": [],
+  "tags": [
+    "city",
+    "311",
+    "crew",
+    "municipal"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "city_resource"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

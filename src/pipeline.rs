@@ -2,7 +2,9 @@
 //!
 //! Stages (each one is a hard gate; any failure stops the run with a non-zero exit code):
 //!   1. Knowledge base   fundamentals + OEIS b-files (data/oeis) + Blondle complete + industry libraries
-//!   2. Optimisation     industry exhaustive example (EPR); requires exit 0, a closure certificate and an OPTIMUM line
+//!                       (Not-computed formulas → PendingReview, never Verified)
+//!   2. Optimisation     industry exhaustive example (EPR); exit 0, closure, OPTIMUM; data-check OK/PENDING protocol;
+//!                       every Not-computed library id acknowledged PENDING (via Library::announce)
 //!   3. Baseline         current practice scored under the same model (evidence protocol, `crate::evidence`);
 //!                       the optimum must not be worse than any feasible baseline
 //!   4. Sensitivity      reference case recomputed with every declared parameter scaled (and named scenarios)
@@ -17,6 +19,7 @@
 //! directory of the optimiser (industry examples write their own outputs relative to it).
 
 use crate::blondle::BlondleBundle;
+use crate::compliance::{self, ClaimView};
 use crate::interface::{ExperimentConfig, ExperimentRunner, SignalBuilder};
 use crate::knowledge::oeis::OeisLoader;
 use crate::knowledge::{storage, KnowledgeBase, KnowledgeStatus, PhysicalLaw, PhysicsDomain, Variable};
@@ -71,8 +74,6 @@ pub struct Scenario { pub name: String, pub set: std::collections::BTreeMap<Stri
 
 #[derive(Deserialize)]
 pub struct Claim { pub claim: String, pub status: String, #[serde(default)] pub basis: String }
-
-const CLAIM_STATUSES: &[&str] = &["measured by us", "third-party measured", "published specification or quote", "model prediction", "to be validated"];
 
 #[derive(Deserialize)]
 pub struct Optimizer { pub example: String, #[serde(default)] pub args: Vec<String> }
@@ -173,6 +174,7 @@ fn build_kb(m: &Manifest, log: &mut String) -> Result<(KnowledgeBase, String), S
     let blondle_laws = kb.physical_laws.len() - laws_before;
 
     let mut lib_entries = 0usize;
+    let mut not_computed_n = 0usize;
     let mut seen = std::collections::HashSet::new();
     for lib in &m.libraries {
         let path = resolve(lib);
@@ -184,6 +186,13 @@ fn build_kb(m: &Manifest, log: &mut String) -> Result<(KnowledgeBase, String), S
                 return Err(format!("library entry {} lacks latex or source", f.id));
             }
             if !seen.insert(f.id.clone()) { return Err(format!("duplicate library id {}", f.id)); }
+            // Scope-only notes ("Not computed") must not enter the KB as Verified laws.
+            let status = if compliance::source_not_computed(&f.source) {
+                not_computed_n += 1;
+                KnowledgeStatus::PendingReview
+            } else {
+                KnowledgeStatus::Verified
+            };
             kb.physical_laws.push(PhysicalLaw {
                 id: format!("industry::{}", f.id),
                 name: f.name,
@@ -193,14 +202,14 @@ fn build_kb(m: &Manifest, log: &mut String) -> Result<(KnowledgeBase, String), S
                 variables: f.variables.into_iter().map(|(k, v)| Variable {
                     symbol: k, name: v.as_str().unwrap_or_default().to_string(), unit: None }).collect(),
                 source: f.source,
-                status: KnowledgeStatus::Verified,
+                status,
             });
             lib_entries += 1;
         }
     }
     let detail = format!(
-        "fundamentals ({} known sequences) + OEIS b-files {} loaded / {} new sequences + Blondle complete ({} laws) + industry library {} entries from {} file(s); KB total: {} sequences, {} laws, {} theorems",
-        base_seq, n_bfiles, n_oeis_added, blondle_laws, lib_entries, m.libraries.len(),
+        "fundamentals ({} known sequences) + OEIS b-files {} loaded / {} new sequences + Blondle complete ({} laws) + industry library {} entries from {} file(s) ({} not computed → PendingReview); KB total: {} sequences, {} laws, {} theorems",
+        base_seq, n_bfiles, n_oeis_added, blondle_laws, lib_entries, m.libraries.len(), not_computed_n,
         kb.known_sequences.len(), kb.physical_laws.len(), kb.theorems.len());
     let _ = writeln!(log, "[1] {}", detail);
     Ok((kb, detail))
@@ -233,11 +242,30 @@ fn parse_evidence(stdout: &str) -> Evidence {
 fn s<'a>(v: &'a Value, k: &str) -> &'a str { v[k].as_str().unwrap_or("") }
 fn f(v: &Value, k: &str) -> Option<f64> { v[k].as_f64() }
 
+/// Evidence accounting: every evaluated configuration is either feasible or eliminated for a reason.
+fn evidence_partition(ev: &Evidence) -> Result<(), String> {
+    let r = ev.reference.as_ref().ok_or("optimiser reported no reference case")?;
+    let evaluated = r["evaluated"].as_u64().ok_or("reference missing evaluated count")?;
+    let feasible = r["feasible"].as_u64().ok_or("reference missing feasible count")?;
+    if feasible > evaluated {
+        return Err(format!("evidence count contradiction: feasible {} > evaluated {}", feasible, evaluated));
+    }
+    let elim: u64 = ev.eliminated.iter().map(|e| e["count"].as_u64().unwrap_or(0)).sum();
+    if evaluated != feasible.saturating_add(elim) {
+        return Err(format!(
+            "evidence count contradiction: evaluated {} != feasible {} + eliminated {} (partition broken)",
+            evaluated, feasible, elim
+        ));
+    }
+    Ok(())
+}
+
 /// Stage 3: current practice scored under the same model; the optimum must not be worse than any feasible baseline.
 fn baseline_stage(ev: &Evidence) -> Result<String, String> {
     let r = ev.reference.as_ref().ok_or("optimiser reported no reference case")?;
     if r["decision"].is_null() { return Err("reference case has no feasible configuration".into()); }
     if ev.baselines.is_empty() { return Err("optimiser reported no baseline (current practice)".into()); }
+    evidence_partition(ev)?;
     let unit = s(r, "unit");
     let mut parts = Vec::new();
     for b in &ev.baselines {
@@ -304,9 +332,11 @@ fn md_cell(t: &str) -> String { t.replace('|', "/").replace('\n', " ") }
 fn evidence_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence, sens: &[SensRow], opt_detail: &str, lib_lines: &[String], out: &Path) -> Result<String, String> {
     let r = ev.reference.as_ref().ok_or("no reference case")?;
     if ev.ranks.is_empty() { return Err("optimiser reported no ranked alternatives".into()); }
-    for c in &cfg.claims {
-        if !CLAIM_STATUSES.contains(&c.status.as_str()) { return Err(format!("claim '{}' has status '{}', expected one of {:?}", c.claim, c.status, CLAIM_STATUSES)); }
-    }
+    let not_computed = library_not_computed_ids(m)?;
+    let views: Vec<ClaimView<'_>> = cfg.claims.iter().map(|c| ClaimView {
+        claim: &c.claim, status: &c.status, basis: &c.basis,
+    }).collect();
+    compliance::validate_claims(&views, &not_computed)?;
     let unit = s(r, "unit");
     let base_v = f(r, "value_f").unwrap_or(f64::NAN);
     let base_dec = s(r, "decision");
@@ -329,7 +359,7 @@ fn evidence_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence, sens: &[SensRo
     let _ = writeln!(md, "- **Not proved:** that the physical models, equipment performance figures and prices are right. They are listed in section 6 with their sources, tested in section 7, and classified in section 8.");
     let _ = writeln!(md, "- **Who did what:** the constraint model, design space and input values were written by the engineering team from the cited sources; the engine evaluates the whole space exactly, certifies completeness, runs the data self-checks and ranks the results.");
     if !lib_lines.is_empty() {
-        let _ = writeln!(md, "- **Industry library:** the physical constants were read from the library file and bound into the model. The run stops if a constant is missing or disagrees with the model. {}", lib_lines.join("; "));
+        let _ = writeln!(md, "- **Industry library:** the physical constants were read from the library file and bound into the model. The run stops if a constant is missing or disagrees with the model. Formulas whose source says Not computed stay PendingReview and must be acknowledged as PENDING data-checks — they are never treated as verified compliance. {}", lib_lines.join("; "));
     }
     let _ = writeln!(md);
 
@@ -405,6 +435,22 @@ fn evidence_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence, sens: &[SensRo
         ev.params.len(), ev.ranks.len(), ev.eliminated.len(), ev.baselines.len(), sens.len(), cfg.claims.len(), fp))
 }
 
+/// Collect formula ids whose library source says Not computed (for honesty gates).
+fn library_not_computed_ids(m: &Manifest) -> Result<Vec<String>, String> {
+    let mut ids = Vec::new();
+    for lib in &m.libraries {
+        let path = resolve(lib);
+        let text = fs::read_to_string(&path).map_err(|e| format!("library {}: {}", path.display(), e))?;
+        let lf: LibFile = serde_json::from_str(&text).map_err(|e| format!("library {} schema: {}", path.display(), e))?;
+        for f in lf.formulas {
+            if compliance::source_not_computed(&f.source) {
+                ids.push(f.id);
+            }
+        }
+    }
+    Ok(ids)
+}
+
 /// Stage 2: build and run the industry optimiser; gate on exit code, closure certificate and optimum.
 fn run_optimizer(m: &Manifest, out: &Path) -> Result<(String, Vec<String>, String), String> {
     let b = Command::new(cargo()).current_dir(root())
@@ -422,8 +468,9 @@ fn run_optimizer(m: &Manifest, out: &Path) -> Result<(String, Vec<String>, Strin
     if !o.status.success() { return Err(format!("optimiser exited with {} (data-check or closure assertion failed?)", o.status)); }
     let closure = stdout.lines().find(|l| l.starts_with("Closure:")).map(str::to_string)
         .ok_or("optimiser printed no closure certificate")?;
-    let checks = stdout.lines().filter(|l| l.starts_with("data-check")).count();
-    if checks == 0 { return Err("optimiser printed no data self-check".into()); }
+    let (ok_n, pending_n) = compliance::summarise_data_checks(&stdout)?;
+    let not_computed = library_not_computed_ids(m)?;
+    compliance::require_not_computed_ack(&stdout, &not_computed)?;
     let optima: Vec<String> = stdout.lines().filter(|l| !l.starts_with("EVIDENCE ") && (l.trim_start().starts_with("OPTIMUM") || l.contains("optimum "))).map(|l| l.trim().to_string()).collect();
     let space = stdout.lines().find(|l| l.starts_with("Exhaustive search")).unwrap_or("").to_string();
     if optima.is_empty() { return Err("optimiser reported no optimum".into()); }
@@ -433,7 +480,7 @@ fn run_optimizer(m: &Manifest, out: &Path) -> Result<(String, Vec<String>, Strin
             return Err(format!("optimiser did not bind industry library {} (missing library-check)", lib));
         }
     }
-    Ok((format!("{} | {} | {} data self-checks passed", space, closure, checks), optima, stdout))
+    Ok((format!("{} | {} | {} data-check OK, {} PENDING (scope-only)", space, closure, ok_n, pending_n), optima, stdout))
 }
 
 struct VerifyRow { name: String, verified: String, grade: String, loop_status: String, full_status: String, formula: String, expect_ok: Option<bool>, queued: Option<String> }

@@ -56,12 +56,12 @@ Across calls, Fate **remembers**: every processed signal joins a cross-domain po
 
 | Capability | Status |
 |---|---|
-| Exact rational arithmetic (EPR) | Fuzz-tested against a Python big-integer oracle: 2,675 cases, zero failures (one boundary bug at 2¹²⁷ disclosed in appendix; fix designed) |
+| Exact rational arithmetic (EPR) | Fuzz-tested against a Python big-integer oracle: 2,675 cases, zero failures; `[2¹²⁷, 2¹²⁸)` `divmod` boundary bug fixed and regression-tested |
 | Algebraic pattern fitting | Six-method algebraic search + pattern classes fit correctly across the probe suite (arithmetic / geometric / recurrence / polynomial / reciprocal / periodic) |
 | Known-sequence recognition | 129 built-in sequences recognized instantly, never counted as discoveries |
 | Continued exploration | Prime-gap signal: 16 rounds / 15 transforms before settling; exhausted signals are declared MYSTERY with the tested hypothesis space reported |
 | Candidate & review tracks | Fate candidate pool (auto-archived, promotable at confidence ≥ 0.8 with support ≥ 3); through the single entry point, surviving candidates now land in the KnowledgeBase `PendingReview` queue (`swind explore --save-pending`, verified end-to-end) — in-engine automatic wiring remains milestone M1 |
-| Deterministic & self-contained | 56/56 unit tests pass from a clean clone; fixed-seed evaluation is bit-reproducible |
+| Deterministic & self-contained | 59/59 unit tests pass from a clean clone; fixed-seed evaluation is bit-reproducible |
 
 ---
 
@@ -156,13 +156,13 @@ S-wind is closed-source, licensed commercially:
 
 ## Appendix — Known Limitations (full disclosure)
 
-1. `ExtendedInt` division/display bug for values in [2¹²⁷, 2¹²⁸) (affects EPR factorials ≥ 34!); root-caused, fix designed (M3).
+1. ~~`ExtendedInt` division/display bug for values in [2¹²⁷, 2¹²⁸)~~ — **fixed**: `divmod` fast path gated on `bits() <= 127`; long-division signs restored; industry-audit product repro + boundary regressions green.
 2. Cross-domain verification branches on formula strings and extrapolates self-generated points; structured rewrite with true holdout is M2.
 3. Known-sequence matching lacks a minimum-length guard (empty/short signals can match vacuously); fix queued with M2.
 4. Self-loop explores by transformation only; formula-based signal extension described in a 2026-01 internal experiment is not wired in current code, and that experiment's results are not reproducible on HEAD — not claimed here.
 5. Space "containers" are per-discovery metadata records, not persistent contexts (persistence is M1); the integrated `full_exploration` path converts EPR → i128 for Voyager/Space and degrades silently beyond i128.
 
-*Reproducibility: clone this repository, run `cargo test --release` (56/56). Runtime specification: `ARCHITECTURE.md`. Every number in this deck traces to a test, a probe, or a shipped binary.*
+*Reproducibility: clone this repository, run `cargo test --lib` (59/59). Runtime specification: `ARCHITECTURE.md`. Every number in this deck traces to a test, a probe, or a shipped binary.*
 
 ---
 

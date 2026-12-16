@@ -61,6 +61,16 @@ fn main() {
             };
             std::process::exit(s_wind::pipeline::run(manifest));
         },
+        "industry" => run_industry(&args[2..]),
+        "subjects" => run_subjects(&args[2..]),
+        "export" => run_export(&args[2..]),
+        "ai-host" => run_ai_host(&args[2..]),
+        "evidence" => run_evidence(&args[2..]),
+        "ingest" => run_ingest(&args[2..]),
+        "cs" | "or" | "data" | "quality" | "edu" | "finance_ops" | "reliability"
+        | "logistics_net" | "design_doe" | "climate_acct" => {
+            run_kb_category(args[1].as_str(), &args[2..])
+        }
         "optimize" => {
             let project_id = args.get(3).map(|s| s.as_str()).unwrap_or("A1");
             run_optimize(project_id);
@@ -93,6 +103,45 @@ fn print_help() {
     println!("  pipeline <manifest.json> Fixed end-to-end workflow: full KB (fundamentals+OEIS+Blondle+industry library)");
     println!("                           -> industry exhaustive optimiser -> verified/self-loop/full + Voyager derivations");
     println!("                           -> optional fits -> PendingReview, KB JSON + TeX -> report (+ optional public PDF)");
+    println!("  industry packs           List industry packs (standards-first catalog)");
+    println!("  industry standards       List standard ids the catalog knows");
+    println!("  industry library check [path|all]");
+    println!("                           Self-test computation plug-ins (bind all keys + identities)");
+    println!("  industry route <req.json> Route request (must include customer_id) → solve plan(s), K alternatives");
+    println!("  industry assemble <req.json> <evidence.json>");
+    println!("                           [--out run.json] [--md out.md] [--dir out_dir/]");
+    println!("                           multi-channel delivery: json + md + excel CSV + scene_3d + AI context");
+    println!("  industry batch [--out-dir DIR] [--include-sensitive]");
+    println!("                           Synthetic delivery once per taxonomy industry (skips sensitive by default)");
+    println!("  industry golden [--out-dir DIR] [--evidence-dir DIR]");
+    println!("                           Evidence→assemble→dir for every compute pack (+ PENDING/provenance)");
+    println!("  ai-host --dir <delivery/> --ask \"...\"");
+    println!("                           Deterministic host: tools + verify_pending");
+    println!("  ai-host --dir <d> --ask \"...\" --llm [--write-request p|--read-response p]");
+    println!("                           Optional OpenAI-compatible LLM (env SWIND_LLM_*) + gate");
+    println!("  ai-host --dir <delivery/> --tool <name> [--arg val]");
+    println!("  evidence capture --example <name> [--out evidence.json]");
+    println!("                           Capture EVIDENCE lines from cargo example → package");
+    println!("  ingest --dir <delivery/> [--geojson f] [--activity f.csv] [--wms f.csv]");
+    println!("                           Generic site overlay (CRS / activity / scans)");
+    println!("  subjects list            Science markers ONLY (not compute packs — see CATEGORIES.md)");
+    println!("  subjects check           Self-test all knowledge_base/subjects/** packs");
+    println!("  <category> list|check    cs|or|data|quality|edu|finance_ops|reliability|");
+    println!("                           logistics_net|design_doe|climate_acct");
+    println!("  export list-profiles     Domain → channels + industry software + AI mode");
+    println!("  export profile --pack <id>");
+    println!("                           Show output profile for one pack");
+    println!("  export all --pack <id> [--dir out/] [--channels a,b]");
+    println!("                           Full multi-channel delivery (drawings/3D/Excel/integrations/AI)");
+    println!("  export drawings --pack <id> [--dir out/]");
+    println!("                           Alias of export all (demo bundle)");
+    println!("  export connectors --pack <id> [--dir out/]");
+    println!("                           Industry-software + AI host scaffolds under integrations/");
+    println!("  export from-evidence --pack <id> --evidence <json> [--dir out/] [--channels a,b]");
+    println!("  (SaaS / inf-vein)  python -m swind_sdk serve | install-inf-vein   # see sdk/");
+    println!("                           Build delivery from evidence ranks (not demo stub)");
+    println!("  export verify-pending --answer <text> --pending id1,id2");
+    println!("                           Check AI answer does not upgrade PENDING");
     println!("  list                     List all available projects");
     println!("  optimize --project <ID>  Run optimization for a project");
     println!("  paper --project <ID> --format <md|tex|all>");
@@ -103,6 +152,1138 @@ fn print_help() {
     println!("  cargo run --release --bin swind optimize --project A1");
     println!("  cargo run --release --bin swind paper --project A1 --format all");
     println!("  cargo run --release --bin swind batch");
+}
+
+fn run_export(args: &[String]) {
+    let Some(cmd) = args.first().map(|s| s.as_str()) else {
+        println!("Usage: swind export list-profiles | profile | all | drawings | connectors | from-evidence | verify-pending");
+        std::process::exit(2);
+    };
+    match cmd {
+        "list-profiles" => {
+            println!("domain\tchannels (summary)\tai_mode\tsoftware");
+            for pack in [
+                "steam_electrification",
+                "utility_detection",
+                "factory_cutting",
+                "materials_traceability",
+                "parallel_speedup",
+                "city_resource",
+                "batch_window_etl",
+                "xbar_limits",
+                "timetable_slots",
+                "crf_annuity",
+                "series_reliability",
+                "hub_spoke_balance",
+                "factorial_2k",
+                "grid_factor",
+            ] {
+                let p = s_wind::product::profile_for_pack(pack);
+                let soft: Vec<&str> = p.software.iter().map(|s| s.id).collect();
+                println!(
+                    "{}\t{}\t{}\t{}",
+                    p.domain,
+                    p.channels.join(","),
+                    p.ai_mode,
+                    soft.join(",")
+                );
+            }
+            println!("\nall domains: {}", s_wind::product::all_domain_ids().join(", "));
+        }
+        "profile" => {
+            let flags = export_parse_flags(args);
+            let pack_id = flags.pack.unwrap_or_else(|| "steam_electrification".into());
+            let p = s_wind::product::profile_for_pack(&pack_id);
+            println!("{}", serde_json::to_string_pretty(&p).unwrap_or_default());
+        }
+        "all" | "drawings" => {
+            let flags = export_parse_flags(args);
+            let pack_id = flags.pack.unwrap_or_else(|| "steam_electrification".into());
+            let dir = flags.dir.unwrap_or_else(|| "target/swind_export".into());
+            let bundle = demo_bundle_for_pack(&pack_id);
+            write_export_delivery(cmd, &pack_id, &dir, &bundle, flags.channels.as_ref());
+        }
+        "from-evidence" => {
+            let flags = export_parse_flags(args);
+            let pack_id = flags.pack.unwrap_or_else(|| "steam_electrification".into());
+            let dir = flags.dir.unwrap_or_else(|| "target/swind_export".into());
+            let Some(ev_path) = flags.evidence else {
+                eprintln!("export from-evidence requires --evidence <json>");
+                std::process::exit(2);
+            };
+            let text = std::fs::read_to_string(&ev_path).unwrap_or_else(|e| {
+                eprintln!("read {}: {}", ev_path, e);
+                std::process::exit(1);
+            });
+            let evidence: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| {
+                eprintln!("parse evidence: {}", e);
+                std::process::exit(1);
+            });
+            let bundle = bundle_from_evidence_export(&pack_id, &evidence);
+            write_export_delivery("from-evidence", &pack_id, &dir, &bundle, flags.channels.as_ref());
+        }
+        "connectors" => {
+            let flags = export_parse_flags(args);
+            let pack_id = flags.pack.unwrap_or_else(|| "steam_electrification".into());
+            let dir = flags.dir.unwrap_or_else(|| "target/swind_connectors".into());
+            let bundle = demo_bundle_for_pack(&pack_id);
+            let delivery = s_wind::product::deliver_bundle(&bundle);
+            let root = std::path::Path::new(&dir);
+            std::fs::create_dir_all(root.join("integrations")).unwrap_or(());
+            let mut n = 0usize;
+            for a in &delivery.channels.integrations.artifacts {
+                let path = root.join(&a.path);
+                if let Some(parent) = path.parent() {
+                    let _ = std::fs::create_dir_all(parent);
+                }
+                if let Err(e) = std::fs::write(&path, &a.body) {
+                    eprintln!("write {}: {}", a.path, e);
+                    std::process::exit(1);
+                }
+                println!("  [{}] {}", a.format, a.path);
+                n += 1;
+            }
+            let _ = std::fs::write(
+                root.join("profile.json"),
+                serde_json::to_string_pretty(&delivery.channels.profile).unwrap_or_default(),
+            );
+            println!(
+                "export connectors: pack={} domain={} files={}",
+                pack_id, delivery.channels.profile.domain, n
+            );
+        }
+        "verify-pending" => {
+            let flags = export_parse_flags(args);
+            let answer = flags.answer.unwrap_or_default();
+            if answer.is_empty() {
+                eprintln!("export verify-pending requires --answer \"...\"");
+                std::process::exit(2);
+            }
+            let pending: Vec<String> = flags
+                .pending
+                .unwrap_or_default()
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            let res = s_wind::product::verify_pending(&answer, &pending);
+            println!("{}", serde_json::to_string_pretty(&res).unwrap_or_default());
+            if !res.ok {
+                std::process::exit(1);
+            }
+        }
+        _ => {
+            println!("Unknown export subcommand: {}", cmd);
+            println!("Usage: swind export list-profiles | profile | all | drawings | connectors | from-evidence | verify-pending");
+            std::process::exit(2);
+        }
+    }
+}
+
+struct ExportFlags {
+    pack: Option<String>,
+    dir: Option<String>,
+    evidence: Option<String>,
+    channels: Option<std::collections::HashSet<String>>,
+    answer: Option<String>,
+    pending: Option<String>,
+}
+
+fn export_parse_flags(args: &[String]) -> ExportFlags {
+    let mut flags = ExportFlags {
+        pack: None,
+        dir: None,
+        evidence: None,
+        channels: None,
+        answer: None,
+        pending: None,
+    };
+    let mut i = 1;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--pack" => {
+                flags.pack = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--dir" => {
+                flags.dir = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--evidence" => {
+                flags.evidence = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--channels" => {
+                let raw = args.get(i + 1).cloned().unwrap_or_default();
+                let set = raw
+                    .split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                flags.channels = Some(set);
+                i += 2;
+            }
+            "--answer" => {
+                flags.answer = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--pending" => {
+                flags.pending = args.get(i + 1).cloned();
+                i += 2;
+            }
+            other => {
+                eprintln!("unknown export flag: {}", other);
+                std::process::exit(2);
+            }
+        }
+    }
+    flags
+}
+
+fn write_export_delivery(
+    label: &str,
+    pack_id: &str,
+    dir: &str,
+    bundle: &s_wind::product::SolutionBundle,
+    channels: Option<&std::collections::HashSet<String>>,
+) {
+    let delivery = s_wind::product::deliver_bundle(bundle);
+    let result = match channels {
+        Some(set) => s_wind::product::write_delivery_dir_filtered(
+            &delivery,
+            std::path::Path::new(dir),
+            Some(set),
+        ),
+        None => s_wind::product::write_delivery_dir(&delivery, std::path::Path::new(dir)),
+    };
+    match result {
+        Ok(arts) => {
+            println!(
+                "export {}: pack={} domain={} ai_mode={} dir={} artifacts={}",
+                label,
+                pack_id,
+                delivery.channels.profile.domain,
+                delivery.channels.profile.ai_mode,
+                dir,
+                arts.len()
+            );
+            for a in &arts {
+                println!("  [{}] {}", a.kind, a.path);
+            }
+            println!(
+                "software: {}",
+                delivery
+                    .channels
+                    .profile
+                    .software
+                    .iter()
+                    .map(|s| s.id)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
+            println!(
+                "open: {}/profile.json | {}/integrations/contract.json | {}/ai_context.json",
+                dir, dir, dir
+            );
+        }
+        Err(e) => {
+            eprintln!("export failed: {}", e);
+            std::process::exit(1);
+        }
+    }
+}
+
+fn bundle_from_evidence_export(
+    pack_id: &str,
+    evidence: &serde_json::Value,
+) -> s_wind::product::SolutionBundle {
+    use s_wind::product::{Alternative, Objective, Rejection, SolutionBundle};
+    use std::collections::BTreeMap;
+    let ranks = evidence
+        .get("ranks")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let evaluated = evidence
+        .pointer("/reference/evaluated")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(ranks.len() as u64);
+    let feasible = evidence
+        .pointer("/reference/feasible")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(ranks.len() as u64);
+    let mut alternatives = Vec::new();
+    for (i, row) in ranks.iter().enumerate() {
+        let rank = i + 1;
+        let decision = row
+            .get("decision")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        alternatives.push(Alternative {
+            candidate_id: format!("cust-evidence/{}/alt-{}", pack_id, rank),
+            rank,
+            decision,
+            objective_value: row
+                .get("value")
+                .and_then(|v| v.as_str())
+                .unwrap_or("0")
+                .to_string(),
+            objective_value_f: row.get("value_f").and_then(|v| v.as_f64()),
+            gap: row
+                .get("gap")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string()),
+            gap_f: row.get("gap_f").and_then(|v| v.as_f64()),
+            detail: row
+                .get("detail")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string(),
+            standards_applied: vec![],
+            pending_scope: vec![],
+            labels: BTreeMap::new(),
+        });
+    }
+    let mut rejections = Vec::new();
+    if let Some(arr) = evidence.get("eliminated").and_then(|v| v.as_array()) {
+        for r in arr {
+            rejections.push(Rejection {
+                reason: r
+                    .get("reason")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("eliminated")
+                    .into(),
+                count: r.get("count").and_then(|v| v.as_u64()).unwrap_or(0),
+            });
+        }
+    }
+    let pending = evidence
+        .get("pending_scope")
+        .and_then(|v| v.as_array())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
+        .unwrap_or_else(|| vec!["AHJ_REGISTRATION".into()]);
+    SolutionBundle {
+        customer_id: "cust-evidence".into(),
+        case_id: format!("ev-{}", pack_id),
+        pack_id: pack_id.into(),
+        title: format!("{} from evidence", pack_id),
+        labels: BTreeMap::new(),
+        standards_priority: vec![],
+        objective: Objective {
+            name: evidence
+                .pointer("/reference/objective")
+                .and_then(|v| v.as_str())
+                .unwrap_or("objective")
+                .into(),
+            sense: "minimize".into(),
+            unit: evidence
+                .pointer("/reference/unit")
+                .and_then(|v| v.as_str())
+                .unwrap_or("1")
+                .into(),
+        },
+        evaluated,
+        feasible,
+        alternatives,
+        rejections,
+        baselines: evidence
+            .get("baselines")
+            .cloned()
+            .and_then(|v| v.as_array().cloned())
+            .unwrap_or_default(),
+        pending_scope: pending,
+        library_paths: vec![],
+        pipeline_manifest: None,
+        notes: vec!["Built from evidence JSON via export from-evidence.".into()],
+    }
+}
+
+fn demo_bundle_for_pack(pack_id: &str) -> s_wind::product::SolutionBundle {
+    use s_wind::product::{Alternative, Objective, Rejection, SolutionBundle};
+    use std::collections::BTreeMap;
+    let decision = match pack_id {
+        "parallel_speedup" => "n=32",
+        "pv_bess_sizing" | "battery_pack_config" => "pcs 2 MW | 4 cabinets",
+        "steam_electrification" => "e-boiler 2 MW | no steam HP",
+        "quorum_replication" => "N=5 majority",
+        other => other,
+    };
+    SolutionBundle {
+        customer_id: "cust-export-demo".into(),
+        case_id: format!("draw-{}", pack_id),
+        pack_id: pack_id.into(),
+        title: format!("{} design export", pack_id),
+        labels: BTreeMap::new(),
+        standards_priority: vec![],
+        objective: Objective {
+            name: "planning".into(),
+            sense: "minimize".into(),
+            unit: "index".into(),
+        },
+        evaluated: 3,
+        feasible: 1,
+        alternatives: vec![Alternative {
+            candidate_id: format!("cust-export-demo/draw-{}/alt-1", pack_id),
+            rank: 1,
+            decision: decision.into(),
+            objective_value: "1".into(),
+            objective_value_f: Some(1.0),
+            gap: Some("0".into()),
+            gap_f: Some(0.0),
+            detail: "export demo candidate".into(),
+            standards_applied: vec![],
+            pending_scope: vec!["AHJ_REGISTRATION".into()],
+            labels: BTreeMap::new(),
+        }],
+        rejections: vec![Rejection {
+            reason: "demo only".into(),
+            count: 2,
+        }],
+        baselines: vec![],
+        pending_scope: vec!["AHJ_REGISTRATION".into()],
+        library_paths: vec![],
+        pipeline_manifest: None,
+        notes: vec!["Demo drawing/3D export — not a sealed design package.".into()],
+    }
+}
+
+fn run_kb_category(kind: &str, args: &[String]) {
+    let Some(cmd) = args.first().map(|s| s.as_str()) else {
+        println!("Usage: swind {} <list|check>", kind);
+        std::process::exit(2);
+    };
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("knowledge_base")
+        .join(kind);
+    match cmd {
+        "list" => {
+            let list_md = root.join("LIST.md");
+            if list_md.exists() {
+                print!("{}", fs::read_to_string(&list_md).unwrap_or_default());
+            } else {
+                eprintln!(
+                    "missing {}/LIST.md — run: python tools/gen_category_index.py",
+                    root.display()
+                );
+                std::process::exit(1);
+            }
+        }
+        "check" => {
+            let index = root.join("INDEX.json");
+            let text = fs::read_to_string(&index).unwrap_or_else(|e| {
+                eprintln!("{}: {} (run python tools/gen_category_index.py)", index.display(), e);
+                std::process::exit(1);
+            });
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| {
+                eprintln!("parse INDEX: {}", e);
+                std::process::exit(1);
+            });
+            let paths = v.get("paths").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+            let mut ok = 0usize;
+            for p in &paths {
+                let rel = p.as_str().unwrap_or("");
+                match s_wind::industry::check_plug_in(rel) {
+                    Ok(r) => {
+                        println!(
+                            "OK  {} — values={} identities={} NC={}",
+                            r.path, r.value_keys, r.identities, r.not_computed.len()
+                        );
+                        ok += 1;
+                    }
+                    Err(e) => {
+                        eprintln!("FAILED {}: {}", rel, e);
+                        std::process::exit(1);
+                    }
+                }
+            }
+            println!(
+                "{}-check: {}/{} OK (separate category under knowledge_base/{}/)",
+                kind,
+                ok,
+                paths.len(),
+                kind
+            );
+        }
+        _ => {
+            println!("Unknown {} subcommand: {}", kind, cmd);
+            println!("Usage: swind {} <list|check>", kind);
+            std::process::exit(2);
+        }
+    }
+}
+
+fn run_subjects(args: &[String]) {
+    let Some(cmd) = args.first().map(|s| s.as_str()) else {
+        println!("Usage: swind subjects <list|check>");
+        std::process::exit(2);
+    };
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("knowledge_base/subjects");
+    match cmd {
+        "list" => {
+            let list_md = root.join("LIST.md");
+            let index = root.join("INDEX.json");
+            if list_md.exists() {
+                print!("{}", fs::read_to_string(&list_md).unwrap_or_default());
+            } else if index.exists() {
+                let v: serde_json::Value = serde_json::from_str(&fs::read_to_string(&index).unwrap()).unwrap();
+                println!("{}", serde_json::to_string_pretty(&v).unwrap());
+            } else {
+                eprintln!("missing subjects LIST.md / INDEX.json — run: python tools/gen_subject_kb.py");
+                std::process::exit(1);
+            }
+        }
+        "check" => {
+            let index = root.join("INDEX.json");
+            let text = fs::read_to_string(&index).unwrap_or_else(|e| {
+                eprintln!("{}: {} (run python tools/gen_subject_kb.py)", index.display(), e);
+                std::process::exit(1);
+            });
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| {
+                eprintln!("parse INDEX: {}", e);
+                std::process::exit(1);
+            });
+            let paths = v.get("paths").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+            let mut ok = 0usize;
+            for p in &paths {
+                let rel = p.as_str().unwrap_or("");
+                match s_wind::industry::check_plug_in(rel) {
+                    Ok(r) => {
+                        println!(
+                            "OK  {} — values={} identities={} not_computed={}",
+                            r.path, r.value_keys, r.identities, r.not_computed.len()
+                        );
+                        ok += 1;
+                    }
+                    Err(e) => {
+                        eprintln!("FAILED {}: {}", rel, e);
+                        std::process::exit(1);
+                    }
+                }
+            }
+            println!("subjects-check: {}/{} OK (separate from industry sectors)", ok, paths.len());
+        }
+        _ => {
+            println!("Unknown subjects subcommand: {}", cmd);
+            println!("Usage: swind subjects <list|check>");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn run_industry(args: &[String]) {
+    let Some(cmd) = args.first().map(|s| s.as_str()) else {
+        println!("Usage: swind industry <packs|standards|library|route|assemble|batch|golden …>");
+        std::process::exit(2);
+    };
+    match cmd {
+        "library" => run_industry_library(&args[1..]),
+        "batch" => run_industry_batch(&args[1..]),
+        "golden" => run_industry_golden(&args[1..]),
+        "packs" => {
+            for p in s_wind::product::builtin_packs() {
+                println!(
+                    "{}\n  standards: {}\n  tags: {}\n  pipeline: {}\n  pending: {}\n  {}\n",
+                    p.id,
+                    p.standards.join(", "),
+                    p.tags.join(", "),
+                    p.pipeline_manifest,
+                    if p.pending_scope.is_empty() { "—".into() } else { p.pending_scope.join(", ") },
+                    p.summary
+                );
+            }
+        }
+        "standards" => {
+            for s in s_wind::product::all_standard_ids() {
+                println!("{}", s);
+            }
+        }
+        "route" => {
+            let Some(path) = args.get(1) else {
+                println!("Usage: swind industry route <request.json>");
+                std::process::exit(2);
+            };
+            let req = read_industry_request(path);
+            match s_wind::product::route(&req) {
+                Ok(plans) => {
+                    println!("{}", serde_json::to_string_pretty(&plans).unwrap());
+                    println!(
+                        "\n# customer={} case={} → swind pipeline {}   (alternatives_k={})",
+                        plans[0].customer_id, plans[0].case_id, plans[0].pipeline_manifest, plans[0].alternatives_k
+                    );
+                }
+                Err(e) => {
+                    eprintln!("{}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        "assemble" => {
+            let Some(req_path) = args.get(1) else {
+                println!("Usage: swind industry assemble <request.json> <evidence.json> [--out run.json] [--md out.md] [--dir out_dir/]");
+                std::process::exit(2);
+            };
+            let Some(ev_path) = args.get(2) else {
+                println!("Usage: swind industry assemble <request.json> <evidence.json> [--out run.json] [--md out.md] [--dir out_dir/]");
+                std::process::exit(2);
+            };
+            let mut out: Option<String> = None;
+            let mut md_out: Option<String> = None;
+            let mut dir_out: Option<String> = None;
+            let mut i = 3;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--out" => { out = args.get(i + 1).cloned(); i += 2; }
+                    "--md" => { md_out = args.get(i + 1).cloned(); i += 2; }
+                    "--dir" => { dir_out = args.get(i + 1).cloned(); i += 2; }
+                    other => {
+                        eprintln!("unknown assemble flag: {}", other);
+                        std::process::exit(2);
+                    }
+                }
+            }
+            let req = read_industry_request(req_path);
+            let ev_text = fs::read_to_string(ev_path).unwrap_or_else(|e| {
+                eprintln!("read {}: {}", ev_path, e);
+                std::process::exit(1);
+            });
+            let evidence: serde_json::Value = serde_json::from_str(&ev_text).unwrap_or_else(|e| {
+                eprintln!("parse evidence: {}", e);
+                std::process::exit(1);
+            });
+            match s_wind::product::assemble(&req, &evidence) {
+                Ok(record) => {
+                    let delivery = s_wind::product::deliver(&record);
+                    let n_cand = record.bundle.alternatives.len();
+                    let customer = record.customer_id.clone();
+                    let case = record.case_id.clone();
+                    let fmt = delivery.channels.industry.format;
+                    let md_body = delivery.channels.industry.markdown.clone();
+                    let payload = serde_json::json!({
+                        "schema": s_wind::product::DELIVERY_SCHEMA,
+                        "run": record,
+                        "delivery": {
+                            "run_key": delivery.run_key,
+                            "pack_id": delivery.pack_id,
+                            "industry": {
+                                "format": delivery.channels.industry.format,
+                                "pack_id": delivery.channels.industry.pack_id,
+                                "view": delivery.channels.industry.view,
+                            },
+                            "profile": delivery.channels.profile,
+                            "excel": delivery.channels.excel,
+                            "drawings": {
+                                "schema": delivery.channels.drawings.schema,
+                                "candidate_id": delivery.channels.drawings.candidate_id,
+                                "title": delivery.channels.drawings.title,
+                                "notes": delivery.channels.drawings.notes,
+                                "files": ["drawings/plan.svg", "drawings/plan.dxf"]
+                            },
+                            "scene_3d": delivery.channels.scene_3d,
+                            "integrations": {
+                                "schema": delivery.channels.integrations.schema,
+                                "domain": delivery.channels.integrations.domain,
+                                "software_ids": delivery.channels.integrations.software_ids,
+                                "files": delivery.channels.integrations.artifacts.iter().map(|a| a.path.clone()).collect::<Vec<_>>(),
+                            },
+                            "ai": delivery.channels.ai,
+                        }
+                    });
+                    let json = serde_json::to_string_pretty(&payload).unwrap();
+                    // Materialize --dir first so --out/--md can land inside it.
+                    if let Some(dir) = &dir_out {
+                        match s_wind::product::write_delivery_dir(&delivery, std::path::Path::new(dir)) {
+                            Ok(arts) => {
+                                println!(
+                                    "wrote delivery dir {} — {} artifacts (profile/ excel/ drawings/ 3d/ integrations/ ai)",
+                                    dir,
+                                    arts.len()
+                                );
+                                for a in arts {
+                                    println!("  [{}] {}", a.kind, a.path);
+                                }
+                            }
+                            Err(e) => {
+                                eprintln!("delivery dir: {}", e);
+                                std::process::exit(1);
+                            }
+                        }
+                    }
+                    if let Some(path) = out {
+                        if let Some(parent) = std::path::Path::new(&path).parent() {
+                            if !parent.as_os_str().is_empty() {
+                                let _ = fs::create_dir_all(parent);
+                            }
+                        }
+                        fs::write(&path, &json).unwrap_or_else(|e| {
+                            eprintln!("write {}: {}", path, e);
+                            std::process::exit(1);
+                        });
+                        println!(
+                            "wrote {} — customer={} case={} candidates={} adapter={} schema={}",
+                            path, customer, case, n_cand, fmt, s_wind::product::DELIVERY_SCHEMA
+                        );
+                    } else if dir_out.is_none() {
+                        println!("{}", json);
+                    }
+                    if let Some(path) = md_out {
+                        if let Some(parent) = std::path::Path::new(&path).parent() {
+                            if !parent.as_os_str().is_empty() {
+                                let _ = fs::create_dir_all(parent);
+                            }
+                        }
+                        fs::write(&path, &md_body).unwrap_or_else(|e| {
+                            eprintln!("write {}: {}", path, e);
+                            std::process::exit(1);
+                        });
+                        println!("wrote industry markdown {}", path);
+                    }
+                }
+                Err(e) => {
+                    eprintln!("{}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        _ => {
+            println!("Unknown industry subcommand: {}", cmd);
+            println!("Usage: swind industry <packs|standards|library|route|assemble|batch …>");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn run_industry_golden(args: &[String]) {
+    let mut out_dir = "target/golden_deliveries".to_string();
+    let mut evidence_dir = "examples/golden".to_string();
+    let mut prefer_optimizer = false;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--out-dir" => {
+                out_dir = args.get(i + 1).cloned().unwrap_or_else(|| {
+                    eprintln!("--out-dir needs a path");
+                    std::process::exit(2);
+                });
+                i += 2;
+            }
+            "--evidence-dir" => {
+                evidence_dir = args.get(i + 1).cloned().unwrap_or_else(|| {
+                    eprintln!("--evidence-dir needs a path");
+                    std::process::exit(2);
+                });
+                i += 2;
+            }
+            "--from-optimizer" => {
+                prefer_optimizer = true;
+                i += 1;
+            }
+            other => {
+                eprintln!("unknown golden flag: {}", other);
+                println!("Usage: swind industry golden [--out-dir DIR] [--evidence-dir DIR] [--from-optimizer]");
+                std::process::exit(2);
+            }
+        }
+    }
+    match s_wind::product::run_golden_suite_opts(
+        std::path::Path::new(&out_dir),
+        std::path::Path::new(&evidence_dir),
+        true,
+        prefer_optimizer,
+    ) {
+        Ok(report) => {
+            println!(
+                "industry-golden: ok={} fail={} out={}",
+                report.ok_count, report.fail_count, report.out_root
+            );
+            for it in &report.items {
+                if it.ok {
+                    println!(
+                        "  OK {} artifacts={} pending_md={} provenance={} disclaimer={}",
+                        it.pack_id, it.artifacts, it.has_pending_md, it.has_provenance, it.has_disclaimer
+                    );
+                } else {
+                    eprintln!(
+                        "  FAIL {}: {}",
+                        it.pack_id,
+                        it.error.as_deref().unwrap_or("?")
+                    );
+                }
+            }
+            println!("report: {}/golden_report.json", report.out_root);
+            if report.fail_count > 0 {
+                std::process::exit(1);
+            }
+        }
+        Err(e) => {
+            eprintln!("industry golden FAILED: {}", e);
+            std::process::exit(1);
+        }
+    }
+}
+
+fn run_evidence(args: &[String]) {
+    let Some(cmd) = args.first().map(|s| s.as_str()) else {
+        println!("Usage: swind evidence capture --example <name> [--out path]");
+        std::process::exit(2);
+    };
+    match cmd {
+        "capture" => {
+            let mut example: Option<String> = None;
+            let mut out = "target/evidence_capture.json".to_string();
+            let mut i = 1;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--example" => {
+                        example = args.get(i + 1).cloned();
+                        i += 2;
+                    }
+                    "--out" => {
+                        out = args.get(i + 1).cloned().unwrap_or(out);
+                        i += 2;
+                    }
+                    other => {
+                        eprintln!("unknown evidence flag: {}", other);
+                        std::process::exit(2);
+                    }
+                }
+            }
+            let Some(ex) = example else {
+                eprintln!("--example required");
+                std::process::exit(2);
+            };
+            match s_wind::product::capture_from_example(&ex, std::path::Path::new(".")) {
+                Ok(pkg) => {
+                    if let Err(e) =
+                        s_wind::product::write_evidence_file(&pkg, std::path::Path::new(&out))
+                    {
+                        eprintln!("{}", e);
+                        std::process::exit(1);
+                    }
+                    let n = pkg
+                        .get("ranks")
+                        .and_then(|r| r.as_array())
+                        .map(|a| a.len())
+                        .unwrap_or(0);
+                    println!(
+                        "evidence capture: example={} ranks={} out={}",
+                        ex, n, out
+                    );
+                }
+                Err(e) => {
+                    eprintln!("capture failed: {}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        _ => {
+            println!("Usage: swind evidence capture --example <name> [--out path]");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn run_ingest(args: &[String]) {
+    let mut dir: Option<String> = None;
+    let mut geojson: Option<String> = None;
+    let mut activity: Option<String> = None;
+    let mut wms: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--dir" => {
+                dir = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--geojson" => {
+                geojson = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--activity" => {
+                activity = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--wms" => {
+                wms = args.get(i + 1).cloned();
+                i += 2;
+            }
+            other => {
+                eprintln!("unknown ingest flag: {}", other);
+                std::process::exit(2);
+            }
+        }
+    }
+    let Some(dir) = dir else {
+        eprintln!("ingest requires --dir");
+        std::process::exit(2);
+    };
+    match s_wind::product::ingest_site_data(
+        std::path::Path::new(&dir),
+        geojson.as_deref().map(std::path::Path::new),
+        activity.as_deref().map(std::path::Path::new),
+        wms.as_deref().map(std::path::Path::new),
+    ) {
+        Ok(rep) => {
+            println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
+        }
+        Err(e) => {
+            eprintln!("ingest failed: {}", e);
+            std::process::exit(1);
+        }
+    }
+}
+
+fn run_ai_host(args: &[String]) {
+    let mut dir: Option<String> = None;
+    let mut ask: Option<String> = None;
+    let mut tool: Option<String> = None;
+    let mut arg: Option<String> = None;
+    let mut llm = false;
+    let mut write_request: Option<String> = None;
+    let mut read_response: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--dir" => {
+                dir = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--ask" => {
+                ask = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--tool" => {
+                tool = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--arg" => {
+                arg = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--llm" => {
+                llm = true;
+                i += 1;
+            }
+            "--write-request" => {
+                write_request = args.get(i + 1).cloned();
+                i += 2;
+            }
+            "--read-response" => {
+                read_response = args.get(i + 1).cloned();
+                i += 2;
+            }
+            other => {
+                eprintln!("unknown ai-host flag: {}", other);
+                println!("Usage: swind ai-host --dir <delivery/> (--ask \"...\" | --tool name [--arg val])");
+                std::process::exit(2);
+            }
+        }
+    }
+    let Some(dir) = dir else {
+        eprintln!("ai-host requires --dir");
+        std::process::exit(2);
+    };
+    let host = match s_wind::product::AiHost::open(std::path::Path::new(&dir)) {
+        Ok(h) => h,
+        Err(e) => {
+            eprintln!("ai-host open failed: {}", e);
+            std::process::exit(1);
+        }
+    };
+    if let Some(q) = ask {
+        if let Some(path) = write_request {
+            match s_wind::product::write_request_file(&host, &q, std::path::Path::new(&path)) {
+                Ok(_) => {
+                    println!("wrote LLM request: {}", path);
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("{}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        if let Some(path) = read_response {
+            match s_wind::product::apply_response_file(&host, std::path::Path::new(&path)) {
+                Ok(r) => {
+                    println!("{}", serde_json::to_string_pretty(&r).unwrap_or_default());
+                    if !r.verify_pending_ok {
+                        std::process::exit(1);
+                    }
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("{}", e);
+                    std::process::exit(1);
+                }
+            }
+        }
+        if llm {
+            match s_wind::product::live_ask(&host, &q) {
+                Ok(r) => {
+                    println!("{}", serde_json::to_string_pretty(&r).unwrap_or_default());
+                    if !r.verify_pending_ok {
+                        std::process::exit(1);
+                    }
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("llm ask failed: {} — falling back to deterministic host", e);
+                }
+            }
+        }
+        let ans = host.ask(&q);
+        println!("{}", serde_json::to_string_pretty(&ans).unwrap_or_default());
+        if !ans.ok || !ans.verify_pending_ok {
+            std::process::exit(1);
+        }
+        return;
+    }
+    if let Some(name) = tool {
+        let out = match name.as_str() {
+            "list_pending_scope" => host.tool_list_pending_scope(),
+            "list_software_targets" => host.tool_list_software_targets(),
+            "get_candidate" => {
+                let id = arg.unwrap_or_default();
+                host.tool_get_candidate(&id)
+            }
+            "verify_pending" => {
+                let a = arg.unwrap_or_default();
+                host.tool_verify_pending(&a)
+            }
+            "export_channel" => {
+                let ch = arg.unwrap_or_else(|| "markdown".into());
+                match host.tool_export_channel(&ch) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        eprintln!("{}", e);
+                        std::process::exit(1);
+                    }
+                }
+            }
+            other => {
+                eprintln!("unknown tool: {}", other);
+                std::process::exit(2);
+            }
+        };
+        println!("{}", serde_json::to_string_pretty(&out).unwrap_or_default());
+        return;
+    }
+    eprintln!("ai-host requires --ask or --tool");
+    std::process::exit(2);
+}
+
+fn run_industry_batch(args: &[String]) {
+    let mut out_dir = "target/industry_batch".to_string();
+    let mut include_sensitive = false;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--out-dir" => {
+                out_dir = args.get(i + 1).cloned().unwrap_or_else(|| {
+                    eprintln!("--out-dir needs a path");
+                    std::process::exit(2);
+                });
+                i += 2;
+            }
+            "--include-sensitive" => {
+                include_sensitive = true;
+                i += 1;
+            }
+            other => {
+                eprintln!("unknown batch flag: {}", other);
+                println!("Usage: swind industry batch [--out-dir DIR] [--include-sensitive]");
+                std::process::exit(2);
+            }
+        }
+    }
+    match s_wind::product::run_batch(std::path::Path::new(&out_dir), include_sensitive) {
+        Ok(report) => {
+            println!(
+                "industry-batch: total={} written={} skipped_sensitive={} failed={} out={}",
+                report.total, report.written, report.skipped_sensitive, report.failed, report.out_root
+            );
+            if report.failed > 0 {
+                for it in report.items.iter().filter(|x| x.error.is_some()) {
+                    eprintln!("  FAIL {}/{}: {}", it.sector, it.industry_id, it.error.as_deref().unwrap_or(""));
+                }
+                std::process::exit(1);
+            }
+            println!("report: {}/BATCH_REPORT.json", report.out_root);
+        }
+        Err(e) => {
+            eprintln!("industry batch FAILED: {}", e);
+            std::process::exit(1);
+        }
+    }
+}
+
+fn run_industry_library(args: &[String]) {
+    let Some(sub) = args.first().map(|s| s.as_str()) else {
+        println!("Usage: swind industry library check [path|all]");
+        std::process::exit(2);
+    };
+    match sub {
+        "check" => {
+            let target = args.get(1).map(|s| s.as_str()).unwrap_or("all");
+            if target == "all" {
+                match s_wind::industry::check_all_compute_libraries() {
+                    Ok(reports) => {
+                        let mut ok = 0usize;
+                        for r in &reports {
+                            println!(
+                                "OK  {} — formulas={} values={} identities={} not_computed={}",
+                                r.path,
+                                r.formulas,
+                                r.value_keys,
+                                r.identities,
+                                r.not_computed.len()
+                            );
+                            ok += 1;
+                        }
+                        println!("library-check-all: {} compute plug-in(s) OK", ok);
+                    }
+                    Err(e) => {
+                        eprintln!("library-check FAILED: {}", e);
+                        std::process::exit(1);
+                    }
+                }
+            } else {
+                match s_wind::industry::check_plug_in(target) {
+                    Ok(r) => {
+                        println!(
+                            "OK  {} — formulas={} values={} identities={} not_computed={} bound={}",
+                            r.path, r.formulas, r.value_keys, r.identities, r.not_computed.len(), r.bound_complete
+                        );
+                    }
+                    Err(e) => {
+                        eprintln!("library-check FAILED: {}", e);
+                        std::process::exit(1);
+                    }
+                }
+            }
+        }
+        _ => {
+            println!("Unknown industry library subcommand: {}", sub);
+            println!("Usage: swind industry library check [path|all]");
+            std::process::exit(2);
+        }
+    }
+}
+
+fn read_industry_request(path: &str) -> s_wind::product::IndustryRequest {
+    let text = fs::read_to_string(path).unwrap_or_else(|e| {
+        eprintln!("read {}: {}", path, e);
+        std::process::exit(1);
+    });
+    serde_json::from_str(&text).unwrap_or_else(|e| {
+        eprintln!("parse request: {}", e);
+        std::process::exit(1);
+    })
 }
 
 /// THE single supported entry point for sequence exploration.

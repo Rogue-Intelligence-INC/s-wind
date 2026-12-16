@@ -2,8 +2,12 @@
   "project": "ypf_pipeline_cleaning",
   "title": "YPF Innovative Pipeline Cleaning — deposit-aware plan selection",
   "output_dir": "../ypf-pipeline-cleaning/swind_run",
-  "libraries": ["knowledge_base/engineering/pipeline_cleaning.json"],
-  "optimizer": { "example": "ypf_pipeline_cleaning_optimize" },
+  "libraries": [
+    "knowledge_base/engineering/pipeline_cleaning.json"
+  ],
+  "optimizer": {
+    "example": "ypf_pipeline_cleaning_optimize"
+  },
   "verify": [
     {
       "name": "ice_plug_Lmax_vs_ID",
@@ -12,35 +16,78 @@
     }
   ],
   "evidence": {
-    "factors": ["7/10", "13/10"],
+    "factors": [
+      "9/10",
+      "11/10"
+    ],
     "scenarios": [
-      { "name": "ice and skid mobilisation 50 % dearer", "set": { "ice_usd_per_t": "3/2", "ice_skid_mobilisation_usd": "3/2" } },
-      { "name": "hot-oil unit at twice the declared day rate", "set": { "hot_oil_unit_usd_per_day": "2" } },
-      { "name": "conservative site rule: trip at 60 % of rating", "set": { "pump_trip_fraction_of_rating": "3/4" } },
-      { "name": "aged wax needs twice the declared shear", "set": { "ice_shear_soft_wax_pa": "2" } }
+      {
+        "name": "ice and skid mobilisation 50 % dearer",
+        "set": {
+          "ice_usd_per_t": "3/2",
+          "ice_skid_mobilisation_usd": "3/2"
+        }
+      },
+      {
+        "name": "hot-oil unit at twice the declared day rate",
+        "set": {
+          "hot_oil_unit_usd_per_day": "2"
+        }
+      },
+      {
+        "name": "conservative site rule: trip at 60 % of rating",
+        "set": {
+          "pump_trip_fraction_of_rating": "3/4"
+        }
+      },
+      {
+        "name": "aged wax needs twice the declared shear",
+        "set": {
+          "ice_shear_soft_wax_pa": "2"
+        }
+      }
     ],
     "claims": [
-      { "claim": "Ice slurry applies 10–500× the wall shear of water and passes bends, reducers and partly open valves", "status": "third-party measured", "basis": "published ice-pigging trials in water and wastewater mains; not yet in YPF oil lines" },
-      { "claim": "Water use about 1.25 pipe volumes vs about 3+ for flushing", "status": "third-party measured", "basis": "utility-scale ice-pigging records" },
-      { "claim": "Ice slurry removes soft paraffin from carbon-steel oil lines at the declared 400 Pa shear", "status": "to be validated", "basis": "bench test on YPF deposit samples (POC week 1–2)" },
-      { "claim": "Single-plug length limits per diameter (e.g. 848 m at 6\" with Class 150 and 80 % trip)", "status": "model prediction", "basis": "force balance Δp = 4τL/D with declared shear; actual limit set by the lowest-rated component on site" },
-      { "claim": "Best plan and cost per line class", "status": "model prediction", "basis": "declared planning prices (section 6); replaced by contractor quotes in the POC" },
-      { "claim": "An arrested ice plug is recovered by melt-back or warm-water push-back", "status": "to be validated", "basis": "field trial with pressure/temperature logging" }
+      {
+        "claim": "Wet cleaning in gas service",
+        "status": "to be validated",
+        "basis": "BLOCKED by the optimizer until mixture-specific hydrate, isolation, compatibility and drying reviews exist; a pure methane table is not a safe operating threshold."
+      },
+      {
+        "claim": "Barium sulfate scale removal",
+        "status": "to be validated",
+        "basis": "No declared method is credited; these cases are explicitly infeasible."
+      },
+      {
+        "claim": "Liquid-service method ranking and cost",
+        "status": "model prediction",
+        "basis": "Declared removal matrix and planning costs; carrier-flow Darcy friction allowance added to ice pressure demand. No cleaning efficacy test."
+      }
     ],
     "boundaries": [
+      "Release review 2026-11-16: computational prototype only. Applicant reports no relevant field tests, implementation partner or delivery track record. No integrated TRL 4/5/7 or ability to execute a field pilot is claimed.",
       "Field execution by a qualified Argentine pipeline service contractor holding the required HSE credentials and insurance; the engineering team supplies the plan and monitoring rules, not the field crew.",
       "Ice slurry production and the injection skid are rented from a specialist vendor; supply logistics to the site must be confirmed before the field date.",
-      "YPF provides line isolation, permits, produced-water disposal, N2 for gas lines and a site supervisor.",
+      "Any proposed YPF contribution requires agreement; it may include line isolation, permits, produced-water disposal, N2 for gas lines and a site supervisor.",
       "The pressure limit applies to the actual temporary connection and every component in it; it is confirmed on site before the first run.",
-      "The USD 20,000 POC budget is fully allocated in the current plan; a contingency line must be carved out before submission."
+      "No selected plan is authorised for field execution. Model omits detailed pump curves, transient loads, slurry rheology, actual deposit mass and geometry.",
+      "The plug-only verification identity is a mathematical check and excludes full-system losses.",
+      "A USD 20,000 ceiling is not a confirmed contractor quote or committed pilot price; stage the work and reserve contingency."
     ],
-    "annex": { "markdown": "../ypf-pipeline-cleaning/EVIDENCE_ANNEX.md", "pdf": "../ypf-pipeline-cleaning/YPF_Pipeline_Cleaning_Evidence_Annex.pdf" }
+    "annex": {
+      "markdown": "../ypf-pipeline-cleaning/EVIDENCE_ANNEX.md",
+      "pdf": "../ypf-pipeline-cleaning/YPF_Pipeline_Cleaning_Evidence_Annex.pdf"
+    }
   },
   "publish": {
     "markdown": "../ypf-pipeline-cleaning/PROPOSAL.md",
     "pdf": "../ypf-pipeline-cleaning/YPF_Pipeline_Cleaning_Proposal.pdf",
-    "renderer": "../utils/md2pdf.py",
-    "forbidden_terms": ["s-wind", "swind", "s_wind"],
+    "renderer": "../outputs/ypf-undp-review-20261116/render_review.py",
+    "forbidden_terms": [
+      "s-wind",
+      "swind",
+      "s_wind"
+    ],
     "collect_to": "../deliverables"
   }
 }

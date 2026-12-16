@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "kind": "or",
+  "count": 5,
+  "paths": [
+    "knowledge_base/or/assignment_balanced.json",
+    "knowledge_base/or/knapsack_01.json",
+    "knowledge_base/or/lot_sizing.json",
+    "knowledge_base/or/crew_shift_cover.json",
+    "knowledge_base/or/transport_hitchcock.json"
+  ]
+}

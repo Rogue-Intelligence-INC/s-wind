@@ -1,0 +1,27 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-quorum_replication",
+  "title": "Golden — CS quorum / replication",
+  "brief": "Golden evidence→assemble for pack quorum_replication (Odd-N majority quorum table; BFT Not computed. Optimiser example pending.).",
+  "prefer_standards": [
+    "MAJORITY_QUORUM"
+  ],
+  "tags": [
+    "cs",
+    "quorum",
+    "raft",
+    "replication",
+    "consensus"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "quorum_replication"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

@@ -1,0 +1,29 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-battery_pack_config",
+  "title": "Golden — Stationary battery pack series/parallel config",
+  "brief": "Golden evidence→assemble for pack battery_pack_config (NFPA 855 fire-area energy cap + LV DC window; UL 9540 listing PENDING.).",
+  "prefer_standards": [
+    "IEC_62619",
+    "NFPA_855",
+    "IEC_60038",
+    "UL_9540"
+  ],
+  "tags": [
+    "battery",
+    "ess",
+    "nfpa855",
+    "iec62619"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "battery_pack_config"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

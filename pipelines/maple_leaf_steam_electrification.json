@@ -1,0 +1,95 @@
+{
+  "project": "maple_leaf_steam_electrification",
+  "title": "Natural-gas boiler replacement for 110 psig steam and 150 F wash water — exact planning model",
+  "output_dir": "../swind-opportunities-2026-11-16/maple-leaf-steam/swind_run",
+  "libraries": [
+    "knowledge_base/engineering/steam_electrification.json"
+  ],
+  "optimizer": {
+    "example": "maple_leaf_steam_electrification_optimize"
+  },
+  "verify": [
+    {
+      "name": "gas_energy_kwh_to_gj",
+      "sequence": "9/2500,9/1250,27/2500,9/625,9/500,27/1250",
+      "expect": "9/2500"
+    }
+  ],
+  "evidence": {
+    "factors": [
+      "9/10",
+      "11/10"
+    ],
+    "scenarios": [
+      {
+        "name": "cheap gas, expensive power",
+        "set": {
+          "gas_price": "4/5",
+          "electricity_price": "6/5"
+        }
+      },
+      {
+        "name": "warmer waste heat and better heat pumps",
+        "set": {
+          "waste_heat_temp_c": "4/3",
+          "carnot_fraction_steam": "11/10"
+        }
+      }
+    ],
+    "claims": [
+      {
+        "claim": "Every configuration in the declared steam-HP / e-boiler / hot-water-HP / preheat / gas-retention space is evaluated",
+        "status": "measured by us",
+        "basis": "executable enumeration with an equality assertion on the declared space size"
+      },
+      {
+        "claim": "110 psig saturation temperature and enthalpies used by the model",
+        "status": "published specification or quote",
+        "basis": "IAPWS-IF97 steam table values (rounded)"
+      },
+      {
+        "claim": "Natural-gas CO2 factor 0.181 kg/kWh",
+        "status": "published specification or quote",
+        "basis": "US EPA emission factor 53.06 kg CO2/MMBtu"
+      },
+      {
+        "claim": "The reported configuration minimises annualised heat-supply cost while meeting the CO2 reduction requirement",
+        "status": "model prediction",
+        "basis": "exact rational comparisons over the declared finite space under declared prices"
+      },
+      {
+        "claim": "Heat-pump COPs, plant savings and emission cuts at Maple Leaf sites",
+        "status": "to be validated",
+        "basis": "needs metered steam/hot-water profiles, waste-heat survey, vendor COP data and utility tariffs"
+      },
+      {
+        "claim": "Natural-gas CO2 factor cross-checked with EPA 40 CFR 98 Table C-1 (0.181 kg/kWh)",
+        "status": "published specification or quote",
+        "basis": "40 CFR 98 Subpart C Table C-1; data-check against 53.06 kg/MMBtu"
+      },
+      {
+        "claim": "ASME BPVC scope triage: 110 psig steam e-boilers as Section I Part PEB candidates; steam heat-pump vessels as Section VIII candidates; 65 C wash-water supply below Section IV 250 F temperature limb",
+        "status": "model prediction",
+        "basis": "Threshold triage only. Hot-water design pressure vs 160 psig is not a model input. CSA B51 / O.Reg 220/01 registration, O.Reg 219/01 staffing, CSA C22.1 and CSA B52 / ASHRAE 15/34 are not computed."
+      },
+      {
+        "claim": "Wash-water supply setpoint 65 C is at or above the ASHRAE Guideline 12-2020 60 C hot-water storage threshold",
+        "status": "model prediction",
+        "basis": "Supply setpoint check only; not a full Guideline 12 / Standard 188 Legionella water-system verification for potable building water"
+      }
+    ],
+    "boundaries": [
+      "Loads, prices, capital costs and waste-heat availability are representative planning assumptions, not data from any Maple Leaf plant.",
+      "Flat (steady) load model: no hourly profile, storage, start-up or part-load behaviour; peak electrical demand equals average.",
+      "Oven heat is outside the modelled scope and needs a separate assessment.",
+      "No redundancy (N+1), electrical service upgrade, permitting or space constraints are modelled.",
+      "Heat-pump COP uses a Carnot-fraction planning formula, not a vendor performance map.",
+      "Reuse for 120 C tea/coffee drying air (yet2) is indicated only; not computed.",
+      "Code registration, power-engineer staffing (O.Reg 219/01), refrigerant safety (CSA B52, ASHRAE 15/34) and electrical service (CSA C22.1) are not computed and need the relevant authority and licensed engineers."
+    ],
+    "annex": {
+      "markdown": "../swind-opportunities-2026-11-16/maple-leaf-steam/EVIDENCE_ANNEX.md",
+      "pdf": "../swind-opportunities-2026-11-16/maple-leaf-steam/EVIDENCE_ANNEX.pdf"
+    }
+  }
+}

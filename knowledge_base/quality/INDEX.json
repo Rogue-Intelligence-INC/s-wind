@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "quality",
+  "count": 4,
+  "paths": [
+    "knowledge_base/quality/xbar_limits.json",
+    "knowledge_base/quality/process_capability.json",
+    "knowledge_base/quality/sampling_aql.json",
+    "knowledge_base/quality/defect_cost.json"
+  ]
+}

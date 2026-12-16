@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "kind": "subjects",
+  "count": 52,
+  "paths": [
+    "knowledge_base/subjects/mathematics/algebra_basics.json",
+    "knowledge_base/subjects/mathematics/linear_algebra.json",
+    "knowledge_base/subjects/mathematics/calculus_limits.json",
+    "knowledge_base/subjects/mathematics/probability_basics.json",
+    "knowledge_base/subjects/mathematics/statistics_basics.json",
+    "knowledge_base/subjects/mathematics/discrete_math.json",
+    "knowledge_base/subjects/mathematics/numerical_analysis.json",
+    "knowledge_base/subjects/mathematics/optimization_math.json",
+    "knowledge_base/subjects/physics/classical_mechanics.json",
+    "knowledge_base/subjects/physics/thermodynamics.json",
+    "knowledge_base/subjects/physics/electromagnetism.json",
+    "knowledge_base/subjects/physics/waves_optics.json",
+    "knowledge_base/subjects/physics/fluid_dynamics.json",
+    "knowledge_base/subjects/physics/statistical_mechanics.json",
+    "knowledge_base/subjects/physics/quantum_markers.json",
+    "knowledge_base/subjects/physics/relativity_markers.json",
+    "knowledge_base/subjects/chemistry/general_chemistry.json",
+    "knowledge_base/subjects/chemistry/physical_chemistry.json",
+    "knowledge_base/subjects/chemistry/inorganic_markers.json",
+    "knowledge_base/subjects/chemistry/analytical_chemistry.json",
+    "knowledge_base/subjects/chemistry/organic_markers.json",
+    "knowledge_base/subjects/biology/cell_basics.json",
+    "knowledge_base/subjects/biology/genetics_mendel.json",
+    "knowledge_base/subjects/biology/ecology_basics.json",
+    "knowledge_base/subjects/biology/biochemistry_markers.json",
+    "knowledge_base/subjects/biology/physiology_markers.json",
+    "knowledge_base/subjects/earth_science/geology_basics.json",
+    "knowledge_base/subjects/earth_science/meteorology.json",
+    "knowledge_base/subjects/earth_science/oceanography.json",
+    "knowledge_base/subjects/earth_science/geophysics_basics.json",
+    "knowledge_base/subjects/earth_science/hydrology.json",
+    "knowledge_base/subjects/astronomy/celestial_mechanics.json",
+    "knowledge_base/subjects/astronomy/stellar_markers.json",
+    "knowledge_base/subjects/astronomy/cosmology_markers.json",
+    "knowledge_base/subjects/computing/algorithms_basics.json",
+    "knowledge_base/subjects/computing/information_theory.json",
+    "knowledge_base/subjects/computing/automata_markers.json",
+    "knowledge_base/subjects/computing/numerical_computing.json",
+    "knowledge_base/subjects/metrology/si_base_units.json",
+    "knowledge_base/subjects/metrology/si_derived_units.json",
+    "knowledge_base/subjects/metrology/unit_conversions.json",
+    "knowledge_base/subjects/metrology/codata_markers.json",
+    "knowledge_base/subjects/materials/continuum_mechanics.json",
+    "knowledge_base/subjects/materials/thermal_materials.json",
+    "knowledge_base/subjects/materials/phase_markers.json",
+    "knowledge_base/subjects/economics/micro_markers.json",
+    "knowledge_base/subjects/economics/macro_markers.json",
+    "knowledge_base/subjects/economics/finance_math.json",
+    "knowledge_base/subjects/engineering_science/statics_strength.json",
+    "knowledge_base/subjects/engineering_science/heat_transfer.json",
+    "knowledge_base/subjects/engineering_science/transport_phenomena.json",
+    "knowledge_base/subjects/engineering_science/control_markers.json"
+  ],
+  "fields": [
+    {
+      "id": "mathematics",
+      "title": "Mathematics",
+      "n": 8
+    },
+    {
+      "id": "physics",
+      "title": "Physics",
+      "n": 8
+    },
+    {
+      "id": "chemistry",
+      "title": "Chemistry",
+      "n": 5
+    },
+    {
+      "id": "biology",
+      "title": "Biology",
+      "n": 5
+    },
+    {
+      "id": "earth_science",
+      "title": "Earth science",
+      "n": 5
+    },
+    {
+      "id": "astronomy",
+      "title": "Astronomy",
+      "n": 3
+    },
+    {
+      "id": "computing",
+      "title": "Computer science",
+      "n": 4
+    },
+    {
+      "id": "metrology",
+      "title": "Metrology & SI",
+      "n": 4
+    },
+    {
+      "id": "materials",
+      "title": "Materials science",
+      "n": 3
+    },
+    {
+      "id": "economics",
+      "title": "Economics (formal)",
+      "n": 3
+    },
+    {
+      "id": "engineering_science",
+      "title": "Engineering science (fundamentals)",
+      "n": 4
+    }
+  ]
+}

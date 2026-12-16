@@ -1,0 +1,27 @@
+{
+  "domain": "Fuel CO2 factor markers (climate accounting)",
+  "kind": "climate_acct",
+  "status": "compute",
+  "identities": [
+    {"name": "co2_from_fuel", "lhs": "FUEL.kg_co2", "rhs": "FUEL.gj * FUEL.kg_per_gj"}
+  ],
+  "formulas": [
+    {
+      "id": "FUEL",
+      "name": "Combustion factor skeleton",
+      "latex": "E=F\\cdot e_f",
+      "values": {
+        "gj": "100",
+        "kg_per_gj": "56",
+        "kg_co2": "5600"
+      },
+      "source": "Planning natural-gas-scale factor 56 kg/GJ × 100 GJ. EPA/IPCC table values must be rebound from the governing edition."
+    },
+    {
+      "id": "IPCC_TABLE_EDITION",
+      "name": "IPCC / EPA table edition binding",
+      "latex": "\\text{edition}",
+      "source": "Authoritative table look-ups and inventory assurance are Not computed until edition-bound."
+    }
+  ]
+}

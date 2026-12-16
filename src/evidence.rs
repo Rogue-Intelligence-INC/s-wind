@@ -75,6 +75,17 @@ pub fn rank(position: usize, c: Choice, optimum: &EPR) {
         "value": c.value.to_string(), "value_f": c.value.to_f64_lossy(), "gap_f": gap.to_f64_lossy()}));
 }
 
+/// Emit every feasible row as a ranked alternative — no top-K truncation.
+/// Product assembly then keeps “however many came out”.
+pub fn rank_all<'a, I>(rows: I, optimum: &EPR)
+where
+    I: IntoIterator<Item = Choice<'a>>,
+{
+    for (i, c) in rows.into_iter().enumerate() {
+        rank(i + 1, c, optimum);
+    }
+}
+
 /// Number of reference-case configurations rejected for one reason.
 pub fn eliminated(reason: &str, count: u64) {
     emit(serde_json::json!({"kind": "eliminated", "reason": reason, "count": count}));

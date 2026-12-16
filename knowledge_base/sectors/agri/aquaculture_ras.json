@@ -1,0 +1,190 @@
+{
+  "domain": "RAS aquaculture life support",
+  "status": "basic",
+  "sector": "agri",
+  "industry_id": "aquaculture_ras",
+  "standards_anchor": [
+    "FAO",
+    "ASHRAE"
+  ],
+  "tags": [
+    "ras",
+    "fish"
+  ],
+  "compute_hint": "pump/oxygen discrete",
+  "maturity_note": "basic: units+planning factors+PENDING scope; upgrade to compute for full tables+optimiser",
+  "identities": [
+    {
+      "name": "kwh_is_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "kwh_is_3600_kj",
+      "lhs": "UNIT_ENERGY.kj_per_kwh",
+      "rhs": "3600"
+    },
+    {
+      "name": "inch_is_25_4_mm",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "ft_is_0_3048_m",
+      "lhs": "UNIT_LENGTH.m_per_ft",
+      "rhs": "3048/10000"
+    },
+    {
+      "name": "c_to_f_slope",
+      "lhs": "UNIT_TEMP.f_per_c",
+      "rhs": "9/5"
+    },
+    {
+      "name": "neg18c_as_f",
+      "lhs": "(-18)*UNIT_TEMP.f_per_c+UNIT_TEMP.f_offset",
+      "rhs": "-2/5"
+    },
+    {
+      "name": "hour_has_3600_s",
+      "lhs": "UNIT_FLOW.seconds_hour",
+      "rhs": "3600"
+    },
+    {
+      "name": "planning_rate_8pct",
+      "lhs": "ECONOMICS_PLANNING.rate",
+      "rhs": "2/25"
+    },
+    {
+      "name": "tr_kw",
+      "lhs": "UNIT_POWER_TR.kw_per_tr",
+      "rhs": "3517/1000"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "PACK_SCOPE",
+      "name": "Industry pack scope (basic)",
+      "latex": "\\text{standards-first discrete enumeration}",
+      "variables": {
+        "hint": "pump/oxygen discrete",
+        "maturity": "basic"
+      },
+      "source": "Basic S-wind industry shell for 'RAS aquaculture life support'. Sector=agri; tags=ras, fish. Compute hint: pump/oxygen discrete. Do not treat this file as a completed compliance model."
+    },
+    {
+      "id": "DESIGN_SPACE",
+      "name": "Enumerable design axes (basic)",
+      "latex": "\\mathcal{D}=\\prod_i D_i\\quad(\\text{finite})",
+      "variables": {
+        "axes": "pump/oxygen discrete",
+        "closure": "evaluated == declared cardinality"
+      },
+      "source": "Basic design-space contract for 'RAS aquaculture life support': pump/oxygen discrete. Graduate to compute maturity by binding real option tables and writing an exhaustive optimiser. Closure: evaluated designs must equal declared |D|."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Exact energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}=3600\\,\\mathrm{kJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600",
+        "j_per_kwh": "3600000"
+      },
+      "source": "SI exact: 1 kWh = 3.6 MJ = 3.6e6 J."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversion anchors",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm};\\ 1\\,\\mathrm{ft}=0.3048\\,\\mathrm{m}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000",
+        "mm_per_ft": "3048/10"
+      },
+      "source": "International yard/pound: inch and foot exact in SI."
+    },
+    {
+      "id": "UNIT_FLOW",
+      "name": "Volumetric flow conversion",
+      "latex": "1\\,\\mathrm{m^3/h}=1/3600\\,\\mathrm{m^3/s}",
+      "values": {
+        "m3s_per_m3h": "1/3600",
+        "seconds_hour": "3600"
+      },
+      "source": "Exact: 1 h = 3600 s."
+    },
+    {
+      "id": "UNIT_TEMP",
+      "name": "Temperature conversion anchors",
+      "latex": "T_K=T_{^\\circ C}+273.15;\\ T_{^\\circ F}=T_{^\\circ C}\\cdot 9/5+32",
+      "values": {
+        "kelvin_offset_c": "27315/100",
+        "f_per_c": "9/5",
+        "f_offset": "32"
+      },
+      "source": "ITS-90 / SI: 0 C = 273.15 K exact for this planning pack; F = C·9/5+32."
+    },
+    {
+      "id": "UNIT_POWER_TR",
+      "name": "Ton of refrigeration",
+      "latex": "1\\,\\mathrm{TR}=12000\\,\\mathrm{Btu/h}\\approx 3.517\\,\\mathrm{kW}",
+      "values": {
+        "btu_per_h_per_tr": "12000",
+        "kw_per_tr": "3517/1000"
+      },
+      "source": "ASHRAE Handbook—Fundamentals conversions; 3.517 kW/TR rounded. Edition to be verified for hard gates."
+    },
+    {
+      "id": "ECONOMICS_PLANNING",
+      "name": "Capital recovery planning defaults",
+      "latex": "CRF=\\frac{i(1+i)^n}{(1+i)^n-1}",
+      "values": {
+        "rate": "2/25",
+        "years": "20"
+      },
+      "source": "Planning defaults i=8 %, n=20 a (same convention as mature S-wind packs). Replace with project finance inputs."
+    },
+    {
+      "id": "DATA_CHECK_POLICY",
+      "name": "OK vs PENDING policy",
+      "latex": "\\mathrm{claim}\\in\\{\\mathrm{OK},\\mathrm{PENDING}\\}",
+      "source": "Numeric gates that bind library values may print OK. Registration, listing, AHJ acceptance, and edition-unverified clauses must print PENDING. Industry=aquaculture_ras."
+    },
+    {
+      "id": "EVIDENCE_POLICY",
+      "name": "Evidence partition",
+      "latex": "n_{eval}=n_{feas}+n_{elim}",
+      "source": "S-wind evidence rule: evaluated = feasible + eliminated. Rank all feasible alternatives (alternatives:0 = unlimited)."
+    },
+    {
+      "id": "STANDARDS_ANCHOR",
+      "name": "Primary standards anchors",
+      "latex": "\\{FAO,\\ ASHRAE\\}",
+      "source": "Routing / evidence header anchors only. Not a certificate. Editions and local amendments: to be verified."
+    },
+    {
+      "id": "STD_FAO",
+      "name": "Standard scope stub: FAO",
+      "latex": "\\text{FAO}",
+      "source": "Named anchor FAO for 'RAS aquaculture life support'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_ASHRAE",
+      "name": "Standard scope stub: ASHRAE",
+      "latex": "\\text{ASHRAE}",
+      "source": "Named anchor ASHRAE for 'RAS aquaculture life support'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "AHJ_REGISTRATION",
+      "name": "Authority having jurisdiction / registration",
+      "latex": "\\text{CRN / permit / AHJ acceptance}",
+      "source": "Local registration, permit, and AHJ acceptance are outside enumeration. Not computed."
+    },
+    {
+      "id": "VENDOR_LISTING",
+      "name": "Vendor listing / type test",
+      "latex": "\\text{UL / CSA / IECEE / notified-body}",
+      "source": "Accredited listing and type tests are not performed by S-wind. Not computed."
+    }
+  ]
+}

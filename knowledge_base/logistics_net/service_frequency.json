@@ -1,0 +1,28 @@
+{
+  "domain": "Service frequency markers (logistics network)",
+  "kind": "logistics_net",
+  "status": "compute",
+  "identities": [
+    {"name": "weekly_trips", "lhs": "LANE.freq_per_day * LANE.days_week", "rhs": "LANE.trips_week"}
+  ],
+  "formulas": [
+    {
+      "id": "LANE",
+      "name": "Lane frequency",
+      "latex": "f_{\\mathrm{week}}=f_{\\mathrm{day}}\\cdot d",
+      "values": {
+        "freq_per_day": "2",
+        "days_week": "5",
+        "trips_week": "10",
+        "freq_max": "6"
+      },
+      "source": "2×5=10 trips/week planning. Stochastic demand Not computed."
+    },
+    {
+      "id": "STOCHASTIC_LANE",
+      "name": "Stochastic lane demand",
+      "latex": "\\mathbb{E}[Q]",
+      "source": "Stochastic lane demand models are Not computed."
+    }
+  ]
+}

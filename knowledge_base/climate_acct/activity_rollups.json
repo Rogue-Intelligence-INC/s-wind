@@ -1,0 +1,27 @@
+{
+  "domain": "Activity × factor rollup (climate accounting)",
+  "kind": "climate_acct",
+  "status": "compute",
+  "identities": [
+    {"name": "total_emissions", "lhs": "ROLL.scope1 + ROLL.scope2", "rhs": "ROLL.total"}
+  ],
+  "formulas": [
+    {
+      "id": "ROLL",
+      "name": "Two-scope rollup",
+      "latex": "E=E_1+E_2",
+      "values": {
+        "scope1": "5600",
+        "scope2": "400000",
+        "total": "405600"
+      },
+      "source": "Demo rollup linking fuel + grid planning figures. Full GHG Protocol inventory Not computed."
+    },
+    {
+      "id": "GHG_PROTOCOL_INVENTORY",
+      "name": "Full GHG Protocol inventory",
+      "latex": "\\text{Scopes 1–3}",
+      "source": "Complete Scope 1–3 inventories and assurance opinions are Not computed."
+    }
+  ]
+}

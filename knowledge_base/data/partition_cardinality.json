@@ -1,0 +1,28 @@
+{
+  "domain": "Partition cardinality markers (data warehouse)",
+  "kind": "data",
+  "status": "compute",
+  "identities": [
+    {"name": "parts_product", "lhs": "KEYS.days * KEYS.regions", "rhs": "KEYS.partitions_demo"}
+  ],
+  "formulas": [
+    {
+      "id": "KEYS",
+      "name": "Partition key cardinalities",
+      "latex": "P=\\prod c_k",
+      "values": {
+        "days": "30",
+        "regions": "4",
+        "partitions_demo": "120",
+        "partitions_max": "10000"
+      },
+      "source": "Demo P=30×4=120. File-count / metastore limits are planning gates."
+    },
+    {
+      "id": "COMPACTION",
+      "name": "Compaction / clustering jobs",
+      "latex": "\\text{optimize}",
+      "source": "Engine-specific compaction strategies are Not computed."
+    }
+  ]
+}

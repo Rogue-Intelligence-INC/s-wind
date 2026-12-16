@@ -1,0 +1,37 @@
+{
+  "baselines": [],
+  "eliminated": [
+    {
+      "count": 12,
+      "reason": "infeasible_or_dominated"
+    }
+  ],
+  "pending_scope": [],
+  "ranks": [
+    {
+      "decision": "nest bars pattern A",
+      "detail": "yield",
+      "gap_f": 0.0,
+      "value": "1000/1",
+      "value_f": 1000.0
+    },
+    {
+      "decision": "nest bars pattern B",
+      "detail": "alt",
+      "gap_f": 0.05,
+      "value": "1050/1",
+      "value_f": 1050.0
+    }
+  ],
+  "reference": {
+    "case": "golden-factory_cutting",
+    "decision": "nest bars pattern A",
+    "detail": "golden synthetic rank-1",
+    "evaluated": 24,
+    "feasible": 2,
+    "objective": "planning_index",
+    "unit": "index",
+    "value": "1000/1",
+    "value_f": 1000.0
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "domain": "Calculus — derivative / integral markers",
+  "kind": "subject",
+  "status": "basic",
+  "field": "mathematics",
+  "subject_id": "calculus_limits",
+  "hint": "power rule markers as rationals",
+  "identities": [
+    {
+      "name": "kwh_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "inch_25_4",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "pi_355_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "triple_3_4_5",
+      "lhs": "PYTHAGORAS.a*PYTHAGORAS.a+PYTHAGORAS.b*PYTHAGORAS.b",
+      "rhs": "PYTHAGORAS.c*PYTHAGORAS.c"
+    },
+    {
+      "name": "seven_squared",
+      "lhs": "BINOMIAL_SQUARE.lhs",
+      "rhs": "(BINOMIAL_SQUARE.a+BINOMIAL_SQUARE.b)*(BINOMIAL_SQUARE.a+BINOMIAL_SQUARE.b)"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "SUBJECT_SCOPE",
+      "name": "Subject pack scope",
+      "latex": "\\text{science subject library}",
+      "variables": {
+        "hint": "power rule markers as rationals",
+        "field": "mathematics"
+      },
+      "source": "S-wind subject pack 'Calculus — derivative / integral markers' under field 'Mathematics'. Separate from industry sectors/. Exact identities and SI markers only."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600"
+      },
+      "source": "SI exact."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversions",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000"
+      },
+      "source": "International yard/pound exact."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "g and π planning constants",
+      "latex": "g=9.80665;\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity; π≈355/113."
+    },
+    {
+      "id": "BINOMIAL_SQUARE",
+      "name": "(a+b)^2 expansion marker",
+      "latex": "(a+b)^2=a^2+2ab+b^2",
+      "values": {
+        "a": "3",
+        "b": "4",
+        "lhs": "49"
+      },
+      "source": "Elementary algebra identity check via numeric instance a=3,b=4."
+    },
+    {
+      "id": "PYTHAGORAS",
+      "name": "Pythagorean triple marker",
+      "latex": "a^2+b^2=c^2",
+      "values": {
+        "a": "3",
+        "b": "4",
+        "c": "5"
+      },
+      "source": "Classic 3-4-5 integer triple."
+    },
+    {
+      "id": "EXPERIMENT_SCOPE",
+      "name": "Laboratory / field campaign execution",
+      "latex": "\\text{Not computed}",
+      "source": "Physical experiments, clinical protocols, and field campaigns are Not computed."
+    }
+  ]
+}

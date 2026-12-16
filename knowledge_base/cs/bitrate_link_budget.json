@@ -1,0 +1,30 @@
+{
+  "domain": "Link bitrate planning markers (networks / CS)",
+  "kind": "cs",
+  "status": "compute",
+  "identities": [
+    {"name": "util_cap", "lhs": "LINK.util_max", "rhs": "4/5"},
+    {"name": "payload_vs_gross", "lhs": "LINK.payload_fraction * LINK.gross_mbps", "rhs": "LINK.net_mbps"}
+  ],
+  "formulas": [
+    {
+      "id": "LINK",
+      "name": "Declared link rates",
+      "latex": "R_{\\mathrm{net}}=f\\,R_{\\mathrm{gross}};\\ \\rho\\le\\rho_{\\max}",
+      "values": {
+        "gross_mbps": "1000",
+        "payload_fraction": "17/20",
+        "net_mbps": "850",
+        "util_max": "4/5",
+        "snr_steps": "5"
+      },
+      "source": "Planning: 1 Gbps gross × 0.85 payload ⇒ 850 Mbps net; util≤0.8. Shannon C=B log2(1+SNR) numeric evaluation is Not computed here (needs log table)."
+    },
+    {
+      "id": "SHANNON_SCOPE",
+      "name": "Shannon capacity closed form",
+      "latex": "C=B\\log_2(1+\\mathrm{SNR})",
+      "source": "Exact log2 evaluation over continuous SNR is Not computed in EPR without a declared rational table."
+    }
+  ]
+}

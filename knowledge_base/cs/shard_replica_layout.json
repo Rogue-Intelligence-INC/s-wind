@@ -1,0 +1,32 @@
+{
+  "domain": "Shard × replica layout (storage / CS)",
+  "kind": "cs",
+  "status": "compute",
+  "identities": [
+    {"name": "raw_capacity", "lhs": "BUDGET.raw_tib", "rhs": "BUDGET.shards * BUDGET.replicas * BUDGET.shard_tib"},
+    {"name": "faults_vs_replicas", "lhs": "BUDGET.replicas", "rhs": "BUDGET.faults_tolerated + 1"}
+  ],
+  "formulas": [
+    {
+      "id": "BUDGET",
+      "name": "Capacity and fault budget",
+      "latex": "C_{\\mathrm{raw}}=S\\cdot R\\cdot c;\\ R=f+1",
+      "values": {
+        "shards": "8",
+        "replicas": "3",
+        "shard_tib": "4",
+        "raw_tib": "96",
+        "faults_tolerated": "2",
+        "shards_max": "32",
+        "replicas_max": "5"
+      },
+      "source": "Planning layout S=8, R=3, c=4 TiB ⇒ raw=96 TiB; R=f+1 with f=2. Logical usable ≈ S·c under RF."
+    },
+    {
+      "id": "PLACEMENT",
+      "name": "Rack / AZ placement constraints",
+      "latex": "\\text{anti-affinity}",
+      "source": "Topology-aware placement and rebalancing are Not computed."
+    }
+  ]
+}

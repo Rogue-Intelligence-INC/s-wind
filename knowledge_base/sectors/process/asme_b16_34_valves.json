@@ -1,0 +1,213 @@
+{
+  "domain": "Steel valves (ASME B16.34)",
+  "status": "basic",
+  "sector": "process",
+  "industry_id": "asme_b16_34_valves",
+  "standards_anchor": [
+    "ASME_B16_34",
+    "API_598"
+  ],
+  "tags": [
+    "valve",
+    "process"
+  ],
+  "compute_hint": "pressure class x size discrete",
+  "maturity_note": "basic: units+planning factors+PENDING scope; upgrade to compute for full tables+optimiser",
+  "identities": [
+    {
+      "name": "kwh_is_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "kwh_is_3600_kj",
+      "lhs": "UNIT_ENERGY.kj_per_kwh",
+      "rhs": "3600"
+    },
+    {
+      "name": "inch_is_25_4_mm",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "ft_is_0_3048_m",
+      "lhs": "UNIT_LENGTH.m_per_ft",
+      "rhs": "3048/10000"
+    },
+    {
+      "name": "bar_is_1e5_pa",
+      "lhs": "UNIT_PRESSURE.pa_per_bar",
+      "rhs": "100000"
+    },
+    {
+      "name": "hour_has_3600_s",
+      "lhs": "UNIT_FLOW.seconds_hour",
+      "rhs": "3600"
+    },
+    {
+      "name": "pi_355_over_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "hydro_1_5",
+      "lhs": "HYDROTEST_FACTOR.factor",
+      "rhs": "3/2"
+    },
+    {
+      "name": "mill_12_5_pct",
+      "lhs": "MILL_UNDERTOLERANCE.fraction",
+      "rhs": "1/8"
+    },
+    {
+      "name": "planning_rate_8pct",
+      "lhs": "ECONOMICS_PLANNING.rate",
+      "rhs": "2/25"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "PACK_SCOPE",
+      "name": "Industry pack scope (basic)",
+      "latex": "\\text{standards-first discrete enumeration}",
+      "variables": {
+        "hint": "pressure class x size discrete",
+        "maturity": "basic"
+      },
+      "source": "Basic S-wind industry shell for 'Steel valves (ASME B16.34)'. Sector=process; tags=valve, process. Compute hint: pressure class x size discrete. Do not treat this file as a completed compliance model."
+    },
+    {
+      "id": "DESIGN_SPACE",
+      "name": "Enumerable design axes (basic)",
+      "latex": "\\mathcal{D}=\\prod_i D_i\\quad(\\text{finite})",
+      "variables": {
+        "axes": "pressure class x size discrete",
+        "closure": "evaluated == declared cardinality"
+      },
+      "source": "Basic design-space contract for 'Steel valves (ASME B16.34)': pressure class x size discrete. Graduate to compute maturity by binding real option tables and writing an exhaustive optimiser. Closure: evaluated designs must equal declared |D|."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Exact energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}=3600\\,\\mathrm{kJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600",
+        "j_per_kwh": "3600000"
+      },
+      "source": "SI exact: 1 kWh = 3.6 MJ = 3.6e6 J."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversion anchors",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm};\\ 1\\,\\mathrm{ft}=0.3048\\,\\mathrm{m}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000",
+        "mm_per_ft": "3048/10"
+      },
+      "source": "International yard/pound: inch and foot exact in SI."
+    },
+    {
+      "id": "UNIT_PRESSURE",
+      "name": "Pressure conversion anchors",
+      "latex": "1\\,\\mathrm{bar}=10^5\\,\\mathrm{Pa};\\ 1\\,\\mathrm{psi}=6894.757\\,\\mathrm{Pa}",
+      "values": {
+        "pa_per_bar": "100000",
+        "pa_per_psi": "6894757/1000",
+        "kpa_per_bar": "100"
+      },
+      "source": "SI bar exact; psi = 6894.757 Pa (international customary)."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "Common physics planning constants",
+      "latex": "g\\approx 9.80665\\,\\mathrm{m/s^2};\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity 9.80665 m/s²; π≈355/113 (|err|<3e-7). Planning arithmetic."
+    },
+    {
+      "id": "UNIT_FLOW",
+      "name": "Volumetric flow conversion",
+      "latex": "1\\,\\mathrm{m^3/h}=1/3600\\,\\mathrm{m^3/s}",
+      "values": {
+        "m3s_per_m3h": "1/3600",
+        "seconds_hour": "3600"
+      },
+      "source": "Exact: 1 h = 3600 s."
+    },
+    {
+      "id": "HYDROTEST_FACTOR",
+      "name": "Hydrostatic test multiplier (planning)",
+      "latex": "P_T\\ge 1.5\\,P",
+      "values": {
+        "factor": "3/2"
+      },
+      "source": "Common ASME B31 hydrostatic form P_T ≥ 1.5 P (e.g. B31.3 345.4 style). Confirm clause/edition; S_T/S may modify."
+    },
+    {
+      "id": "MILL_UNDERTOLERANCE",
+      "name": "Mill undertolerance (planning)",
+      "latex": "t_{nom}(1-0.125)\\ge t_m",
+      "values": {
+        "fraction": "1/8"
+      },
+      "source": "Common ASTM A106 / B31 planning undertolerance 12.5 %. Confirm material specification."
+    },
+    {
+      "id": "ECONOMICS_PLANNING",
+      "name": "Capital recovery planning defaults",
+      "latex": "CRF=\\frac{i(1+i)^n}{(1+i)^n-1}",
+      "values": {
+        "rate": "2/25",
+        "years": "20"
+      },
+      "source": "Planning defaults i=8 %, n=20 a (same convention as mature S-wind packs). Replace with project finance inputs."
+    },
+    {
+      "id": "DATA_CHECK_POLICY",
+      "name": "OK vs PENDING policy",
+      "latex": "\\mathrm{claim}\\in\\{\\mathrm{OK},\\mathrm{PENDING}\\}",
+      "source": "Numeric gates that bind library values may print OK. Registration, listing, AHJ acceptance, and edition-unverified clauses must print PENDING. Industry=asme_b16_34_valves."
+    },
+    {
+      "id": "EVIDENCE_POLICY",
+      "name": "Evidence partition",
+      "latex": "n_{eval}=n_{feas}+n_{elim}",
+      "source": "S-wind evidence rule: evaluated = feasible + eliminated. Rank all feasible alternatives (alternatives:0 = unlimited)."
+    },
+    {
+      "id": "STANDARDS_ANCHOR",
+      "name": "Primary standards anchors",
+      "latex": "\\{ASME_B16_34,\\ API_598\\}",
+      "source": "Routing / evidence header anchors only. Not a certificate. Editions and local amendments: to be verified."
+    },
+    {
+      "id": "STD_ASME_B16_34",
+      "name": "Standard scope stub: ASME_B16_34",
+      "latex": "\\text{ASME_B16_34}",
+      "source": "Named anchor ASME_B16_34 for 'Steel valves (ASME B16.34)'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_API_598",
+      "name": "Standard scope stub: API_598",
+      "latex": "\\text{API_598}",
+      "source": "Named anchor API_598 for 'Steel valves (ASME B16.34)'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "AHJ_REGISTRATION",
+      "name": "Authority having jurisdiction / registration",
+      "latex": "\\text{CRN / permit / AHJ acceptance}",
+      "source": "Local registration, permit, and AHJ acceptance are outside enumeration. Not computed."
+    },
+    {
+      "id": "VENDOR_LISTING",
+      "name": "Vendor listing / type test",
+      "latex": "\\text{UL / CSA / IECEE / notified-body}",
+      "source": "Accredited listing and type tests are not performed by S-wind. Not computed."
+    }
+  ]
+}

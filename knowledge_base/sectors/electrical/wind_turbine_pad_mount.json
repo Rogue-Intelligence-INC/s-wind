@@ -1,0 +1,174 @@
+{
+  "domain": "Wind turbine pad-mount transformers",
+  "status": "basic",
+  "sector": "electrical",
+  "industry_id": "wind_turbine_pad_mount",
+  "standards_anchor": [
+    "IEEE_C57",
+    "IEC_60076"
+  ],
+  "tags": [
+    "wind",
+    "transformer"
+  ],
+  "compute_hint": "MVA steps per turbine",
+  "maturity_note": "basic: units+planning factors+PENDING scope; upgrade to compute for full tables+optimiser",
+  "identities": [
+    {
+      "name": "kwh_is_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "kwh_is_3600_kj",
+      "lhs": "UNIT_ENERGY.kj_per_kwh",
+      "rhs": "3600"
+    },
+    {
+      "name": "inch_is_25_4_mm",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "ft_is_0_3048_m",
+      "lhs": "UNIT_LENGTH.m_per_ft",
+      "rhs": "3048/10000"
+    },
+    {
+      "name": "pi_355_over_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "factor_125_is_5_over_4",
+      "lhs": "FACTOR_125_PCT.factor",
+      "rhs": "5/4"
+    },
+    {
+      "name": "planning_rate_8pct",
+      "lhs": "ECONOMICS_PLANNING.rate",
+      "rhs": "2/25"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "PACK_SCOPE",
+      "name": "Industry pack scope (basic)",
+      "latex": "\\text{standards-first discrete enumeration}",
+      "variables": {
+        "hint": "MVA steps per turbine",
+        "maturity": "basic"
+      },
+      "source": "Basic S-wind industry shell for 'Wind turbine pad-mount transformers'. Sector=electrical; tags=wind, transformer. Compute hint: MVA steps per turbine. Do not treat this file as a completed compliance model."
+    },
+    {
+      "id": "DESIGN_SPACE",
+      "name": "Enumerable design axes (basic)",
+      "latex": "\\mathcal{D}=\\prod_i D_i\\quad(\\text{finite})",
+      "variables": {
+        "axes": "MVA steps per turbine",
+        "closure": "evaluated == declared cardinality"
+      },
+      "source": "Basic design-space contract for 'Wind turbine pad-mount transformers': MVA steps per turbine. Graduate to compute maturity by binding real option tables and writing an exhaustive optimiser. Closure: evaluated designs must equal declared |D|."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Exact energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}=3600\\,\\mathrm{kJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600",
+        "j_per_kwh": "3600000"
+      },
+      "source": "SI exact: 1 kWh = 3.6 MJ = 3.6e6 J."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversion anchors",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm};\\ 1\\,\\mathrm{ft}=0.3048\\,\\mathrm{m}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000",
+        "mm_per_ft": "3048/10"
+      },
+      "source": "International yard/pound: inch and foot exact in SI."
+    },
+    {
+      "id": "FACTOR_125_PCT",
+      "name": "125 percent continuous-load factor",
+      "latex": "1.25=5/4",
+      "values": {
+        "factor": "5/4"
+      },
+      "source": "Common NEC continuous-load / PV Isc form. Confirm governing edition before hard gates."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "Common physics planning constants",
+      "latex": "g\\approx 9.80665\\,\\mathrm{m/s^2};\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity 9.80665 m/s²; π≈355/113 (|err|<3e-7). Planning arithmetic."
+    },
+    {
+      "id": "MOTOR_IE_CLASS",
+      "name": "Motor efficiency class gate (scope)",
+      "latex": "\\eta_m\\ge \\eta_{IE3}(P)",
+      "source": "IEC 60034-30-1 IE-class tables are edition-specific. Bind numeric IE3 rows only in compute maturity. Not computed."
+    },
+    {
+      "id": "ECONOMICS_PLANNING",
+      "name": "Capital recovery planning defaults",
+      "latex": "CRF=\\frac{i(1+i)^n}{(1+i)^n-1}",
+      "values": {
+        "rate": "2/25",
+        "years": "20"
+      },
+      "source": "Planning defaults i=8 %, n=20 a (same convention as mature S-wind packs). Replace with project finance inputs."
+    },
+    {
+      "id": "DATA_CHECK_POLICY",
+      "name": "OK vs PENDING policy",
+      "latex": "\\mathrm{claim}\\in\\{\\mathrm{OK},\\mathrm{PENDING}\\}",
+      "source": "Numeric gates that bind library values may print OK. Registration, listing, AHJ acceptance, and edition-unverified clauses must print PENDING. Industry=wind_turbine_pad_mount."
+    },
+    {
+      "id": "EVIDENCE_POLICY",
+      "name": "Evidence partition",
+      "latex": "n_{eval}=n_{feas}+n_{elim}",
+      "source": "S-wind evidence rule: evaluated = feasible + eliminated. Rank all feasible alternatives (alternatives:0 = unlimited)."
+    },
+    {
+      "id": "STANDARDS_ANCHOR",
+      "name": "Primary standards anchors",
+      "latex": "\\{IEEE_C57,\\ IEC_60076\\}",
+      "source": "Routing / evidence header anchors only. Not a certificate. Editions and local amendments: to be verified."
+    },
+    {
+      "id": "STD_IEEE_C57",
+      "name": "Standard scope stub: IEEE_C57",
+      "latex": "\\text{IEEE_C57}",
+      "source": "Named anchor IEEE_C57 for 'Wind turbine pad-mount transformers'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_IEC_60076",
+      "name": "Standard scope stub: IEC_60076",
+      "latex": "\\text{IEC_60076}",
+      "source": "Named anchor IEC_60076 for 'Wind turbine pad-mount transformers'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "AHJ_REGISTRATION",
+      "name": "Authority having jurisdiction / registration",
+      "latex": "\\text{CRN / permit / AHJ acceptance}",
+      "source": "Local registration, permit, and AHJ acceptance are outside enumeration. Not computed."
+    },
+    {
+      "id": "VENDOR_LISTING",
+      "name": "Vendor listing / type test",
+      "latex": "\\text{UL / CSA / IECEE / notified-body}",
+      "source": "Accredited listing and type tests are not performed by S-wind. Not computed."
+    }
+  ]
+}

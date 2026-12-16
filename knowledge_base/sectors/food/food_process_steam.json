@@ -1,0 +1,214 @@
+{
+  "domain": "Food process steam / CIP hot water",
+  "status": "basic",
+  "sector": "food",
+  "industry_id": "food_process_steam",
+  "standards_anchor": [
+    "ASME_BPVC",
+    "FDA_FOOD_CODE",
+    "ASHRAE_G12"
+  ],
+  "tags": [
+    "food",
+    "cip",
+    "steam"
+  ],
+  "compute_hint": "steam vs HP vs eboiler",
+  "maturity_note": "basic: units+planning factors+PENDING scope; upgrade to compute for full tables+optimiser",
+  "identities": [
+    {
+      "name": "kwh_is_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "kwh_is_3600_kj",
+      "lhs": "UNIT_ENERGY.kj_per_kwh",
+      "rhs": "3600"
+    },
+    {
+      "name": "inch_is_25_4_mm",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "ft_is_0_3048_m",
+      "lhs": "UNIT_LENGTH.m_per_ft",
+      "rhs": "3048/10000"
+    },
+    {
+      "name": "c_to_f_slope",
+      "lhs": "UNIT_TEMP.f_per_c",
+      "rhs": "9/5"
+    },
+    {
+      "name": "neg18c_as_f",
+      "lhs": "(-18)*UNIT_TEMP.f_per_c+UNIT_TEMP.f_offset",
+      "rhs": "-2/5"
+    },
+    {
+      "name": "planning_rate_8pct",
+      "lhs": "ECONOMICS_PLANNING.rate",
+      "rhs": "2/25"
+    },
+    {
+      "name": "frozen_limit_f_matches_neg18c",
+      "lhs": "FOOD_COLD_LIMITS.frozen_limit_f",
+      "rhs": "(-18)*(9/5)+32"
+    },
+    {
+      "name": "cooler_limit_f_matches_5c",
+      "lhs": "FOOD_COLD_LIMITS.cooler_limit_f",
+      "rhs": "5*(9/5)+32"
+    },
+    {
+      "name": "tr_kw",
+      "lhs": "UNIT_POWER_TR.kw_per_tr",
+      "rhs": "3517/1000"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "PACK_SCOPE",
+      "name": "Industry pack scope (basic)",
+      "latex": "\\text{standards-first discrete enumeration}",
+      "variables": {
+        "hint": "steam vs HP vs eboiler",
+        "maturity": "basic"
+      },
+      "source": "Basic S-wind industry shell for 'Food process steam / CIP hot water'. Sector=food; tags=food, cip, steam. Compute hint: steam vs HP vs eboiler. Do not treat this file as a completed compliance model."
+    },
+    {
+      "id": "DESIGN_SPACE",
+      "name": "Enumerable design axes (basic)",
+      "latex": "\\mathcal{D}=\\prod_i D_i\\quad(\\text{finite})",
+      "variables": {
+        "axes": "steam vs HP vs eboiler",
+        "closure": "evaluated == declared cardinality"
+      },
+      "source": "Basic design-space contract for 'Food process steam / CIP hot water': steam vs HP vs eboiler. Graduate to compute maturity by binding real option tables and writing an exhaustive optimiser. Closure: evaluated designs must equal declared |D|."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Exact energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}=3600\\,\\mathrm{kJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600",
+        "j_per_kwh": "3600000"
+      },
+      "source": "SI exact: 1 kWh = 3.6 MJ = 3.6e6 J."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversion anchors",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm};\\ 1\\,\\mathrm{ft}=0.3048\\,\\mathrm{m}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000",
+        "mm_per_ft": "3048/10"
+      },
+      "source": "International yard/pound: inch and foot exact in SI."
+    },
+    {
+      "id": "UNIT_POWER_TR",
+      "name": "Ton of refrigeration",
+      "latex": "1\\,\\mathrm{TR}=12000\\,\\mathrm{Btu/h}\\approx 3.517\\,\\mathrm{kW}",
+      "values": {
+        "btu_per_h_per_tr": "12000",
+        "kw_per_tr": "3517/1000"
+      },
+      "source": "ASHRAE Handbook—Fundamentals conversions; 3.517 kW/TR rounded. Edition to be verified for hard gates."
+    },
+    {
+      "id": "UNIT_TEMP",
+      "name": "Temperature conversion anchors",
+      "latex": "T_K=T_{^\\circ C}+273.15;\\ T_{^\\circ F}=T_{^\\circ C}\\cdot 9/5+32",
+      "values": {
+        "kelvin_offset_c": "27315/100",
+        "f_per_c": "9/5",
+        "f_offset": "32"
+      },
+      "source": "ITS-90 / SI: 0 C = 273.15 K exact for this planning pack; F = C·9/5+32."
+    },
+    {
+      "id": "LEGIONELLA_STORAGE",
+      "name": "Hot-water storage Legionella gate",
+      "latex": "T_{hw}\\ge 60^{\\circ}\\mathrm{C}",
+      "values": {
+        "min_storage_c": "60"
+      },
+      "source": "ASHRAE Guideline 12 / Std 188 commonly cited 60 C storage. Confirm potable vs process water applicability."
+    },
+    {
+      "id": "FOOD_COLD_LIMITS",
+      "name": "Food cold-hold temperature limits",
+      "latex": "T_{frozen}\\le -18^{\\circ}\\mathrm{C};\\ T_{cool}\\le 5^{\\circ}\\mathrm{C}",
+      "values": {
+        "frozen_limit_c": "-18",
+        "frozen_limit_f": "-2/5",
+        "cooler_limit_c": "5",
+        "cooler_limit_f": "41"
+      },
+      "source": "Codex CXC 8 quick-frozen −18 C; FDA Food Code cold-hold 5 C (41 F). Confirm jurisdiction."
+    },
+    {
+      "id": "ECONOMICS_PLANNING",
+      "name": "Capital recovery planning defaults",
+      "latex": "CRF=\\frac{i(1+i)^n}{(1+i)^n-1}",
+      "values": {
+        "rate": "2/25",
+        "years": "20"
+      },
+      "source": "Planning defaults i=8 %, n=20 a (same convention as mature S-wind packs). Replace with project finance inputs."
+    },
+    {
+      "id": "DATA_CHECK_POLICY",
+      "name": "OK vs PENDING policy",
+      "latex": "\\mathrm{claim}\\in\\{\\mathrm{OK},\\mathrm{PENDING}\\}",
+      "source": "Numeric gates that bind library values may print OK. Registration, listing, AHJ acceptance, and edition-unverified clauses must print PENDING. Industry=food_process_steam."
+    },
+    {
+      "id": "EVIDENCE_POLICY",
+      "name": "Evidence partition",
+      "latex": "n_{eval}=n_{feas}+n_{elim}",
+      "source": "S-wind evidence rule: evaluated = feasible + eliminated. Rank all feasible alternatives (alternatives:0 = unlimited)."
+    },
+    {
+      "id": "STANDARDS_ANCHOR",
+      "name": "Primary standards anchors",
+      "latex": "\\{ASME_BPVC,\\ FDA_FOOD_CODE,\\ ASHRAE_G12\\}",
+      "source": "Routing / evidence header anchors only. Not a certificate. Editions and local amendments: to be verified."
+    },
+    {
+      "id": "STD_ASME_BPVC",
+      "name": "Standard scope stub: ASME_BPVC",
+      "latex": "\\text{ASME_BPVC}",
+      "source": "Named anchor ASME_BPVC for 'Food process steam / CIP hot water'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_FDA_FOOD_CODE",
+      "name": "Standard scope stub: FDA_FOOD_CODE",
+      "latex": "\\text{FDA_FOOD_CODE}",
+      "source": "Named anchor FDA_FOOD_CODE for 'Food process steam / CIP hot water'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_ASHRAE_G12",
+      "name": "Standard scope stub: ASHRAE_G12",
+      "latex": "\\text{ASHRAE_G12}",
+      "source": "Named anchor ASHRAE_G12 for 'Food process steam / CIP hot water'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "AHJ_REGISTRATION",
+      "name": "Authority having jurisdiction / registration",
+      "latex": "\\text{CRN / permit / AHJ acceptance}",
+      "source": "Local registration, permit, and AHJ acceptance are outside enumeration. Not computed."
+    },
+    {
+      "id": "VENDOR_LISTING",
+      "name": "Vendor listing / type test",
+      "latex": "\\text{UL / CSA / IECEE / notified-body}",
+      "source": "Accredited listing and type tests are not performed by S-wind. Not computed."
+    }
+  ]
+}

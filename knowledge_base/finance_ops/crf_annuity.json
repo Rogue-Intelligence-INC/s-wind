@@ -1,0 +1,24 @@
+{
+  "domain": "Capital recovery factor markers (finance ops)",
+  "kind": "finance_ops",
+  "status": "compute",
+  "identities": [
+    {"name": "rate_8pct", "lhs": "CRF.rate", "rhs": "2/25"},
+    {"name": "years_20", "lhs": "CRF.years", "rhs": "20"}
+  ],
+  "formulas": [
+    {
+      "id": "CRF",
+      "name": "CRF inputs",
+      "latex": "\\mathrm{CRF}=\\frac{i(1+i)^n}{(1+i)^n-1}",
+      "values": {"rate": "2/25", "years": "20", "principal": "1000000"},
+      "source": "Planning i=8%, n=20. Closed-form CRF evaluated in optimiser via exact powers when needed."
+    },
+    {
+      "id": "TAX_SHIELD",
+      "name": "Tax / depreciation schedules",
+      "latex": "\\text{tax}",
+      "source": "Tax shields and jurisdiction-specific depreciation are Not computed."
+    }
+  ]
+}

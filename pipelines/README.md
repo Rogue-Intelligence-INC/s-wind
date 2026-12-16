@@ -15,8 +15,8 @@ optimiser's working directory.
 
 | Stage | What runs | Gate |
 |---|---|---|
-| 1 Knowledge base | `initialize_fundamentals` + 183 OEIS b-files (`data/oeis`) + `BlondleBundle::load_complete` + manifest industry libraries (registered as Verified laws `industry::<ID>`) | library schema valid, non-empty, unique ids, latex and source present |
-| 2 Optimisation | `cargo build --example <optimizer>` then run it | exit 0, ≥1 `data-check` line, a `Closure:` certificate, ≥1 optimum line |
+| 1 Knowledge base | `initialize_fundamentals` + 183 OEIS b-files (`data/oeis`) + `BlondleBundle::load_complete` + manifest industry libraries (`industry::<ID>`; formulas whose source says **Not computed** are `PendingReview`, not Verified) | library schema valid, non-empty, unique ids, latex and source present |
+| 2 Optimisation | `cargo build --example <optimizer>` then run it | exit 0; every `data-check` / `data-check-scope` ends with `: OK` or `: PENDING`; ≥1 OK; every Not-computed library id acknowledged PENDING (emitted by `Library::announce`); no OK line that names a Not-computed id; `Closure:` + ≥1 optimum |
 | 3 Baseline | current-practice configurations reported by the optimiser (`evidence::baseline`) | reference case feasible, ≥1 baseline, optimum not worse than any feasible baseline |
 | 4 Sensitivity | optimiser rerun with `SWIND_MODE=reference` and `SWIND_PARAMS` for every declared parameter × factor, plus named scenarios | scenarios only set declared parameters; every rerun reports a reference case (reruns rejected by a data self-check are reported, not failed) |
 | 5 Verification | each sequence through `explore_with_verification`, `explore_with_self_loop`, `full_exploration` (Voyager + Space + OEIS) and `ExperimentRunner` (answer / reverse / derivation TeX + report) | recovered formula contains `expect` |
@@ -54,7 +54,8 @@ Outputs in `output_dir`: `PIPELINE_REPORT.md|pdf`, `run_manifest.json`, `optimiz
 ```
 
 Claim statuses: `measured by us`, `third-party measured`, `published specification or quote`, `model prediction`,
-`to be validated`.
+`to be validated`. Strong statuses (measured / published) are rejected if the claim or basis admits
+`not computed` or names a Not-computed library formula id — use `model prediction` or `to be validated`.
 
 ## Evidence protocol (optimiser side)
 
@@ -71,5 +72,19 @@ Claim statuses: `measured by us`, `third-party measured`, `published specificati
 - `baseline(label, Option<&value>, &optimum, note)` — current practice under the same model; `None` if it fails the
   requirement. Objectives are minimised.
 
-New project = industry library JSON (`knowledge_base/`) + optimiser example modelled on the examples above
-(data self-checks, exhaustive EPR enumeration, `assert_eq!` closure, `OPTIMUM` line, evidence calls) + manifest here.
+## Industry knowledge = external plug-in for computation
+
+S-wind **computes**; `knowledge_base/**/*.json` is an **external library** hung on the engine via
+`Library::load` / `bind` (see `knowledge_base/README.md`). The optimiser example is only the driver that
+enumerates a finite design space using those bound values.
+
+Fail-closed plug-in rules:
+- Every `values` key must be `bind`/`bind_i`'d before `Library::announce` (unique-key coverage).
+- Optional `identities` checked in EPR (`FormulaId.key`, `n/d`, `+ - * /`; optional `rel_tol`).
+- `source` containing `Not computed` → scope PENDING (not a verified computation).
+- Duplicate `id.key` rejected at load.
+- Evidence partition: `evaluated == feasible + Σ eliminated.count`.
+- Prefer emitting **all** feasible `rank` rows (however many the run produced).
+
+New industry computation = external library JSON + optimiser driver (data-checks, Closure, OPTIMUM, evidence) +
+pipeline manifest that lists the library path(s).

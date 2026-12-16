@@ -1,0 +1,88 @@
+{
+  "domain": "General chemistry",
+  "kind": "subject",
+  "status": "basic",
+  "field": "chemistry",
+  "subject_id": "general_chemistry",
+  "hint": "mole / Avogadro / stoichiometry markers",
+  "identities": [
+    {
+      "name": "kwh_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "inch_25_4",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "pi_355_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "SUBJECT_SCOPE",
+      "name": "Subject pack scope",
+      "latex": "\\text{science subject library}",
+      "variables": {
+        "hint": "mole / Avogadro / stoichiometry markers",
+        "field": "chemistry"
+      },
+      "source": "S-wind subject pack 'General chemistry' under field 'Chemistry'. Separate from industry sectors/. Exact identities and SI markers only."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600"
+      },
+      "source": "SI exact."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversions",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000"
+      },
+      "source": "International yard/pound exact."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "g and π planning constants",
+      "latex": "g=9.80665;\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity; π≈355/113."
+    },
+    {
+      "id": "MOLE_MARKER",
+      "name": "Mole / Avogadro marker",
+      "latex": "n=N/N_A",
+      "values": {
+        "na_planning_x1e_neg23": "602214076/100000000"
+      },
+      "source": "N_A exact in SI 2019; synthesis procedures Not computed."
+    },
+    {
+      "id": "SYNTHESIS_SCOPE",
+      "name": "Chemical synthesis procedures",
+      "latex": "\\text{out of scope}",
+      "source": "Reaction recipes, precursors, and yields are Not computed."
+    },
+    {
+      "id": "EXPERIMENT_SCOPE",
+      "name": "Laboratory / field campaign execution",
+      "latex": "\\text{Not computed}",
+      "source": "Physical experiments, clinical protocols, and field campaigns are Not computed."
+    }
+  ]
+}

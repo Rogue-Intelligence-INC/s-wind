@@ -1,0 +1,12 @@
+{
+  "project": "factory_cutting_pilot_20261122",
+  "title": "Synthetic straight-cut inventory accounting pilot",
+  "output_dir": "C:\\Ai\\rogue-products\\swind-opportunities-2026-11-22\\factory-cutting-pilot\\native_pipeline",
+  "libraries": [
+    "knowledge_base/engineering/factory_cutting_pilot_20261122.json"
+  ],
+  "optimizer": {
+    "example": "factory_cutting_pilot_20261122"
+  },
+  "verify": []
+}

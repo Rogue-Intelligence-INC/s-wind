@@ -1,0 +1,36 @@
+{
+  "domain": "Roofline attainable performance (HPC / CS)",
+  "kind": "cs",
+  "status": "compute",
+  "identities": [
+    {"name": "ridge_point", "lhs": "MACHINE.pi_peak / MACHINE.beta_bw", "rhs": "MACHINE.I_ridge"}
+  ],
+  "formulas": [
+    {
+      "id": "MACHINE",
+      "name": "Machine roofs",
+      "latex": "P=\\min(\\pi,\\beta I);\\ I_{\\mathrm{ridge}}=\\pi/\\beta",
+      "values": {
+        "pi_peak": "1000",
+        "beta_bw": "100",
+        "I_ridge": "10",
+        "I_min": "1/10",
+        "I_max": "100"
+      },
+      "source": "Williams et al. Roofline, 2009. Planning π=1000 GFLOP/s-scale, β=100 units ⇒ ridge I=10. Replace with measured roofs."
+    },
+    {
+      "id": "KERNEL",
+      "name": "Kernel operational intensity steps",
+      "latex": "I=\\mathrm{FLOPs}/\\mathrm{bytes}",
+      "values": {"steps": "8"},
+      "source": "Discrete intensity steps declared by the optimiser (geometric grid)."
+    },
+    {
+      "id": "PERF_COUNTER_TRACE",
+      "name": "Hardware performance-counter traces",
+      "latex": "\\text{PMU}",
+      "source": "Real PMU/Roofline auto-profiles are Not computed."
+    }
+  ]
+}

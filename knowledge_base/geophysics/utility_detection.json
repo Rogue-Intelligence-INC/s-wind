@@ -5,31 +5,48 @@
       "id": "GPR_VELOCITY",
       "name": "Radar wave velocity in soil",
       "latex": "v = \\frac{c}{\\sqrt{\\varepsilon_r}},\\ c = 0.3\\,m/ns",
-      "variables": {"v": "Velocity (m/ns)", "ε_r": "Relative permittivity"},
-      "values": {"c_m_per_ns": "3/10"},
+      "variables": {
+        "v": "Velocity (m/ns)",
+        "ε_r": "Relative permittivity"
+      },
+      "values": {
+        "c_m_per_ns": "3/10"
+      },
       "source": "US EPA Environmental Geophysics — GPR; Annan (2005) GPR principles"
     },
     {
       "id": "GPR_LOW_LOSS_ATTENUATION",
       "name": "Low-loss attenuation",
       "latex": "\\alpha \\approx 1.69\\,\\frac{\\sigma}{\\sqrt{\\varepsilon_r}}\\ (dB/m,\\ \\sigma\\ in\\ mS/m)",
-      "variables": {"α": "Attenuation (dB/m)", "σ": "Conductivity (mS/m)"},
-      "values": {"coeff": "169/100"},
+      "variables": {
+        "α": "Attenuation (dB/m)",
+        "σ": "Conductivity (mS/m)"
+      },
+      "values": {
+        "coeff": "169/100"
+      },
       "source": "Annan (2005); US EPA example: ε_r=5, σ=5 mS/m -> 3.8 dB/m"
     },
     {
       "id": "GPR_DEPTH_BUDGET",
       "name": "Penetration from two-way attenuation budget",
       "latex": "d_{max} = \\min\\left(d_{antenna},\\ \\frac{B}{2\\alpha}\\right)",
-      "variables": {"B": "Usable two-way path budget (dB)", "d_antenna": "Manufacturer depth range for the antenna"},
+      "variables": {
+        "B": "Usable two-way path budget (dB)",
+        "d_antenna": "Manufacturer depth range for the antenna"
+      },
       "source": "Radar range equation simplification; GSSI antenna depth ranges (350 HS SUE 0-5.5 m; 400 MHz 0-4 m; 270 MHz 0-6 m)"
     },
     {
       "id": "GPR_RESOLUTION",
       "name": "Vertical resolution",
       "latex": "\\lambda = v/f,\\ \\Delta z \\approx \\lambda/4",
-      "variables": {"λ": "Wavelength", "f": "Centre frequency", "Δz": "Resolution"},
-      "source": "Bristow (2009); Jol & Bristow (2003)"
+      "variables": {
+        "λ": "Wavelength",
+        "f": "Centre frequency",
+        "Δz": "Resolution"
+      },
+      "source": "Vertical wavelength resolution approximation; does not establish horizontal location accuracy or field measurement uncertainty."
     },
     {
       "id": "SOIL_DIELECTRIC_TABLE",
@@ -42,48 +59,72 @@
       "id": "EUPHRATES_SALINITY",
       "name": "Lower Euphrates soil salinity",
       "latex": "EC_e \\approx 7.9\\text{-}9.8\\,dS/m\\ (Deir\\ ez\\text{-}Zor\\ gypsiorthids);\\ >50\\%\\ of\\ area > 8\\,dS/m",
-      "variables": {"EC_e": "Saturated paste electrical conductivity"},
+      "variables": {
+        "EC_e": "Saturated paste electrical conductivity"
+      },
       "source": "FAO / ACSAD soil surveys of the Euphrates basin"
     },
     {
       "id": "EM_LOCATOR_ACCURACY",
       "name": "Electromagnetic locator accuracy",
       "latex": "\\epsilon_{xy} = \\pm 5\\%\\,d,\\ \\epsilon_z = \\pm 5\\%\\,d;\\ d_{max}=30\\,m\\ (line),\\ 19.5\\,m\\ (sonde)",
-      "variables": {"d": "Depth"},
-      "values": {"error_fraction": "1/20", "dmax_line_m": "30"},
-      "source": "Radiodetection RD8200 specification sheet"
+      "variables": {
+        "d": "Depth"
+      },
+      "values": {
+        "error_fraction": "1/20",
+        "dmax_line_m": "30"
+      },
+      "source": "Radiodetection RD8200 technical specification rd8200-ts-eng.pdf: locate accuracy 5% under test conditions; maximum display range is not a guaranteed detection depth. Manual prohibits using indicated depth to set mechanical digging depth."
     },
     {
       "id": "SONDE_RANGE",
       "name": "Standard 33 kHz sonde depth range",
       "latex": "d_{max} \\approx 6.1\\,m\\ (20\\,ft)\\ \\text{in non-metallic pipe}",
       "variables": {},
-      "values": {"dmax_m": "61/10"},
-      "source": "Manufacturer data for standard flexrod sondes"
+      "values": {
+        "dmax_m": "61/10"
+      },
+      "source": "Legacy assumed planning range 6.1 m for a selected standard sonde in compatible non-metallic pipe; exact model, signal conditions and usable access must be verified before procurement."
     },
     {
       "id": "GYRO_MAPPING_ACCURACY",
-      "name": "In-pipe gyroscopic mapping accuracy",
-      "latex": "\\epsilon_{xyz} \\approx 0.03\\%\\ L_{run}\\ (L_{run}\\le 300\\text{-}500\\,m)",
-      "variables": {"L_run": "Run length between access points"},
-      "values": {"error_fraction_of_run": "3/10000", "reference_run_m": "300", "floor_m": "1/50"},
-      "source": "Reduct ABM-90 / CUES AMP specifications (0.02-0.03 % XY). The model uses 0.03 % of a 300 m run plus a 0.02 m floor."
+      "name": "Assumed horizontal gyroscopic run-length error for planning",
+      "latex": "\\epsilon_{xy} = 0.0003 L_{run} + 0.02\\,m\\quad\\text{(planning assumption)}",
+      "variables": {
+        "L_run": "Run length between access points"
+      },
+      "values": {
+        "error_fraction_of_run": "3/10000",
+        "reference_run_m": "300",
+        "floor_m": "1/50"
+      },
+      "source": "Legacy vendor-derived planning input, not a verified current specification or quote. No vertical accuracy is inferred; confirm XY/Z, run length, control and access with supplier."
     },
     {
       "id": "ACOUSTIC_PE_LOCATOR",
       "name": "Acoustic plastic-pipe locating limits",
       "latex": "d \\lesssim 1.2\\,m,\\ \\epsilon_{xy} \\approx \\pm 0.6\\,m,\\ \\text{no depth},\\ \\text{water-filled only}",
       "variables": {},
-      "values": {"dmax_m": "6/5", "horizontal_error_m": "3/5"},
+      "values": {
+        "dmax_m": "6/5",
+        "horizontal_error_m": "3/5"
+      },
       "source": "Industry memo on acoustic plastic pipe location (typical ~4 ft depth, ±2 ft). Water mains in the scenario set are at 1.8 m, beyond this limit, so the method is carried but not relied on."
     },
     {
       "id": "PAS128_QUALITY_LEVELS",
-      "name": "PAS 128 survey quality levels",
+      "name": "Internal geometric comparison buckets, not assigned survey quality",
       "latex": "QL\\text{-}A\\ \\pm 50\\,mm;\\ B1\\ \\pm150\\,mm, \\pm15\\%d;\\ B2\\ \\pm250\\,mm, \\pm40\\%d;\\ B3\\ \\pm500\\,mm",
       "variables": {},
-      "values": {"b1_horizontal_m": "15/100", "b1_depth_fraction": "15/100", "b2_horizontal_m": "1/4", "b2_depth_fraction": "2/5", "b3_horizontal_m": "1/2"},
-      "source": "BSI PAS 128:2022; ASCE 38-22 quality levels A-D"
+      "values": {
+        "b1_horizontal_m": "15/100",
+        "b1_depth_fraction": "15/100",
+        "b2_horizontal_m": "1/4",
+        "b2_depth_fraction": "2/5",
+        "b3_horizontal_m": "1/2"
+      },
+      "source": "Legacy numerical planning buckets only. PAS 128:2022 requires survey methodology and supporting evidence; ASCE 38 is a different framework. Do not claim either classification from these thresholds."
     },
     {
       "id": "RTK_GNSS_ACCURACY",

@@ -1,0 +1,40 @@
+{
+  "project": "cs_parallel_speedup",
+  "title": "CS category — Amdahl/Gustafson parallel speedup enumeration",
+  "output_dir": "target/cs_parallel_speedup_run",
+  "libraries": ["knowledge_base/cs/parallel_speedup.json"],
+  "optimizer": {"example": "cs_parallel_speedup_optimize"},
+  "verify": [],
+  "evidence": {
+    "factors": [],
+    "scenarios": [],
+    "claims": [
+      {
+        "claim": "Every declared processor count in the power-of-two grid is evaluated",
+        "status": "measured by us",
+        "basis": "executable enumeration and Closure assertion"
+      },
+      {
+        "claim": "Amdahl and Gustafson identities use library-bound serial/parallel fractions",
+        "status": "published specification or quote",
+        "basis": "Amdahl 1967; Gustafson 1988; fractions are planning inputs"
+      },
+      {
+        "claim": "Vendor marketing speedup",
+        "status": "to be validated",
+        "basis": "VENDOR_SPEEDUP_CLAIM Not computed"
+      }
+    ],
+    "boundaries": [
+      "Planning parallel fraction only — replace with measured p before capacity claims.",
+      "Not a program correctness proof or runtime profiler."
+    ]
+  },
+  "publish": {
+    "markdown": "target/cs_parallel_speedup_run/REPORT.md",
+    "pdf": "target/cs_parallel_speedup_run/REPORT.pdf",
+    "renderer": "",
+    "forbidden_terms": [],
+    "collect_to": "target/cs_parallel_speedup_run"
+  }
+}

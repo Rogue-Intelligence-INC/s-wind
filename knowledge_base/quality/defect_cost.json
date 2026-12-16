@@ -1,0 +1,29 @@
+{
+  "domain": "Defect cost tradeoff markers (COPQ planning)",
+  "kind": "quality",
+  "status": "compute",
+  "identities": [
+    {"name": "copq_sum", "lhs": "COST.internal + COST.external + COST.appraisal + COST.prevention", "rhs": "COST.total"}
+  ],
+  "formulas": [
+    {
+      "id": "COST",
+      "name": "Quality cost buckets",
+      "latex": "\\mathrm{COPQ}=I+E+A+P",
+      "values": {
+        "internal": "40",
+        "external": "25",
+        "appraisal": "20",
+        "prevention": "15",
+        "total": "100"
+      },
+      "source": "Planning cost-of-quality split summing to 100. Accounting systems and warranty models Not computed."
+    },
+    {
+      "id": "WARRANTY_ACTUARIAL",
+      "name": "Warranty actuarial models",
+      "latex": "\\text{reserves}",
+      "source": "Warranty reserves and actuarial models are Not computed."
+    }
+  ]
+}

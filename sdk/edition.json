@@ -1,0 +1,7 @@
+{
+  "edition": "swind",
+  "distribution": "swind-sdk",
+  "package": "swind_sdk",
+  "version": "0.1.0rc1",
+  "key_environment": "SWIND_SDK_KEY"
+}

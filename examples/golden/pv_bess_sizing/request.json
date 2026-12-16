@@ -1,0 +1,29 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-pv_bess_sizing",
+  "title": "Golden — PV + BESS sizing",
+  "brief": "Golden evidence→assemble for pack pv_bess_sizing (String/inverter/DC window and tariff-coupled PV+BESS enumeration.).",
+  "prefer_standards": [
+    "GB_50797",
+    "NEC_690",
+    "IEC_62548",
+    "IEC_60038"
+  ],
+  "tags": [
+    "pv",
+    "bess",
+    "solar",
+    "storage"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "pv_bess_sizing"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

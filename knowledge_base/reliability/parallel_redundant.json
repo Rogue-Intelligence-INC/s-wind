@@ -1,0 +1,27 @@
+{
+  "domain": "Parallel redundancy markers (reliability)",
+  "kind": "reliability",
+  "status": "compute",
+  "identities": [
+    {"name": "two_parallel", "lhs": "PAR.R", "rhs": "1 - (1 - PAR.R1) * (1 - PAR.R2)"}
+  ],
+  "formulas": [
+    {
+      "id": "PAR",
+      "name": "Two-unit active parallel",
+      "latex": "R=1-(1-R_1)(1-R_2)",
+      "values": {
+        "R1": "9/10",
+        "R2": "9/10",
+        "R": "99/100"
+      },
+      "source": "Identical units R_i=0.9 ⇒ R=0.99. Common-cause failures Not computed."
+    },
+    {
+      "id": "COMMON_CAUSE",
+      "name": "Common-cause / dependent failures",
+      "latex": "\\beta\\ \\mathrm{factor}",
+      "source": "Common-cause and β-factor models are Not computed."
+    }
+  ]
+}

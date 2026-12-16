@@ -1,0 +1,24 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-factory_cutting",
+  "title": "Golden — Factory bar cutting pilot",
+  "brief": "Golden evidence→assemble for pack factory_cutting (Exact integer mm/fen cutting assignment pilot.).",
+  "prefer_standards": [],
+  "tags": [
+    "cutting",
+    "factory",
+    "steel",
+    "nesting"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "factory_cutting"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

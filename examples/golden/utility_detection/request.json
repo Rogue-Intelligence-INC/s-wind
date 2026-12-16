@@ -1,0 +1,29 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-utility_detection",
+  "title": "Golden — Subsurface utility detection planning",
+  "brief": "Golden evidence→assemble for pack utility_detection (Internal geometric buckets vs PAS128/ASCE38 — not an assigned quality level; depth-bearing grades require depth error.).",
+  "prefer_standards": [
+    "PAS128",
+    "ASCE38",
+    "EPA_GPR"
+  ],
+  "tags": [
+    "utility",
+    "gpr",
+    "pas128",
+    "geophysics",
+    "syria"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "utility_detection"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

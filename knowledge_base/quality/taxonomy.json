@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "kind": "quality",
+  "title": "Quality / SPC — discrete planning packs",
+  "note": "NEW category, separate from industry / subjects / cs / or / data. Control-limit markers with exact rationals. Not a certified QMS.",
+  "packs": [
+    {"id": "xbar_limits", "title": "X-bar control limit markers", "path": "knowledge_base/quality/xbar_limits.json", "tags": ["spc", "xbar"]},
+    {"id": "process_capability", "title": "Capability index markers", "path": "knowledge_base/quality/process_capability.json", "tags": ["cpk", "capability"]},
+    {"id": "sampling_aql", "title": "AQL lot markers", "path": "knowledge_base/quality/sampling_aql.json", "tags": ["aql", "acceptance"]},
+    {"id": "defect_cost", "title": "Defect cost tradeoff markers", "path": "knowledge_base/quality/defect_cost.json", "tags": ["copq", "quality_cost"]}
+  ]
+}

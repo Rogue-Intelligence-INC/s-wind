@@ -1,0 +1,240 @@
+{
+  "domain": "Centrifugal pumps (API 610 / ISO 13709)",
+  "status": "basic",
+  "sector": "rotating",
+  "industry_id": "centrifugal_pumps_api610",
+  "standards_anchor": [
+    "API_610",
+    "ISO_13709",
+    "ANSI_HI"
+  ],
+  "tags": [
+    "pump",
+    "oil_gas"
+  ],
+  "compute_hint": "OH/BB/VS type + BEP window",
+  "maturity_note": "basic: units+planning factors+PENDING scope; upgrade to compute for full tables+optimiser",
+  "identities": [
+    {
+      "name": "kwh_is_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "kwh_is_3600_kj",
+      "lhs": "UNIT_ENERGY.kj_per_kwh",
+      "rhs": "3600"
+    },
+    {
+      "name": "inch_is_25_4_mm",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "ft_is_0_3048_m",
+      "lhs": "UNIT_LENGTH.m_per_ft",
+      "rhs": "3048/10000"
+    },
+    {
+      "name": "bar_is_1e5_pa",
+      "lhs": "UNIT_PRESSURE.pa_per_bar",
+      "rhs": "100000"
+    },
+    {
+      "name": "hour_has_3600_s",
+      "lhs": "UNIT_FLOW.seconds_hour",
+      "rhs": "3600"
+    },
+    {
+      "name": "pi_355_over_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "hydro_1_5",
+      "lhs": "HYDROTEST_FACTOR.factor",
+      "rhs": "3/2"
+    },
+    {
+      "name": "planning_rate_8pct",
+      "lhs": "ECONOMICS_PLANNING.rate",
+      "rhs": "2/25"
+    },
+    {
+      "name": "por_x2_min",
+      "lhs": "POR_WINDOW.x2_min",
+      "rhs": "(7/10)*(7/10)"
+    },
+    {
+      "name": "por_x2_max",
+      "lhs": "POR_WINDOW.x2_max",
+      "rhs": "(6/5)*(6/5)"
+    },
+    {
+      "name": "npsh_margin_1_3",
+      "lhs": "NPSH_MARGIN.margin_ratio",
+      "rhs": "13/10"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "PACK_SCOPE",
+      "name": "Industry pack scope (basic)",
+      "latex": "\\text{standards-first discrete enumeration}",
+      "variables": {
+        "hint": "OH/BB/VS type + BEP window",
+        "maturity": "basic"
+      },
+      "source": "Basic S-wind industry shell for 'Centrifugal pumps (API 610 / ISO 13709)'. Sector=rotating; tags=pump, oil_gas. Compute hint: OH/BB/VS type + BEP window. Do not treat this file as a completed compliance model."
+    },
+    {
+      "id": "DESIGN_SPACE",
+      "name": "Enumerable design axes (basic)",
+      "latex": "\\mathcal{D}=\\prod_i D_i\\quad(\\text{finite})",
+      "variables": {
+        "axes": "OH/BB/VS type + BEP window",
+        "closure": "evaluated == declared cardinality"
+      },
+      "source": "Basic design-space contract for 'Centrifugal pumps (API 610 / ISO 13709)': OH/BB/VS type + BEP window. Graduate to compute maturity by binding real option tables and writing an exhaustive optimiser. Closure: evaluated designs must equal declared |D|."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Exact energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}=3600\\,\\mathrm{kJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600",
+        "j_per_kwh": "3600000"
+      },
+      "source": "SI exact: 1 kWh = 3.6 MJ = 3.6e6 J."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversion anchors",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm};\\ 1\\,\\mathrm{ft}=0.3048\\,\\mathrm{m}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000",
+        "mm_per_ft": "3048/10"
+      },
+      "source": "International yard/pound: inch and foot exact in SI."
+    },
+    {
+      "id": "UNIT_PRESSURE",
+      "name": "Pressure conversion anchors",
+      "latex": "1\\,\\mathrm{bar}=10^5\\,\\mathrm{Pa};\\ 1\\,\\mathrm{psi}=6894.757\\,\\mathrm{Pa}",
+      "values": {
+        "pa_per_bar": "100000",
+        "pa_per_psi": "6894757/1000",
+        "kpa_per_bar": "100"
+      },
+      "source": "SI bar exact; psi = 6894.757 Pa (international customary)."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "Common physics planning constants",
+      "latex": "g\\approx 9.80665\\,\\mathrm{m/s^2};\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity 9.80665 m/s²; π≈355/113 (|err|<3e-7). Planning arithmetic."
+    },
+    {
+      "id": "UNIT_FLOW",
+      "name": "Volumetric flow conversion",
+      "latex": "1\\,\\mathrm{m^3/h}=1/3600\\,\\mathrm{m^3/s}",
+      "values": {
+        "m3s_per_m3h": "1/3600",
+        "seconds_hour": "3600"
+      },
+      "source": "Exact: 1 h = 3600 s."
+    },
+    {
+      "id": "NPSH_MARGIN",
+      "name": "NPSH margin planning ratio",
+      "latex": "NPSH_a\\ge 1.3\\,NPSH_r",
+      "values": {
+        "margin_ratio": "13/10"
+      },
+      "source": "Planning margin ~1.3× (ANSI/HI guidance depends on service). Confirm for the purchased pump."
+    },
+    {
+      "id": "POR_WINDOW",
+      "name": "Preferred operating region (squared flow)",
+      "latex": "0.7\\le Q/Q_{BEP}\\le 1.2\\Rightarrow 0.49\\le x^2\\le 1.44",
+      "values": {
+        "x2_min": "49/100",
+        "x2_max": "36/25"
+      },
+      "source": "ANSI/HI 9.6.3 POR 70–120 % of BEP as squared-flow window used in mature pump pack."
+    },
+    {
+      "id": "HYDROTEST_FACTOR",
+      "name": "Hydrostatic test multiplier (planning)",
+      "latex": "P_T\\ge 1.5\\,P",
+      "values": {
+        "factor": "3/2"
+      },
+      "source": "Common ASME B31 hydrostatic form P_T ≥ 1.5 P (e.g. B31.3 345.4 style). Confirm clause/edition; S_T/S may modify."
+    },
+    {
+      "id": "ECONOMICS_PLANNING",
+      "name": "Capital recovery planning defaults",
+      "latex": "CRF=\\frac{i(1+i)^n}{(1+i)^n-1}",
+      "values": {
+        "rate": "2/25",
+        "years": "20"
+      },
+      "source": "Planning defaults i=8 %, n=20 a (same convention as mature S-wind packs). Replace with project finance inputs."
+    },
+    {
+      "id": "DATA_CHECK_POLICY",
+      "name": "OK vs PENDING policy",
+      "latex": "\\mathrm{claim}\\in\\{\\mathrm{OK},\\mathrm{PENDING}\\}",
+      "source": "Numeric gates that bind library values may print OK. Registration, listing, AHJ acceptance, and edition-unverified clauses must print PENDING. Industry=centrifugal_pumps_api610."
+    },
+    {
+      "id": "EVIDENCE_POLICY",
+      "name": "Evidence partition",
+      "latex": "n_{eval}=n_{feas}+n_{elim}",
+      "source": "S-wind evidence rule: evaluated = feasible + eliminated. Rank all feasible alternatives (alternatives:0 = unlimited)."
+    },
+    {
+      "id": "STANDARDS_ANCHOR",
+      "name": "Primary standards anchors",
+      "latex": "\\{API_610,\\ ISO_13709,\\ ANSI_HI\\}",
+      "source": "Routing / evidence header anchors only. Not a certificate. Editions and local amendments: to be verified."
+    },
+    {
+      "id": "STD_API_610",
+      "name": "Standard scope stub: API_610",
+      "latex": "\\text{API_610}",
+      "source": "Named anchor API_610 for 'Centrifugal pumps (API 610 / ISO 13709)'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_ISO_13709",
+      "name": "Standard scope stub: ISO_13709",
+      "latex": "\\text{ISO_13709}",
+      "source": "Named anchor ISO_13709 for 'Centrifugal pumps (API 610 / ISO 13709)'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "STD_ANSI_HI",
+      "name": "Standard scope stub: ANSI_HI",
+      "latex": "\\text{ANSI_HI}",
+      "source": "Named anchor ANSI_HI for 'Centrifugal pumps (API 610 / ISO 13709)'. Clause-level numeric tables are not embedded at basic maturity. Bind verified rationals only after edition check. Scope triage only until compute upgrade."
+    },
+    {
+      "id": "AHJ_REGISTRATION",
+      "name": "Authority having jurisdiction / registration",
+      "latex": "\\text{CRN / permit / AHJ acceptance}",
+      "source": "Local registration, permit, and AHJ acceptance are outside enumeration. Not computed."
+    },
+    {
+      "id": "VENDOR_LISTING",
+      "name": "Vendor listing / type test",
+      "latex": "\\text{UL / CSA / IECEE / notified-body}",
+      "source": "Accredited listing and type tests are not performed by S-wind. Not computed."
+    }
+  ]
+}

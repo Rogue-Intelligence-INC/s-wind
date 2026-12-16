@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "design_doe",
+  "count": 3,
+  "paths": [
+    "knowledge_base/design_doe/factorial_2k.json",
+    "knowledge_base/design_doe/replicate_blocks.json",
+    "knowledge_base/design_doe/contrast_ortho.json"
+  ]
+}

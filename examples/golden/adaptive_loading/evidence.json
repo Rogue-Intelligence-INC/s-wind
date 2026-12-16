@@ -1,0 +1,37 @@
+{
+  "baselines": [],
+  "eliminated": [
+    {
+      "count": 12,
+      "reason": "infeasible_or_dominated"
+    }
+  ],
+  "pending_scope": [],
+  "ranks": [
+    {
+      "decision": "4 trucks | bucket match",
+      "detail": "fleet",
+      "gap_f": 0.0,
+      "value": "1000/1",
+      "value_f": 1000.0
+    },
+    {
+      "decision": "3 trucks | higher cycle",
+      "detail": "lean",
+      "gap_f": 0.05,
+      "value": "1050/1",
+      "value_f": 1050.0
+    }
+  ],
+  "reference": {
+    "case": "golden-adaptive_loading",
+    "decision": "4 trucks | bucket match",
+    "detail": "golden synthetic rank-1",
+    "evaluated": 24,
+    "feasible": 2,
+    "objective": "planning_index",
+    "unit": "index",
+    "value": "1000/1",
+    "value_f": 1000.0
+  }
+}

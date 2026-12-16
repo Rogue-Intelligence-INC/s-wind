@@ -1,0 +1,30 @@
+{
+  "domain": "Cache tier size steps (CS memory hierarchy)",
+  "kind": "cs",
+  "status": "compute",
+  "identities": [
+    {"name": "miss_plus_hit", "lhs": "CACHE.hit_rate + CACHE.miss_rate", "rhs": "1"}
+  ],
+  "formulas": [
+    {
+      "id": "WORKING_SET",
+      "name": "Working-set bound",
+      "latex": "W",
+      "values": {"working_set_mib": "1024", "size_min_mib": "64", "size_max_mib": "4096"},
+      "source": "Planning working set 1024 MiB; enumerate cache sizes in the optimiser."
+    },
+    {
+      "id": "CACHE",
+      "name": "Hit / miss split (planning)",
+      "latex": "h+m=1",
+      "values": {"hit_rate": "9/10", "miss_rate": "1/10", "miss_penalty_ms": "5", "hit_cost_ms": "1/10"},
+      "source": "Planning h=0.9. Real hit curves from traces are Not computed — bind measured h when available."
+    },
+    {
+      "id": "TRACE_HIT_CURVE",
+      "name": "Trace-driven hit-rate curves",
+      "latex": "h(S)",
+      "source": "Miss-ratio curves from production traces are Not computed."
+    }
+  ]
+}

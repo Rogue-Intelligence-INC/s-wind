@@ -1,0 +1,32 @@
+{
+  "domain": "Transportation balance markers (Hitchcock / OR)",
+  "kind": "or",
+  "status": "compute",
+  "identities": [
+    {"name": "supply_equals_demand", "lhs": "BALANCE.supply_total", "rhs": "BALANCE.demand_total"},
+    {"name": "supply_parts", "lhs": "BALANCE.s1 + BALANCE.s2", "rhs": "BALANCE.supply_total"}
+  ],
+  "formulas": [
+    {
+      "id": "BALANCE",
+      "name": "Balanced transportation instance",
+      "latex": "\\sum_i s_i=\\sum_j d_j",
+      "values": {
+        "s1": "20",
+        "s2": "30",
+        "supply_total": "50",
+        "d1": "15",
+        "d2": "20",
+        "d3": "15",
+        "demand_total": "50"
+      },
+      "source": "Balanced Hitchcock demo. Cost matrix enumeration for tiny sizes only."
+    },
+    {
+      "id": "NETWORK_SIMPLEX",
+      "name": "Network simplex / large LP",
+      "latex": "\\text{LP}",
+      "source": "General LP/network simplex solves are Not computed."
+    }
+  ]
+}

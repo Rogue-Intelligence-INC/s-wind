@@ -1,0 +1,26 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-adaptive_loading",
+  "title": "Golden — Closed-fleet adaptive loading",
+  "brief": "Golden evidence→assemble for pack adaptive_loading (Bucket mass / cycle productivity under payload and weigh constraints.).",
+  "prefer_standards": [
+    "CAT_PRODUCTIVITY"
+  ],
+  "tags": [
+    "loading",
+    "fleet",
+    "mining",
+    "earthmoving"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "adaptive_loading"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

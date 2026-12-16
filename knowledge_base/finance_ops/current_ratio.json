@@ -1,0 +1,28 @@
+{
+  "domain": "Current ratio markers (finance ops)",
+  "kind": "finance_ops",
+  "status": "compute",
+  "identities": [
+    {"name": "current_ratio_def", "lhs": "BS.current_assets", "rhs": "BS.current_liabilities * BS.current_ratio"}
+  ],
+  "formulas": [
+    {
+      "id": "BS",
+      "name": "Working-capital snapshot",
+      "latex": "\\mathrm{CR}=CA/CL",
+      "values": {
+        "current_assets": "300",
+        "current_liabilities": "150",
+        "current_ratio": "2",
+        "floor": "6/5"
+      },
+      "source": "Planning CA=300, CL=150 ⇒ CR=2. Audited statements Not computed."
+    },
+    {
+      "id": "AUDIT",
+      "name": "Audited financial statements",
+      "latex": "\\text{GAAP/IFRS}",
+      "source": "Audit opinions and GAAP/IFRS classifications are Not computed."
+    }
+  ]
+}

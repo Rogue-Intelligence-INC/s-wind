@@ -1,0 +1,30 @@
+{
+  "domain": "Process capability index markers (quality planning)",
+  "kind": "quality",
+  "status": "compute",
+  "identities": [
+    {"name": "tol_width", "lhs": "SPEC.USL - SPEC.LSL", "rhs": "SPEC.tol"},
+    {"name": "cp_demo", "lhs": "SPEC.tol", "rhs": "6 * SPEC.sigma * SPEC.Cp"}
+  ],
+  "formulas": [
+    {
+      "id": "SPEC",
+      "name": "Specification and Cp skeleton",
+      "latex": "C_p=\\mathrm{tol}/(6\\sigma)",
+      "values": {
+        "USL": "112",
+        "LSL": "88",
+        "tol": "24",
+        "sigma": "2",
+        "Cp": "2"
+      },
+      "source": "Demo tol=24, σ=2 ⇒ Cp=2. Cpk/shifted mean and ISO 22514 assessments Not computed."
+    },
+    {
+      "id": "ISO_22514",
+      "name": "ISO capability assessment",
+      "latex": "C_{pk}",
+      "source": "Formal capability studies per ISO 22514 / customer MSA are Not computed."
+    }
+  ]
+}

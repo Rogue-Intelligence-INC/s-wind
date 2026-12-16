@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "cs",
+  "title": "Computer Science — discrete decision packs",
+  "note": "NEW category, separate from industry sectors/ and science subjects/. Exact EPR enumeration for systems/CS planning. Not a programming runtime.",
+  "packs": [
+    {
+      "id": "parallel_speedup",
+      "title": "Parallel speedup (Amdahl / Gustafson)",
+      "path": "knowledge_base/cs/parallel_speedup.json",
+      "tags": ["parallel", "amdahl", "gustafson", "scalability"],
+      "compute_hint": "enumerate processor counts; maximise speedup"
+    },
+    {
+      "id": "queueing_littles",
+      "title": "Queueing — Little's Law capacity",
+      "path": "knowledge_base/cs/queueing_littles.json",
+      "tags": ["queue", "littles", "sre", "latency"],
+      "compute_hint": "enumerate arrival/service pairs under L=λW"
+    },
+    {
+      "id": "roofline_capacity",
+      "title": "Roofline attainable performance",
+      "path": "knowledge_base/cs/roofline_capacity.json",
+      "tags": ["roofline", "hpc", "bandwidth"],
+      "compute_hint": "enumerate intensity vs peak/bandwidth roofs"
+    },
+    {
+      "id": "quorum_replication",
+      "title": "Quorum / replication factor",
+      "path": "knowledge_base/cs/quorum_replication.json",
+      "tags": ["quorum", "raft", "replication", "consensus"],
+      "compute_hint": "enumerate N; majority quorum exact"
+    },
+    {
+      "id": "shard_replica_layout",
+      "title": "Shard × replica layout",
+      "path": "knowledge_base/cs/shard_replica_layout.json",
+      "tags": ["sharding", "replicas", "storage"],
+      "compute_hint": "enumerate shards×replicas under capacity & fault budget"
+    },
+    {
+      "id": "thread_pool_sizing",
+      "title": "Thread / worker pool sizing",
+      "path": "knowledge_base/cs/thread_pool_sizing.json",
+      "tags": ["threads", "pool", "concurrency"],
+      "compute_hint": "enumerate workers vs service demand (Little-style)"
+    },
+    {
+      "id": "cache_tier_steps",
+      "title": "Cache tier size steps",
+      "path": "knowledge_base/cs/cache_tier_steps.json",
+      "tags": ["cache", "hit_rate", "memory"],
+      "compute_hint": "enumerate cache size steps vs working set"
+    },
+    {
+      "id": "bitrate_link_budget",
+      "title": "Link bitrate planning markers",
+      "path": "knowledge_base/cs/bitrate_link_budget.json",
+      "tags": ["network", "shannon", "bitrate"],
+      "compute_hint": "discrete SNR/B table; Shannon numeric PENDING for log"
+    }
+  ]
+}

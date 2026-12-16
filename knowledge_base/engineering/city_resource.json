@@ -1,0 +1,27 @@
+{
+  "domain": "Municipal resource allocation, retrospective open-data demonstration",
+  "formulas": [
+    {
+      "id": "DEMAND",
+      "name": "Historical aggregate requests",
+      "latex": "d_i=\\sum_{r\\in R}1[area(r)=i]",
+      "values": {
+        "area24": "759",
+        "area22": "733",
+        "area7": "652",
+        "area6": "613"
+      },
+      "source": "City of Chicago official 311 Service Requests v6vf-nfxy; October 2025, nonduplicate graffiti; provenance.json stores exact query and SHA256. Counts are NOT current backlog."
+    },
+    {
+      "id": "CAPACITY",
+      "name": "Hypothetical capacity and minimax coverage",
+      "latex": "u_i=\\max(0,d_i-r x_i);\\quad\\min_x\\max_i u_i/d_i",
+      "values": {
+        "monthly_capacity": "200",
+        "crew_budget": "9"
+      },
+      "source": "Derived finite minimax allocation model; 200 requests per crew-month and nine crews are constructed assumptions. Equal response fractions across selected areas are not a comprehensive fairness policy."
+    }
+  ]
+}

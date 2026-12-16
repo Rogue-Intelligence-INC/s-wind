@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "climate_acct",
+  "title": "Climate accounting — emission factor identities",
+  "note": "Factor arithmetic only. Not a verified GHG inventory or legal disclosure.",
+  "packs": [
+    {"id": "grid_factor", "title": "Grid emission factor markers", "path": "knowledge_base/climate_acct/grid_factor.json", "tags": ["grid", "scope2"]},
+    {"id": "fuel_co2", "title": "Fuel CO2 factor markers", "path": "knowledge_base/climate_acct/fuel_co2.json", "tags": ["fuel", "scope1"]},
+    {"id": "activity_rollups", "title": "Activity × factor rollup", "path": "knowledge_base/climate_acct/activity_rollups.json", "tags": ["inventory", "rollup"]}
+  ]
+}

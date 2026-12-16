@@ -1,0 +1,22 @@
+{
+  "reference": {
+    "case": "demo",
+    "objective": "annualised cost",
+    "unit": "CAD/a",
+    "decision": "e-boiler 2 MW | no steam HP",
+    "detail": "best within declared space",
+    "value": "1000000/1",
+    "value_f": 1000000.0,
+    "evaluated": 48,
+    "feasible": 12
+  },
+  "ranks": [
+    { "decision": "e-boiler 2 MW | no steam HP", "detail": "lowest cost", "value": "1000000/1", "value_f": 1000000.0, "gap_f": 0.0 },
+    { "decision": "e-boiler 2 MW | steam HP 500 kW", "detail": "same e-boiler family", "value": "1050000/1", "value_f": 1050000.0, "gap_f": 0.05 },
+    { "decision": "HTHP cascade | no e-boiler", "detail": "heat-pump led", "value": "1100000/1", "value_f": 1100000.0, "gap_f": 0.10 },
+    { "decision": "electrode 1 MW + HTHP", "detail": "hybrid", "value": "1120000/1", "value_f": 1120000.0, "gap_f": 0.12 },
+    { "decision": "gas baseline retrofit", "detail": "keep gas", "value": "900000/1", "value_f": 900000.0, "gap_f": -0.1 }
+  ],
+  "eliminated": [ { "reason": "COP below planning floor", "count": 36 } ],
+  "baselines": []
+}

@@ -1,0 +1,39 @@
+{
+  "baselines": [],
+  "eliminated": [
+    {
+      "count": 12,
+      "reason": "infeasible_or_dominated"
+    }
+  ],
+  "pending_scope": [
+    "PERF_COUNTER_TRACE"
+  ],
+  "ranks": [
+    {
+      "decision": "π ridge | β bound",
+      "detail": "roofline",
+      "gap_f": 0.0,
+      "value": "1000/1",
+      "value_f": 1000.0
+    },
+    {
+      "decision": "compute-bound",
+      "detail": "alt",
+      "gap_f": 0.05,
+      "value": "1050/1",
+      "value_f": 1050.0
+    }
+  ],
+  "reference": {
+    "case": "golden-roofline_capacity",
+    "decision": "π ridge | β bound",
+    "detail": "golden synthetic rank-1",
+    "evaluated": 24,
+    "feasible": 2,
+    "objective": "planning_index",
+    "unit": "index",
+    "value": "1000/1",
+    "value_f": 1000.0
+  }
+}

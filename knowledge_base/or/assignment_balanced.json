@@ -1,0 +1,32 @@
+{
+  "domain": "Balanced assignment markers (OR)",
+  "kind": "or",
+  "status": "compute",
+  "identities": [
+    {"name": "agents_eq_tasks_demo", "lhs": "INSTANCE.n_agents", "rhs": "INSTANCE.n_tasks"},
+    {"name": "row_sum_cost", "lhs": "INSTANCE.c11 + INSTANCE.c12", "rhs": "INSTANCE.row1_sum"}
+  ],
+  "formulas": [
+    {
+      "id": "INSTANCE",
+      "name": "Square assignment demo costs",
+      "latex": "\\min \\sum_{i,j} c_{ij}x_{ij}",
+      "values": {
+        "n_agents": "2",
+        "n_tasks": "2",
+        "c11": "4",
+        "c12": "6",
+        "c21": "5",
+        "c22": "3",
+        "row1_sum": "10"
+      },
+      "source": "2×2 planning cost matrix. Optimiser enumerates permutations; Hungarian general N Not computed here."
+    },
+    {
+      "id": "HUNGARIAN_GENERAL",
+      "name": "General Hungarian algorithm run",
+      "latex": "O(n^3)",
+      "source": "General n×n solver execution is Not computed — only declared tiny instances."
+    }
+  ]
+}

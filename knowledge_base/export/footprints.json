@@ -1,0 +1,24 @@
+{
+  "schema": "swind.footprints.v1",
+  "unit": "m",
+  "note": "Generic AABB defaults by scene kind. Packs may override via knowledge_base/** layout_hints or formula values footprint_sx_m / footprint_sy_m / footprint_sz_m.",
+  "kinds": {
+    "equipment": { "size_m": [4.0, 2.2, 2.4], "cad_layer": "EQUIPMENT" },
+    "e_boiler": { "size_m": [4.0, 2.2, 2.4], "cad_layer": "EQUIPMENT", "scale_with": "power_mw", "sx_per_mw": 1.5, "sx_base": 2.0 },
+    "heat_pump": { "size_m": [3.2, 2.0, 2.2], "cad_layer": "EQUIPMENT", "scale_with": "power_mw", "sx_per_mw": 0.8, "sx_base": 2.0 },
+    "piping": { "size_m": [8.0, 0.6, 3.0], "cad_layer": "PIPING" },
+    "clearance": { "size_m": [10.0, 6.0, 5.0], "cad_layer": "CLEARANCE" },
+    "ess_cabinet": { "size_m": [1.6, 1.2, 2.3], "cad_layer": "ESS" },
+    "pcs": { "size_m": [3.0, 2.0, 2.2], "cad_layer": "ELECTRICAL" },
+    "pv_array": { "size_m": [20.0, 10.0, 0.4], "cad_layer": "PV", "scale_with": "power_mw", "sx_per_mw": 8.0, "sx_base": 10.0 },
+    "survey": { "size_m": [20.0, 20.0, 0.05], "cad_layer": "SURVEY" },
+    "utility_line": { "size_m": [18.0, 0.4, 0.3], "cad_layer": "UTILITIES" },
+    "rack": { "size_m": [0.6, 1.0, 2.0], "cad_layer": "IT" },
+    "server": { "size_m": [0.45, 0.7, 0.09], "cad_layer": "IT" },
+    "replica": { "size_m": [0.8, 0.8, 1.6], "cad_layer": "IT" },
+    "cut_bed": { "size_m": [6.0, 2.0, 1.0], "cad_layer": "MACHINERY" },
+    "cold_room": { "size_m": [12.0, 8.0, 6.0], "cad_layer": "SPACE" },
+    "tes": { "size_m": [4.0, 4.0, 5.0], "cad_layer": "TES" },
+    "annotation": { "size_m": [5.0, 4.0, 0.05], "cad_layer": "ANNOTATION" }
+  }
+}

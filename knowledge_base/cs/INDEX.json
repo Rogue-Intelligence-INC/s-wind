@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "cs",
+  "count": 8,
+  "paths": [
+    "knowledge_base/cs/parallel_speedup.json",
+    "knowledge_base/cs/queueing_littles.json",
+    "knowledge_base/cs/roofline_capacity.json",
+    "knowledge_base/cs/quorum_replication.json",
+    "knowledge_base/cs/shard_replica_layout.json",
+    "knowledge_base/cs/thread_pool_sizing.json",
+    "knowledge_base/cs/cache_tier_steps.json",
+    "knowledge_base/cs/bitrate_link_budget.json"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "domain": "AQL lot markers (acceptance sampling planning)",
+  "kind": "quality",
+  "status": "compute",
+  "identities": [
+    {"name": "sample_fraction", "lhs": "LOT.n_sample * LOT.lots_per_batch", "rhs": "LOT.n_sample_batch"}
+  ],
+  "formulas": [
+    {
+      "id": "LOT",
+      "name": "Lot / sample sizes",
+      "latex": "n,\\ c,\\ \\mathrm{AQL}",
+      "values": {
+        "lot_size": "1000",
+        "n_sample": "80",
+        "c_accept": "2",
+        "lots_per_batch": "1",
+        "n_sample_batch": "80"
+      },
+      "source": "Planning sample n=80, c=2. ANSI/ASQ Z1.4 table letters and switching rules Not computed — bind after edition check."
+    },
+    {
+      "id": "Z14_TABLES",
+      "name": "ANSI/ASQ Z1.4 switching tables",
+      "latex": "\\mathrm{code\\ letter}",
+      "source": "Official AQL tables and switching procedures are Not computed."
+    }
+  ]
+}

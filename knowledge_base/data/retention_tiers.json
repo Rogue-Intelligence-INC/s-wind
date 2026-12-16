@@ -1,0 +1,28 @@
+{
+  "domain": "Data retention tiers (data governance planning)",
+  "kind": "data",
+  "status": "compute",
+  "identities": [
+    {"name": "hot_plus_warm", "lhs": "TIERS.hot_days + TIERS.warm_days", "rhs": "TIERS.online_days"}
+  ],
+  "formulas": [
+    {
+      "id": "TIERS",
+      "name": "Hot / warm / cold days",
+      "latex": "t_{\\mathrm{hot}}+t_{\\mathrm{warm}}=t_{\\mathrm{online}}",
+      "values": {
+        "hot_days": "30",
+        "warm_days": "335",
+        "online_days": "365",
+        "cold_years_max": "7"
+      },
+      "source": "Planning tier lengths. Legal hold / GDPR erasure workflows are Not computed — AHJ/counsel."
+    },
+    {
+      "id": "LEGAL_HOLD",
+      "name": "Legal hold / regulatory erasure",
+      "latex": "\\text{counsel}",
+      "source": "Legal holds, DSARs, and jurisdiction-specific retention law are Not computed."
+    }
+  ]
+}

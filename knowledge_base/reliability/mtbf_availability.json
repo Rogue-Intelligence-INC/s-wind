@@ -1,0 +1,27 @@
+{
+  "domain": "MTBF / availability markers (reliability)",
+  "kind": "reliability",
+  "status": "compute",
+  "identities": [
+    {"name": "availability_def", "lhs": "AVAIL.A", "rhs": "AVAIL.MTBF / (AVAIL.MTBF + AVAIL.MTTR)"}
+  ],
+  "formulas": [
+    {
+      "id": "AVAIL",
+      "name": "Inherent availability skeleton",
+      "latex": "A=\\mathrm{MTBF}/(\\mathrm{MTBF}+\\mathrm{MTTR})",
+      "values": {
+        "MTBF": "900",
+        "MTTR": "100",
+        "A": "9/10"
+      },
+      "source": "Planning MTBF=900, MTTR=100 ⇒ A=0.9. Field warranty data Not computed."
+    },
+    {
+      "id": "FIELD_RETURNS",
+      "name": "Field return / warranty databases",
+      "latex": "\\text{FRACAS}",
+      "source": "FRACAS and warranty databases are Not computed."
+    }
+  ]
+}

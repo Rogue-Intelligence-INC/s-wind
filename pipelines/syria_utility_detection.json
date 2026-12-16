@@ -2,8 +2,12 @@
   "project": "syria_utility_detection",
   "title": "UNDP Syria — physics-gated utility detection kit",
   "output_dir": "../syria-utilities/swind_run",
-  "libraries": ["knowledge_base/geophysics/utility_detection.json"],
-  "optimizer": { "example": "syria_utility_detect_optimize" },
+  "libraries": [
+    "knowledge_base/geophysics/utility_detection.json"
+  ],
+  "optimizer": {
+    "example": "syria_utility_detect_optimize"
+  },
   "verify": [
     {
       "name": "gpr_two_way_loss_S2",
@@ -12,37 +16,90 @@
     }
   ],
   "evidence": {
-    "factors": ["7/10", "13/10"],
+    "factors": [
+      "7/10",
+      "13/10"
+    ],
     "scenarios": [
-      { "name": "gyro mapper shared by three regions (capex ÷3)", "set": { "capex_gyro_mapper_usd": "1/3" } },
-      { "name": "GPR performs 30 % worse in the field (both budgets)", "set": { "gpr_cart_budget_db": "7/10", "gpr_array_budget_db": "7/10" } },
-      { "name": "half the annual survey length (capex share per km doubled)", "set": { "capex_annual_rate": "2" } },
-      { "name": "crew cost doubled", "set": { "crew_usd_per_day": "2" } }
+      {
+        "name": "gyro mapper shared by three regions (capex ÷3)",
+        "set": {
+          "capex_gyro_mapper_usd": "1/3"
+        }
+      },
+      {
+        "name": "GPR performs 30 % worse in the field (both budgets)",
+        "set": {
+          "gpr_cart_budget_db": "7/10",
+          "gpr_array_budget_db": "7/10"
+        }
+      },
+      {
+        "name": "half the annual survey length (capex share per km doubled)",
+        "set": {
+          "capex_annual_rate": "2"
+        }
+      },
+      {
+        "name": "crew cost doubled",
+        "set": {
+          "crew_usd_per_day": "2"
+        }
+      }
     ],
     "claims": [
-      { "claim": "EM locator depth accuracy ±5 % of depth", "status": "published specification or quote", "basis": "manufacturer specification under good signal conditions; field accuracy depends on signal coupling and interference" },
-      { "claim": "Gyroscopic in-pipe mapping ±0.11 m over a 300 m run, independent of depth", "status": "published specification or quote", "basis": "vendor specification; requires pipe access and a cleaned bore" },
-      { "claim": "Sonde locating range 6.1 m", "status": "published specification or quote", "basis": "manufacturer specification" },
-      { "claim": "GPR reach below 1 m in saline irrigated Euphrates alluvium", "status": "model prediction", "basis": "attenuation α = 1.69σ/√εr; σ estimated from published ECe salinity, which is not the in-situ bulk conductivity — calibrated on site with the soil probe" },
-      { "claim": "Achievable PAS 128 quality level per utility type", "status": "model prediction", "basis": "derived from instrument accuracy; the delivered quality level is established only after trial-hole verification on site" },
-      { "claim": "Coverage of the 60 field scenarios and cost per km of each kit", "status": "model prediction", "basis": "declared productivity, crew cost and depreciation (section 6)" },
-      { "claim": "Equipment prices", "status": "published specification or quote", "basis": "public list prices and vendor quotes, 2026; acoustic locator price declared" }
+      {
+        "claim": "Scenario coverage and cost of the selected kit",
+        "status": "model prediction",
+        "basis": "Access-enabled constructed scenarios; tablet/probe and QA allowances are now included. Access denial is separately stress-tested."
+      },
+      {
+        "claim": "GPR reach and horizontal accuracy",
+        "status": "to be validated",
+        "basis": "Bulk conductivity and radar budgets are assumptions; horizontal accuracy 0.25m is an independent assumption, not wavelength resolution."
+      },
+      {
+        "claim": "Gyroscopic depth accuracy",
+        "status": "to be validated",
+        "basis": "The model only credits the declared horizontal run-length figure; no vertical guarantee is inferred."
+      },
+      {
+        "claim": "PAS 128 or ASCE 38 assigned quality",
+        "status": "to be validated",
+        "basis": "Internal geometric buckets do not assign a survey quality level. Competent survey work and specified evidence are required."
+      },
+      {
+        "claim": "Equipment procurement costs and local delivery",
+        "status": "to be validated",
+        "basis": "Planning allowances, not current confirmed delivered quotations. Availability, shipping, duties, access, clearance and training remain open."
+      }
     ],
     "boundaries": [
+      "Release review 2026-11-16: computational prototype only. Applicant reports no relevant field tests, implementation partner or delivery track record. No integrated TRL 4/5/7 or ability to execute a field pilot is claimed.",
       "A soil conductivity and moisture probe must be added to the core kit and priced; the soil gate depends on it.",
       "Bulk soil conductivity is calibrated on site against trial holes before the GPR decision is trusted.",
       "Delivered PAS 128 / ASCE 38 quality levels require trial-hole verification on a sample of detected utilities.",
       "The gyroscopic mapper (USD 149,900) should be quoted for rental and for sharing across regions before purchase; the sensitivity table shows the effect on cost per km.",
       "Pipe access, cleaning and scheduled isolation of mains require agreement with the local water and sewer utilities.",
-      "The proprietary decision engine is background technology; the licence offered under the challenge terms covers the detection method and operating procedure, not the engine."
+      "No physical detector, survey campaign or live GIS capture system was tested by the applicant.",
+      "Pipe access means operator permission, passable bore and compatible tool; an occupied fibre duct is not automatically available.",
+      "RTK availability, control points, urban obstruction and signal distortion are not guaranteed.",
+      "Background engine IP exclusions in this draft are proposed only; the actual Challenge Agreement governs and must be reviewed."
     ],
-    "annex": { "markdown": "../syria-utilities/EVIDENCE_ANNEX.md", "pdf": "../syria-utilities/UNDP_Syria_Utility_Detection_Evidence_Annex.pdf" }
+    "annex": {
+      "markdown": "../syria-utilities/EVIDENCE_ANNEX.md",
+      "pdf": "../syria-utilities/UNDP_Syria_Utility_Detection_Evidence_Annex.pdf"
+    }
   },
   "publish": {
     "markdown": "../syria-utilities/PROPOSAL.md",
     "pdf": "../syria-utilities/UNDP_Syria_Utility_Detection_Proposal.pdf",
-    "renderer": "../utils/md2pdf.py",
-    "forbidden_terms": ["s-wind", "swind", "s_wind"],
+    "renderer": "../outputs/ypf-undp-review-20261116/render_review.py",
+    "forbidden_terms": [
+      "s-wind",
+      "swind",
+      "s_wind"
+    ],
     "collect_to": "../deliverables"
   }
 }

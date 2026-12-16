@@ -24,9 +24,10 @@ swind explore "1/2,1/3,1/4" --mode full
 pending-review queue (§5) — the propose → review loop through one command.
 For industry work the fixed end-to-end workflow is
 `swind pipeline <manifest.json | dir>` (`src/pipeline.rs`, see `pipelines/README.md`):
-full KB (fundamentals + OEIS b-files + Blondle + industry library) → exhaustive
-optimiser example → verified / self-loop / full + Voyager derivations → fits →
-PendingReview + KB JSON/TeX → report and optional public PDF, each stage gated.
+fundamentals + OEIS + Blondle, then **external industry libraries**
+(`knowledge_base/**/*.json` hung on via `Library::bind` — see `knowledge_base/README.md`) →
+exhaustive optimiser **driven by those bound values** → verified / self-loop / full + Voyager →
+fits → PendingReview + report / optional PDF, each stage gated.
 Other CLI verbs (`list`, `optimize`, `paper`, `batch`) are project-catalog
 utilities. The 87 binaries under `src/bin/` are archived research scripts,
 not entry points (a usage census found only 12 of them call the engine at
@@ -146,7 +147,11 @@ merges via `OeisLoader` on demand. Blondle packs add 588 entries across
 ## 6. Arithmetic substrate
 
 - `EPR` (ExtendedInt numerator/denominator): exact rational arithmetic;
-  fuzz-verified against Python `Fraction` (2,675 cases). Known bug:
-  `divmod` shortcut corrupts values in [2¹²⁷, 2¹²⁸) (pitch appendix A1).
+  fuzz-verified against Python `Fraction` (2,675 cases).
+  **Fixed (2026-11-16 / landed in tree):** `divmod` fast path used to cast any
+  two-limb value through `i128`, corrupting magnitudes in [2¹²⁷, 2¹²⁸). The
+  fast path now requires `bits() <= 127`; long division restores truncated-
+  division signs. Regression: `test_divmod_boundary_regression`,
+  `test_epr_reduction_across_bit127`, `test_epr_product_repro_from_industry_audit`.
 - `Rational` (i128): used by Space/Quad; `VoyagerRational` (i128) by Voyager.
 

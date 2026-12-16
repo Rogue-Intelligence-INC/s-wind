@@ -1,0 +1,12 @@
+{
+  "domain": "Adaptive loading decision support: transparent planning demonstration",
+  "identities": [
+    {"name": "seconds_per_hour", "lhs": "CLOSED_FLEET.seconds_hour", "rhs": "3600"}
+  ],
+  "formulas": [
+    {"id":"BUCKET_MASS","name":"Mass per bucket","latex":"m_b=V_b\\rho f","variables":{"V_b":"heaped bucket volume, m3","rho":"loose density, t/m3","f":"fill fraction"},"values":{"bucket_m3":"4","density_t_m3":"8/5"},"source":"Caterpillar productivity method: https://www.cat.com/en_US/articles/for-owners/how-to-calculate-cat-wheel-loader-productivity.html ; the numerical volume and density are explicitly constructed planning inputs, not a measured client site."},
+    {"id":"CLOSED_FLEET","name":"Deterministic loading/haul bottleneck","latex":"Q=3600m\\eta\\min(1/s,N/(h+s))","variables":{"m":"payload per truck, t","s":"loader service including spotting, s","N":"truck count","h":"haul, dump and return excluding loader, s","eta":"productive fraction"},"values":{"seconds_hour":"3600","max_trucks":"8","payload_t":"28"},"source":"Mass balance and the two capacity bounds of a deterministic closed truck/loader system. Assumes identical trucks, one loader, repeatable cycles and no extra queueing; uncertainty requires discrete-event/site validation. Pass matching context: https://www.cat.com/en_US/by-industry/cross-industry-resources/hauling.html"},
+    {"id":"COST_PER_TONNE","name":"Operating cost per delivered tonne","latex":"c=(C_L+NC_T+C_W)/Q","variables":{"C_L":"loader USD/h","C_T":"truck USD/h","C_W":"weighing/support USD/h","Q":"t/h"},"source":"Dimensional cost accounting; all monetary inputs are planning assumptions pending a client quote."},
+    {"id":"LOAD_LIMIT","name":"Payload and trimming constraint","latex":"0<m\\leq M_{truck};\\quad (k-1)m_b<M_{truck}\\text{ when final-pass trimming is used}","source":"Mass conservation and declared payload bound. An advisory model does not certify machine, axle, stability or legal haul limits; actual limits and calibrated weighing must be provided by the operator."}
+  ]
+}

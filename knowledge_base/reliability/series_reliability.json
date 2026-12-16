@@ -1,0 +1,28 @@
+{
+  "domain": "Series reliability product markers",
+  "kind": "reliability",
+  "status": "compute",
+  "identities": [
+    {"name": "series_product", "lhs": "CHAIN.R", "rhs": "CHAIN.R1 * CHAIN.R2 * CHAIN.R3"}
+  ],
+  "formulas": [
+    {
+      "id": "CHAIN",
+      "name": "Three-block series",
+      "latex": "R=\\prod R_i",
+      "values": {
+        "R1": "99/100",
+        "R2": "98/100",
+        "R3": "97/100",
+        "R": "941094/1000000"
+      },
+      "source": "Planning R=0.99×0.98×0.97. SIL/certification assessments Not computed."
+    },
+    {
+      "id": "SIL_CERT",
+      "name": "SIL / functional-safety certification",
+      "latex": "\\mathrm{SIL}",
+      "source": "IEC 61508 SIL certification and third-party assessment are Not computed."
+    }
+  ]
+}

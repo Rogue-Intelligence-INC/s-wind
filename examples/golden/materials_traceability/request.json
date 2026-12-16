@@ -1,0 +1,27 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-materials_traceability",
+  "title": "Golden — Materials identification / traceability",
+  "brief": "Golden evidence→assemble for pack materials_traceability (Keying / scan / visual retrieval error budgets vs labour time.).",
+  "prefer_standards": [
+    "BARCODE_SUBSTITUTION",
+    "VISUAL_RETRIEVAL"
+  ],
+  "tags": [
+    "traceability",
+    "logistics",
+    "barcode",
+    "warehouse"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "materials_traceability"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

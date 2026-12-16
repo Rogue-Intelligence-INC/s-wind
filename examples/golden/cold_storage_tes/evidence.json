@@ -1,0 +1,39 @@
+{
+  "baselines": [],
+  "eliminated": [
+    {
+      "count": 12,
+      "reason": "infeasible_or_dominated"
+    }
+  ],
+  "pending_scope": [
+    "REFRIG_SAFETY"
+  ],
+  "ranks": [
+    {
+      "decision": "cold room + TES night charge",
+      "detail": "TOU",
+      "gap_f": 0.0,
+      "value": "1000/1",
+      "value_f": 1000.0
+    },
+    {
+      "decision": "cold room direct",
+      "detail": "no TES",
+      "gap_f": 0.05,
+      "value": "1050/1",
+      "value_f": 1050.0
+    }
+  ],
+  "reference": {
+    "case": "golden-cold_storage_tes",
+    "decision": "cold room + TES night charge",
+    "detail": "golden synthetic rank-1",
+    "evaluated": 24,
+    "feasible": 2,
+    "objective": "planning_index",
+    "unit": "index",
+    "value": "1000/1",
+    "value_f": 1000.0
+  }
+}

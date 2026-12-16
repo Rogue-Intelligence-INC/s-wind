@@ -1,0 +1,31 @@
+{
+  "domain": "Proportion sample-size markers (data / stats planning)",
+  "kind": "data",
+  "status": "compute",
+  "identities": [
+    {"name": "p_complement", "lhs": "PLAN.p + PLAN.q", "rhs": "1"},
+    {"name": "pq_product", "lhs": "PLAN.p * PLAN.q", "rhs": "PLAN.pq"}
+  ],
+  "formulas": [
+    {
+      "id": "PLAN",
+      "name": "Planning proportion inputs",
+      "latex": "n \\propto z^2 p(1-p)/e^2",
+      "values": {
+        "p": "1/2",
+        "q": "1/2",
+        "pq": "1/4",
+        "e": "1/20",
+        "z2_planning": "4",
+        "n_grid_max": "10000"
+      },
+      "source": "Classic proportion sample-size skeleton with p=1/2 planning. z^2≈4 is a rough 95% stand-in — confirm with the study protocol. Not a certified power analysis."
+    },
+    {
+      "id": "POWER_ANALYSIS",
+      "name": "Full power / sequential analysis",
+      "latex": "\\alpha,\\beta",
+      "source": "Full power analysis, sequential testing, and multiplicity corrections are Not computed."
+    }
+  ]
+}

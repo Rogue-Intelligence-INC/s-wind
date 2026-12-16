@@ -1,0 +1,28 @@
+{
+  "domain": "Debt service cover markers (finance ops)",
+  "kind": "finance_ops",
+  "status": "compute",
+  "identities": [
+    {"name": "dscr_def", "lhs": "COV.ebitda", "rhs": "COV.debt_service * COV.dscr"}
+  ],
+  "formulas": [
+    {
+      "id": "COV",
+      "name": "DSCR planning values",
+      "latex": "\\mathrm{DSCR}=\\mathrm{EBITDA}/\\mathrm{DS}",
+      "values": {
+        "ebitda": "25",
+        "debt_service": "10",
+        "dscr": "5/2",
+        "covenant_min": "5/4"
+      },
+      "source": "Planning EBITDA=25, DS=10 ⇒ DSCR=2.5. Lender covenants Not computed as legal advice."
+    },
+    {
+      "id": "LENDER_COVENANT",
+      "name": "Lender covenant legal terms",
+      "latex": "\\text{credit agreement}",
+      "source": "Credit-agreement interpretation is Not computed."
+    }
+  ]
+}

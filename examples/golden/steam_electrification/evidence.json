@@ -1,0 +1,47 @@
+{
+  "baselines": [],
+  "eliminated": [
+    {
+      "count": 12,
+      "reason": "infeasible_or_dominated"
+    }
+  ],
+  "pending_scope": [
+    "CSA_B51_ONTARIO",
+    "REFRIG_CODE_HP"
+  ],
+  "ranks": [
+    {
+      "decision": "e-boiler 2 MW | no steam HP",
+      "detail": "electric boiler led",
+      "gap_f": 0.0,
+      "value": "1000/1",
+      "value_f": 1000.0
+    },
+    {
+      "decision": "e-boiler 2 MW | steam HP 500 kW",
+      "detail": "hybrid",
+      "gap_f": 0.05,
+      "value": "1050/1",
+      "value_f": 1050.0
+    },
+    {
+      "decision": "HTHP cascade | no e-boiler",
+      "detail": "heat-pump led",
+      "gap_f": 0.1,
+      "value": "1100/1",
+      "value_f": 1100.0
+    }
+  ],
+  "reference": {
+    "case": "golden-steam_electrification",
+    "decision": "e-boiler 2 MW | no steam HP",
+    "detail": "golden synthetic rank-1",
+    "evaluated": 24,
+    "feasible": 3,
+    "objective": "planning_index",
+    "unit": "index",
+    "value": "1000/1",
+    "value_f": 1000.0
+  }
+}

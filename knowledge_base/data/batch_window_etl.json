@@ -1,0 +1,29 @@
+{
+  "domain": "ETL batch window markers (data platforms)",
+  "kind": "data",
+  "status": "compute",
+  "identities": [
+    {"name": "day_minutes", "lhs": "WINDOW.minutes_per_day", "rhs": "1440"},
+    {"name": "util_cap", "lhs": "WINDOW.util_max", "rhs": "4/5"}
+  ],
+  "formulas": [
+    {
+      "id": "WINDOW",
+      "name": "Batch window budget",
+      "latex": "T_{\\mathrm{batch}}\\le U\\cdot 1440",
+      "values": {
+        "minutes_per_day": "1440",
+        "util_max": "4/5",
+        "batch_max_min": "240",
+        "jobs_max": "32"
+      },
+      "source": "Planning: day has 1440 minutes; keep batch util ≤0.8. Job dependency DAGs Not computed."
+    },
+    {
+      "id": "ORCHESTRATOR_DAG",
+      "name": "Orchestrator DAG scheduling",
+      "latex": "\\text{Airflow/Dagster}",
+      "source": "Full orchestrator scheduling and backfills are Not computed."
+    }
+  ]
+}

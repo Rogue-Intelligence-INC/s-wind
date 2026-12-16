@@ -1,0 +1,85 @@
+{
+  "project": "battery_pack_config",
+  "title": "Stationary battery rack series/parallel configuration (IEC 62619 context) — exact planning model",
+  "output_dir": "../swind-opportunities-2026-11-16/battery-pack-config/swind_run",
+  "libraries": [
+    "knowledge_base/engineering/battery_pack_iec62619.json"
+  ],
+  "optimizer": {
+    "example": "battery_pack_config_optimize"
+  },
+  "verify": [
+    {
+      "name": "lfp280_energy_per_series_cell",
+      "sequence": "112/125,224/125,336/125,448/125,112/25,672/125",
+      "expect": "112/125"
+    }
+  ],
+  "evidence": {
+    "factors": [
+      "9/10",
+      "11/10"
+    ],
+    "scenarios": [
+      {
+        "name": "higher power, narrower DC window",
+        "set": {
+          "continuous_power_kw": "3/2",
+          "peak_power_kw": "3/2",
+          "inverter_vmax": "9/10"
+        }
+      },
+      {
+        "name": "tight mass limit, cheaper cells",
+        "set": {
+          "mass_limit_kg": "3/4",
+          "cell_price_scale": "4/5"
+        }
+      }
+    ],
+    "claims": [
+      {
+        "claim": "Every cell x series x parallel combination in the declared space is evaluated",
+        "status": "measured by us",
+        "basis": "executable enumeration with an equality assertion on the declared space size"
+      },
+      {
+        "claim": "Pack voltage, energy, current and mass relations",
+        "status": "published specification or quote",
+        "basis": "series/parallel circuit relations; IEC 62619 cited only as the governing safety-test context"
+      },
+      {
+        "claim": "The reported configuration minimises pack cost within the declared space",
+        "status": "model prediction",
+        "basis": "exact rational comparisons; illustrative cell table and prices"
+      },
+      {
+        "claim": "Cell ratings, thermal behaviour, cycle life and IEC 62619 compliance of the selected design",
+        "status": "to be validated",
+        "basis": "needs real datasheets, supplier quotes, thermal design and accredited IEC 62619 testing"
+      },
+      {
+        "claim": "Nominal pack energy limited to 600 kWh per fire area (NFPA 855-2023 Table 9.4.1) as a hard constraint; inverter window checked against the 1500 V d.c. low-voltage limit",
+        "status": "published specification or quote",
+        "basis": "NFPA 855-2023 9.4.1/Table 9.4.1; IEC 60038 / LVD 2014/35/EU; edition adopted by the AHJ to be confirmed"
+      },
+      {
+        "claim": "The selected 307 kWh rack exceeds the 50 kWh ESS group size of NFPA 855 9.4.2 and needs group separation or UL 9540A large-scale test data",
+        "status": "to be validated",
+        "basis": "layout and test evidence from the system supplier; AHJ acceptance"
+      }
+    ],
+    "boundaries": [
+      "Cell table is illustrative (public-spec-like typical values), not any manufacturer's datasheet.",
+      "No thermal, ageing-path, cell-to-cell imbalance or fault-current analysis.",
+      "IEC 62619 compliance requires BMS functional safety and accredited testing; nothing here certifies compliance.",
+      "Requirement values (energy, power, DC window, mass) are constructed for demonstration.",
+      "Listing and testing to UL 1973 / UL 9540 / UL 9540A or IEC 62933-5-2 is outside the computation.",
+      "Standard clause numbers were checked against public previews and secondary sources only; purchased full texts must confirm them."
+    ],
+    "annex": {
+      "markdown": "../swind-opportunities-2026-11-16/battery-pack-config/EVIDENCE_ANNEX.md",
+      "pdf": "../swind-opportunities-2026-11-16/battery-pack-config/EVIDENCE_ANNEX.pdf"
+    }
+  }
+}

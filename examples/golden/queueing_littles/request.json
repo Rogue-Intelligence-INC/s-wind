@@ -1,0 +1,27 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-queueing_littles",
+  "title": "Golden — CS queueing (Little's Law)",
+  "brief": "Golden evidence→assemble for pack queueing_littles (L=λW capacity markers; percentile SLO Not computed. Optimiser example pending.).",
+  "prefer_standards": [
+    "LITTLE_1961"
+  ],
+  "tags": [
+    "cs",
+    "queue",
+    "littles",
+    "sre",
+    "latency"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "queueing_littles"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

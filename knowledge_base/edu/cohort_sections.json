@@ -1,0 +1,28 @@
+{
+  "domain": "Cohort section sizing (education)",
+  "kind": "edu",
+  "status": "compute",
+  "identities": [
+    {"name": "sections_ceil_demo", "lhs": "COHORT.enrollment", "rhs": "COHORT.sections * COHORT.cap_per_section - COHORT.slack"}
+  ],
+  "formulas": [
+    {
+      "id": "COHORT",
+      "name": "Enrollment vs section capacity",
+      "latex": "n_{\\mathrm{sec}}\\ge \\lceil N/c\\rceil",
+      "values": {
+        "enrollment": "90",
+        "cap_per_section": "30",
+        "sections": "3",
+        "slack": "0"
+      },
+      "source": "90 students / 30 cap ⇒ 3 sections. Waitlists Not computed."
+    },
+    {
+      "id": "WAITLIST",
+      "name": "Waitlist / cross-list rules",
+      "latex": "\\text{SIS}",
+      "source": "SIS waitlist and cross-listing rules are Not computed."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "domain": "X-bar control limit markers (SPC planning)",
+  "kind": "quality",
+  "status": "compute",
+  "identities": [
+    {"name": "half_width", "lhs": "CHART.UCL - CHART.CL", "rhs": "CHART.CL - CHART.LCL"},
+    {"name": "three_sigma_span", "lhs": "CHART.UCL - CHART.LCL", "rhs": "6 * CHART.sigma_xbar"}
+  ],
+  "formulas": [
+    {
+      "id": "CHART",
+      "name": "Symmetric 3σ X-bar skeleton",
+      "latex": "\\mathrm{UCL}=\\bar{\\bar x}+3\\sigma_{\\bar x}",
+      "values": {
+        "CL": "100",
+        "sigma_xbar": "1",
+        "UCL": "103",
+        "LCL": "97",
+        "n_subgroup": "5"
+      },
+      "source": "Planning symmetric 3σ limits around CL=100. A2/d2 constants and Phase-I estimation Not computed — bind measured σ when available."
+    },
+    {
+      "id": "PHASE_I_ESTIMATION",
+      "name": "Phase-I limit estimation from lots",
+      "latex": "\\hat\\sigma",
+      "source": "Phase-I estimation, Western Electric rules engines, and certification audits are Not computed."
+    }
+  ]
+}

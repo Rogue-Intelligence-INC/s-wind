@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "kind": "data",
+  "title": "Data & analytics — discrete planning packs",
+  "note": "NEW category, separate from industry / subjects / cs / or. Sampling, batch windows, retention — exact rationals. Not a database engine.",
+  "packs": [
+    {"id": "sample_size_proportion", "title": "Proportion sample-size markers", "path": "knowledge_base/data/sample_size_proportion.json", "tags": ["sampling", "stats"]},
+    {"id": "batch_window_etl", "title": "ETL batch window markers", "path": "knowledge_base/data/batch_window_etl.json", "tags": ["etl", "batch"]},
+    {"id": "retention_tiers", "title": "Data retention tiers", "path": "knowledge_base/data/retention_tiers.json", "tags": ["retention", "gdpr_scope"]},
+    {"id": "partition_cardinality", "title": "Partition cardinality markers", "path": "knowledge_base/data/partition_cardinality.json", "tags": ["partitions", "warehouse"]},
+    {"id": "ab_split_ratio", "title": "A/B split ratio markers", "path": "knowledge_base/data/ab_split_ratio.json", "tags": ["experiment", "ab"]}
+  ]
+}

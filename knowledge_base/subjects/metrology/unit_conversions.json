@@ -1,0 +1,102 @@
+{
+  "domain": "Exact unit conversions",
+  "kind": "subject",
+  "status": "basic",
+  "field": "metrology",
+  "subject_id": "unit_conversions",
+  "hint": "inch/ft/kWh identities",
+  "identities": [
+    {
+      "name": "kwh_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "inch_25_4",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "pi_355_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "c_si",
+      "lhs": "SI_DEFINING.c_m_s",
+      "rhs": "299792458"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "SUBJECT_SCOPE",
+      "name": "Subject pack scope",
+      "latex": "\\text{science subject library}",
+      "variables": {
+        "hint": "inch/ft/kWh identities",
+        "field": "metrology"
+      },
+      "source": "S-wind subject pack 'Exact unit conversions' under field 'Metrology & SI'. Separate from industry sectors/. Exact identities and SI markers only."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600"
+      },
+      "source": "SI exact."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversions",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000"
+      },
+      "source": "International yard/pound exact."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "g and π planning constants",
+      "latex": "g=9.80665;\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity; π≈355/113."
+    },
+    {
+      "id": "SI_DEFINING",
+      "name": "SI defining constants (2019 exact integers)",
+      "latex": "c,\\ h,\\ e,\\ k,\\ N_A",
+      "values": {
+        "c_m_s": "299792458",
+        "h_js_x1e34": "662607015/100000000",
+        "e_c_x1e19": "1602176634/1000000000",
+        "k_jk_x1e23": "1380649/100000000",
+        "na_x1e_neg23": "602214076/100000000"
+      },
+      "source": "BIPM SI Brochure 9th ed. (2019): c, h, e, k, N_A defined exact. Scaled numerators for EPR; reconstruct physical value with the stated power of ten."
+    },
+    {
+      "id": "SI_DERIVED",
+      "name": "Derived unit compositions",
+      "latex": "1\\,\\mathrm{N}=1\\,\\mathrm{kg\\,m/s^2};\\ 1\\,\\mathrm{J}=1\\,\\mathrm{N\\,m};\\ 1\\,\\mathrm{W}=1\\,\\mathrm{J/s}",
+      "values": {
+        "newton_as_one": "1",
+        "joule_as_one": "1",
+        "watt_as_one": "1"
+      },
+      "source": "SI coherent derived units (exact by definition)."
+    },
+    {
+      "id": "EXPERIMENT_SCOPE",
+      "name": "Laboratory / field campaign execution",
+      "latex": "\\text{Not computed}",
+      "source": "Physical experiments, clinical protocols, and field campaigns are Not computed."
+    }
+  ]
+}

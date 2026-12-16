@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "finance_ops",
+  "title": "Finance operations — ratio / CRF grids",
+  "note": "Planning identities only — not investment advice or audited statements.",
+  "packs": [
+    {"id": "crf_annuity", "title": "Capital recovery factor markers", "path": "knowledge_base/finance_ops/crf_annuity.json", "tags": ["crf", "annuity"]},
+    {"id": "current_ratio", "title": "Current ratio markers", "path": "knowledge_base/finance_ops/current_ratio.json", "tags": ["liquidity"]},
+    {"id": "debt_service", "title": "Debt service cover markers", "path": "knowledge_base/finance_ops/debt_service.json", "tags": ["dscr", "covenant"]}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "domain": "Queueing capacity — Little's Law (CS / SRE)",
+  "kind": "cs",
+  "status": "compute",
+  "identities": [
+    {"name": "littles_instance", "lhs": "SITE.L_target", "rhs": "SITE.lambda * SITE.W_target"}
+  ],
+  "formulas": [
+    {
+      "id": "SITE",
+      "name": "Declared site rates",
+      "latex": "L=\\lambda W",
+      "values": {
+        "lambda": "10",
+        "W_target": "1/5",
+        "L_target": "2",
+        "lambda_max": "50",
+        "W_max": "2"
+      },
+      "source": "Little, 1961. Planning instance λ=10 /s, W=0.2 s ⇒ L=2. Replace with measured arrival/sojourn."
+    },
+    {
+      "id": "STABILITY",
+      "name": "Utilisation gate",
+      "latex": "\\rho=\\lambda/\\mu<1",
+      "values": {"mu_min": "12", "rho_max": "4/5"},
+      "source": "Stable single-server gate ρ<1; planning ρ_max=0.8."
+    },
+    {
+      "id": "DISTRIBUTION_TAIL",
+      "name": "Latency distribution / SLO percentiles",
+      "latex": "\\mathrm{p99}",
+      "source": "Percentile SLOs and heavy-tail models are Not computed in this exact pack."
+    }
+  ]
+}

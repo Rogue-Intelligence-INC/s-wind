@@ -1,0 +1,29 @@
+{
+  "domain": "Shift cover markers (OR rostering)",
+  "kind": "or",
+  "status": "compute",
+  "identities": [
+    {"name": "demand_sum", "lhs": "DEMAND.d_morning + DEMAND.d_evening", "rhs": "DEMAND.d_day_total"}
+  ],
+  "formulas": [
+    {
+      "id": "DEMAND",
+      "name": "Period demand",
+      "latex": "\\sum_s a_{sp} x_s \\ge d_p",
+      "values": {
+        "d_morning": "6",
+        "d_evening": "4",
+        "d_day_total": "10",
+        "shifts_max": "8",
+        "crew_max": "12"
+      },
+      "source": "Two-period cover demo. Full hospital/airline rostering rules Not computed."
+    },
+    {
+      "id": "LABOUR_LAW",
+      "name": "Labour-law / union constraints",
+      "latex": "\\text{hours, rests}",
+      "source": "Jurisdictional labour rules and union agreements are Not computed."
+    }
+  ]
+}

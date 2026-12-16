@@ -1,0 +1,95 @@
+{
+  "domain": "Biochemistry markers",
+  "kind": "subject",
+  "status": "basic",
+  "field": "biology",
+  "subject_id": "biochemistry_markers",
+  "hint": "ATP energy marker; pathways Not computed",
+  "identities": [
+    {
+      "name": "kwh_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "inch_25_4",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "pi_355_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "mendel_sum",
+      "lhs": "MENDEL_MONOHYBRID.dominant+MENDEL_MONOHYBRID.recessive",
+      "rhs": "MENDEL_MONOHYBRID.total"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "SUBJECT_SCOPE",
+      "name": "Subject pack scope",
+      "latex": "\\text{science subject library}",
+      "variables": {
+        "hint": "ATP energy marker; pathways Not computed",
+        "field": "biology"
+      },
+      "source": "S-wind subject pack 'Biochemistry markers' under field 'Biology'. Separate from industry sectors/. Exact identities and SI markers only."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600"
+      },
+      "source": "SI exact."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversions",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000"
+      },
+      "source": "International yard/pound exact."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "g and π planning constants",
+      "latex": "g=9.80665;\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity; π≈355/113."
+    },
+    {
+      "id": "MENDEL_MONOHYBRID",
+      "name": "Mendel monohybrid F2 ratio",
+      "latex": "3:1",
+      "values": {
+        "dominant": "3",
+        "recessive": "1",
+        "total": "4"
+      },
+      "source": "Classical Mendelian monohybrid ratio marker."
+    },
+    {
+      "id": "PATHWAY_SCOPE",
+      "name": "Metabolic / pathogen pathways",
+      "latex": "\\text{out of scope}",
+      "source": "Detailed pathway engineering and pathogen work are Not computed."
+    },
+    {
+      "id": "EXPERIMENT_SCOPE",
+      "name": "Laboratory / field campaign execution",
+      "latex": "\\text{Not computed}",
+      "source": "Physical experiments, clinical protocols, and field campaigns are Not computed."
+    }
+  ]
+}

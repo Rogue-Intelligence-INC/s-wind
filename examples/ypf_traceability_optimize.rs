@@ -28,7 +28,7 @@ const STATIONS: &[i128] = &[1, 2, 3];
 
 /// Declared planning assumptions (see module doc); all perturbable by the sensitivity stage.
 struct P {
-    r1: EPR, r5: EPR, e_pick: EPR, e_expert: EPR, t_expert: EPR, q_dim: EPR,
+    r1: EPR, r5: EPR, e_pick: EPR, e_expert: EPR, t_expert: EPR, q_dim: EPR, miss_escalation: EPR,
     t_scan: EPR, t_key: EPR, t_vis: EPR, t_visdim: EPR, t_reject: EPR, t_pick: EPR, t_top5: EPR,
     scanner: EPR, vision: EPR, dim: EPR, tooling: EPR, budget: EPR, utilisation: EPR, scan_err: EPR,
 }
@@ -43,6 +43,7 @@ impl P {
             e_expert: ev::param("storekeeper_search_error", r(2, 100), "-", pa),
             t_expert: ev::param_i("storekeeper_search_s", 180, "s/item", pa),
             q_dim: ev::param("dimension_check_rejection", r(4, 5), "-", "share of confusable wrong candidates rejected by dims/weight; planning assumption"),
+            miss_escalation: ev::param("top5_miss_escalation", r(4, 5), "-", "planning assumption: operator detects and escalates a missing correct top-5 candidate; unrecognised misses are wrong identifications"),
             t_scan: ev::param_i("scan_s", 2, "s/item", pa),
             t_key: ev::param_i("keying_s", 10, "s/item", pa),
             t_vis: ev::param_i("vision_accept_s", 3, "s/item", pa),
@@ -80,8 +81,9 @@ fn evaluate(p: &P, lab: Lab, ctx: Ctx, open: Open, has_dim: bool, p_l: &EPR, p_c
         Ctx::Expert => (p.e_expert.clone(), p.t_expert.clone(), EPR::zero()),
     };
     let (e3, t3, a3) = match open {
-        Open::VisTop5Human => (p.r5.clone() * p.e_pick.clone() + (one() - p.r5.clone()) * p.e_expert.clone(),
-                               p.t_top5.clone() + (one() - p.r5.clone()) * p.t_expert.clone(), EPR::zero()),
+        Open::VisTop5Human => (p.r5.clone() * p.e_pick.clone() + (one() - p.r5.clone()) *
+                               (p.miss_escalation.clone() * p.e_expert.clone() + (one() - p.miss_escalation.clone())),
+                               p.t_top5.clone() + (one() - p.r5.clone()) * p.miss_escalation.clone() * p.t_expert.clone(), EPR::zero()),
         Open::VisTop1Accept => (one() - p.r1.clone(), p.t_vis.clone(), one()),
         Open::Expert => (p.e_expert.clone(), p.t_expert.clone(), EPR::zero()),
     };
@@ -131,12 +133,12 @@ fn main() {
     lib.announce();
     // library self-checks
     let key_err = EPR::one() - (EPR::one() - p_char).pow(n_code as u32);
-    println!("data-check keying error, 12-char code: {:.4} (= 1-(299/300)^12, exact {})", x(&key_err), key_err);
+    println!("data-check keying error, 12-char code: {:.4} (= 1-(299/300)^12, exact {}): OK", x(&key_err), key_err);
     assert!(key_err > r(1, 300) && key_err < r(12, 300), "keying error must lie between per-char and union bound");
     assert!(p.scan_err > scan_spec, "field scan error must exceed spec error");
     assert!(p.r1 < p.r5 && p.r5 < restricted && few_shot <= restricted, "retrieval accuracies must be ordered R@1 < R@5 < restricted");
     println!("data-check accuracy ordering: OK");
-    for (n, v) in [("operator_pick_error", &p.e_pick), ("storekeeper_search_error", &p.e_expert), ("dimension_check_rejection", &p.q_dim), ("shift_utilisation", &p.utilisation)] {
+    for (n, v) in [("operator_pick_error", &p.e_pick), ("storekeeper_search_error", &p.e_expert), ("dimension_check_rejection", &p.q_dim), ("top5_miss_escalation", &p.miss_escalation), ("shift_utilisation", &p.utilisation)] {
         assert!(*v >= EPR::zero() && *v <= EPR::one(), "{} must be a probability in [0, 1]", n);
     }
     let shift = r(8 * 3600, 1) * p.utilisation.clone();
@@ -204,7 +206,7 @@ fn reference_case(p: &P, key_err: &EPR, shift: &EPR) {
     let case = "50 % of items labelled, 90 % with order context, 95 % in-context vision accuracy, E_max 1/100, 1,000 lines/day";
     ev::reference(case, "handling time per item", "s/item", feas.first().map(|(s, _, d, t)| ev::Choice { value: s, decision: d, detail: t }), evaluated, feas.len() as u64);
     let Some((opt, _, d, t)) = feas.first().cloned() else { return };
-    for (i, (s, _, dd, tt)) in feas.iter().take(5).enumerate() { ev::rank(i + 1, ev::Choice { value: s, decision: dd, detail: tt }, &opt); }
+    for (i, (s, _, dd, tt)) in feas.iter().enumerate() { ev::rank(i + 1, ev::Choice { value: s, decision: dd, detail: tt }, &opt); }
     ev::eliminated_all(&tally);
     for (lab, ctx, open, lbl) in [
         (Lab::Key, Ctx::Expert, Open::Expert, "current practice: manual keying + storekeeper catalogue search"),

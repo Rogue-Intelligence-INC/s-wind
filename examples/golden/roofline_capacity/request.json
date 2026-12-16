@@ -1,0 +1,26 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-roofline_capacity",
+  "title": "Golden — CS Roofline capacity",
+  "brief": "Golden evidence→assemble for pack roofline_capacity (π/β ridge identity; PMU traces PENDING. Optimiser example pending.).",
+  "prefer_standards": [
+    "ROOFLINE_2009"
+  ],
+  "tags": [
+    "cs",
+    "roofline",
+    "hpc",
+    "bandwidth"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "roofline_capacity"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

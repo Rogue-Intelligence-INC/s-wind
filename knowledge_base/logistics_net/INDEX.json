@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "logistics_net",
+  "count": 3,
+  "paths": [
+    "knowledge_base/logistics_net/hub_spoke_balance.json",
+    "knowledge_base/logistics_net/service_frequency.json",
+    "knowledge_base/logistics_net/crossdock_waves.json"
+  ]
+}

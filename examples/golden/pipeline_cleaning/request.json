@@ -1,0 +1,27 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-pipeline_cleaning",
+  "title": "Golden — Oil & gas gathering / facility pipeline cleaning",
+  "brief": "Golden evidence→assemble for pack pipeline_cleaning (Pipe OD/wall/ID identities, ice/foam/chemical plans under B16.5 class ratings.).",
+  "prefer_standards": [
+    "ASME_B36_10M",
+    "ASME_B16_5"
+  ],
+  "tags": [
+    "pipeline",
+    "pigging",
+    "cleaning",
+    "oil_gas"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "pipeline_cleaning"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

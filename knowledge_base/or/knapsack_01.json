@@ -1,0 +1,37 @@
+{
+  "domain": "0-1 knapsack capacity markers (OR)",
+  "kind": "or",
+  "status": "compute",
+  "identities": [
+    {"name": "value_density_a", "lhs": "ITEMS.v_a * ITEMS.w_b", "rhs": "ITEMS.cross_ab_num"},
+    {"name": "capacity_bound", "lhs": "BAG.capacity", "rhs": "10"}
+  ],
+  "formulas": [
+    {
+      "id": "BAG",
+      "name": "Knapsack capacity",
+      "latex": "\\sum w_i x_i \\le W",
+      "values": {"capacity": "10", "n_items": "4"},
+      "source": "Planning W=10. Enumerate 2^n subsets for small n only."
+    },
+    {
+      "id": "ITEMS",
+      "name": "Item weights and values",
+      "latex": "v_i/w_i",
+      "values": {
+        "w_a": "2", "v_a": "3",
+        "w_b": "3", "v_b": "4",
+        "w_c": "4", "v_c": "5",
+        "w_d": "5", "v_d": "8",
+        "cross_ab_num": "9"
+      },
+      "source": "Four-item demo. v_a*w_b=9 used as identity anchor (not a claim about optimality)."
+    },
+    {
+      "id": "LARGE_N_DP",
+      "name": "Large-n DP / approximation schemes",
+      "latex": "FPTAS",
+      "source": "Large-n dynamic programs and FPTAS runs are Not computed."
+    }
+  ]
+}

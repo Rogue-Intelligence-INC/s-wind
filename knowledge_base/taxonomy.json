@@ -1,0 +1,2583 @@
+{
+  "version": 2,
+  "note": "Machine catalog of S-wind-viable industries. Basic KB JSON is generated under knowledge_base/sectors/. Maturity: basic = standards anchors + exact unit constants + Not-computed AHJ/listing; compute = full bindable optimiser pack (engineering/, geophysics/, logistics/). Do not invent copyrighted table values — only exact SI/customary identities and publicly cited planning factors marked as such.",
+  "existing_compute_packs": [
+    "engineering/steam_electrification.json",
+    "engineering/pump_piping_lcc.json",
+    "engineering/pipeline_cleaning.json",
+    "engineering/pv_bess_sizing.json",
+    "engineering/battery_pack_iec62619.json",
+    "engineering/cold_storage_tes.json",
+    "engineering/adaptive_loading.json",
+    "engineering/city_resource.json",
+    "engineering/factory_cutting_pilot_20261122.json",
+    "geophysics/utility_detection.json",
+    "logistics/materials_traceability.json"
+  ],
+  "industries": [
+    {
+      "id": "process_piping_b31_3",
+      "sector": "process",
+      "title": "Process piping (ASME B31.3)",
+      "standards": [
+        "ASME_B31_3",
+        "ASME_B36_10M",
+        "ASME_B16_5"
+      ],
+      "tags": [
+        "piping",
+        "chemical",
+        "refinery"
+      ],
+      "compute_hint": "wall, flange class, hydrotest"
+    },
+    {
+      "id": "power_piping_b31_1",
+      "sector": "process",
+      "title": "Power piping (ASME B31.1)",
+      "standards": [
+        "ASME_B31_1",
+        "ASME_BPVC_I"
+      ],
+      "tags": [
+        "piping",
+        "power",
+        "steam"
+      ],
+      "compute_hint": "high-energy steam/water lines"
+    },
+    {
+      "id": "gas_transmission_b31_8",
+      "sector": "oil_gas",
+      "title": "Gas transmission piping (B31.8)",
+      "standards": [
+        "ASME_B31_8",
+        "API_5L",
+        "API_6D"
+      ],
+      "tags": [
+        "gas",
+        "pipeline"
+      ],
+      "compute_hint": "MAOP, wall, valve class"
+    },
+    {
+      "id": "liquid_pipeline_b31_4",
+      "sector": "oil_gas",
+      "title": "Liquid petroleum pipeline (B31.4)",
+      "standards": [
+        "ASME_B31_4",
+        "API_5L"
+      ],
+      "tags": [
+        "oil",
+        "pipeline"
+      ],
+      "compute_hint": "line pipe grade/wall"
+    },
+    {
+      "id": "refrigeration_piping_b31_5",
+      "sector": "hvac",
+      "title": "Refrigeration piping (B31.5)",
+      "standards": [
+        "ASME_B31_5",
+        "ASHRAE_15"
+      ],
+      "tags": [
+        "refrigeration",
+        "piping"
+      ],
+      "compute_hint": "refrigerant line sizing gates"
+    },
+    {
+      "id": "hydrogen_piping_b31_12",
+      "sector": "process",
+      "title": "Hydrogen piping (B31.12)",
+      "standards": [
+        "ASME_B31_12"
+      ],
+      "tags": [
+        "hydrogen",
+        "piping"
+      ],
+      "compute_hint": "H2 material/wall factors"
+    },
+    {
+      "id": "pressure_vessels_viii",
+      "sector": "process",
+      "title": "Pressure vessels (ASME VIII)",
+      "standards": [
+        "ASME_BPVC_VIII",
+        "API_510"
+      ],
+      "tags": [
+        "vessel",
+        "pressure"
+      ],
+      "compute_hint": "shell thickness class triage"
+    },
+    {
+      "id": "power_boilers_section_i",
+      "sector": "thermal",
+      "title": "Power boilers (ASME I)",
+      "standards": [
+        "ASME_BPVC_I",
+        "ASME_B31_1"
+      ],
+      "tags": [
+        "boiler",
+        "steam"
+      ],
+      "compute_hint": "Section I scope vs pressure"
+    },
+    {
+      "id": "heating_boilers_section_iv",
+      "sector": "thermal",
+      "title": "Heating boilers (ASME IV)",
+      "standards": [
+        "ASME_BPVC_IV"
+      ],
+      "tags": [
+        "boiler",
+        "hot_water"
+      ],
+      "compute_hint": "160 psig / 250 F gate"
+    },
+    {
+      "id": "relief_systems_api520",
+      "sector": "process",
+      "title": "Pressure relief / flare (API 520/521)",
+      "standards": [
+        "API_520",
+        "API_521",
+        "API_526"
+      ],
+      "tags": [
+        "relief",
+        "flare",
+        "psv"
+      ],
+      "compute_hint": "orifice letter discrete set"
+    },
+    {
+      "id": "storage_tanks_api650",
+      "sector": "oil_gas",
+      "title": "Welded oil storage tanks (API 650)",
+      "standards": [
+        "API_650",
+        "API_653"
+      ],
+      "tags": [
+        "tank",
+        "terminal"
+      ],
+      "compute_hint": "course thickness / diameter steps"
+    },
+    {
+      "id": "centrifugal_pumps_api610",
+      "sector": "rotating",
+      "title": "Centrifugal pumps (API 610 / ISO 13709)",
+      "standards": [
+        "API_610",
+        "ISO_13709",
+        "ANSI_HI"
+      ],
+      "tags": [
+        "pump",
+        "oil_gas"
+      ],
+      "compute_hint": "OH/BB/VS type + BEP window"
+    },
+    {
+      "id": "fire_pumps_nfpa20",
+      "sector": "fire",
+      "title": "Stationary fire pumps (NFPA 20)",
+      "standards": [
+        "NFPA_20",
+        "NFPA_13",
+        "NFPA_25"
+      ],
+      "tags": [
+        "fire",
+        "pump"
+      ],
+      "compute_hint": "rated flow/pressure discrete"
+    },
+    {
+      "id": "sprinkler_nfpa13",
+      "sector": "fire",
+      "title": "Automatic sprinklers (NFPA 13)",
+      "standards": [
+        "NFPA_13",
+        "NFPA_25"
+      ],
+      "tags": [
+        "fire",
+        "sprinkler"
+      ],
+      "compute_hint": "hazard class × density"
+    },
+    {
+      "id": "standpipe_nfpa14",
+      "sector": "fire",
+      "title": "Standpipe systems (NFPA 14)",
+      "standards": [
+        "NFPA_14"
+      ],
+      "tags": [
+        "fire",
+        "standpipe"
+      ],
+      "compute_hint": "class I/II/III flow"
+    },
+    {
+      "id": "fire_alarm_nfpa72",
+      "sector": "fire",
+      "title": "Fire alarm (NFPA 72)",
+      "standards": [
+        "NFPA_72"
+      ],
+      "tags": [
+        "fire",
+        "alarm"
+      ],
+      "compute_hint": "device spacing buckets"
+    },
+    {
+      "id": "ess_fire_nfpa855",
+      "sector": "energy_storage",
+      "title": "ESS installation fire (NFPA 855)",
+      "standards": [
+        "NFPA_855",
+        "IFC_1207",
+        "UL_9540"
+      ],
+      "tags": [
+        "ess",
+        "battery",
+        "fire"
+      ],
+      "related": [
+        "battery_pack_iec62619"
+      ],
+      "compute_hint": "kWh/fire-area, group spacing"
+    },
+    {
+      "id": "nec_pv_article690",
+      "sector": "solar",
+      "title": "PV source circuits (NEC 690)",
+      "standards": [
+        "NEC_690",
+        "IEC_62548",
+        "GB_50797"
+      ],
+      "tags": [
+        "pv",
+        "electrical"
+      ],
+      "related": [
+        "pv_bess_sizing"
+      ],
+      "compute_hint": "string N, 125% Isc"
+    },
+    {
+      "id": "nec_ess_article706",
+      "sector": "energy_storage",
+      "title": "Energy storage systems (NEC 706)",
+      "standards": [
+        "NEC_706",
+        "NFPA_855"
+      ],
+      "tags": [
+        "ess",
+        "electrical"
+      ],
+      "compute_hint": "disconnect / OCPD discrete"
+    },
+    {
+      "id": "lv_install_iec60364",
+      "sector": "electrical",
+      "title": "Low-voltage installations (IEC 60364)",
+      "standards": [
+        "IEC_60364",
+        "NEC_70"
+      ],
+      "tags": [
+        "electrical",
+        "lv"
+      ],
+      "compute_hint": "cable cross-section tables"
+    },
+    {
+      "id": "motor_efficiency_iec60034",
+      "sector": "electrical",
+      "title": "Motor efficiency classes (IEC 60034-30-1)",
+      "standards": [
+        "IEC_60034_30_1"
+      ],
+      "tags": [
+        "motor",
+        "ie3"
+      ],
+      "related": [
+        "pump_piping_lcc"
+      ],
+      "compute_hint": "IE3 table by kW"
+    },
+    {
+      "id": "vfd_drive_systems",
+      "sector": "electrical",
+      "title": "VFD / adjustable-speed drives",
+      "standards": [
+        "IEC_61800",
+        "NEMA_MG1"
+      ],
+      "tags": [
+        "vfd",
+        "drive"
+      ],
+      "compute_hint": "drive size discrete + loss model"
+    },
+    {
+      "id": "transformers_ieee_c57",
+      "sector": "electrical",
+      "title": "Power transformers (IEEE C57)",
+      "standards": [
+        "IEEE_C57",
+        "IEC_60076"
+      ],
+      "tags": [
+        "transformer"
+      ],
+      "compute_hint": "MVA / impedance steps"
+    },
+    {
+      "id": "harmonic_filters",
+      "sector": "electrical",
+      "title": "Harmonic filter banks",
+      "standards": [
+        "IEEE_519",
+        "IEC_61000_3_6"
+      ],
+      "tags": [
+        "harmonics",
+        "power_quality"
+      ],
+      "compute_hint": "stage count / detuning"
+    },
+    {
+      "id": "reactive_compensation",
+      "sector": "electrical",
+      "title": "Reactive power compensation",
+      "standards": [
+        "IEEE_18",
+        "IEC_60871"
+      ],
+      "tags": [
+        "capacitor",
+        "svc"
+      ],
+      "compute_hint": "bank step kVAR"
+    },
+    {
+      "id": "diesel_gensets",
+      "sector": "electrical",
+      "title": "Diesel generator sets",
+      "standards": [
+        "ISO_8528",
+        "NFPA_110"
+      ],
+      "tags": [
+        "genset",
+        "backup"
+      ],
+      "compute_hint": "kW rating ladder + fuel"
+    },
+    {
+      "id": "ups_systems",
+      "sector": "electrical",
+      "title": "UPS systems",
+      "standards": [
+        "IEC_62040",
+        "IEEE_1184"
+      ],
+      "tags": [
+        "ups",
+        "datacenter"
+      ],
+      "compute_hint": "module N+1 discrete"
+    },
+    {
+      "id": "industrial_steam_electrification",
+      "sector": "thermal",
+      "title": "Industrial steam electrification",
+      "standards": [
+        "ASME_BPVC",
+        "EPA_40CFR98",
+        "ASHRAE_G12"
+      ],
+      "tags": [
+        "steam",
+        "heat_pump",
+        "eboiler"
+      ],
+      "related": [
+        "steam_electrification"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "district_heating",
+      "sector": "thermal",
+      "title": "District heating / cooling",
+      "standards": [
+        "EN_13941",
+        "ASHRAE_90_1"
+      ],
+      "tags": [
+        "district",
+        "chp"
+      ],
+      "compute_hint": "pipe DN + ΔT"
+    },
+    {
+      "id": "industrial_heat_pumps",
+      "sector": "thermal",
+      "title": "High-temperature industrial heat pumps",
+      "standards": [
+        "EN_14511",
+        "ASHRAE_15",
+        "ASHRAE_34"
+      ],
+      "tags": [
+        "heat_pump",
+        "hthp"
+      ],
+      "compute_hint": "lift / Carnot fraction grid"
+    },
+    {
+      "id": "electrode_boilers",
+      "sector": "thermal",
+      "title": "Electrode / resistance boilers",
+      "standards": [
+        "ASME_BPVC_I_PEB",
+        "ASME_BPVC_IV"
+      ],
+      "tags": [
+        "eboiler",
+        "electrification"
+      ],
+      "compute_hint": "kW steps vs steam load"
+    },
+    {
+      "id": "chillers_ahri550",
+      "sector": "hvac",
+      "title": "Water chillers (AHRI 550/590)",
+      "standards": [
+        "AHRI_550_590",
+        "ASHRAE_90_1"
+      ],
+      "tags": [
+        "chiller",
+        "hvac"
+      ],
+      "compute_hint": "tonnage discrete + kW/ton"
+    },
+    {
+      "id": "ahu_fans",
+      "sector": "hvac",
+      "title": "Air-handling unit fans",
+      "standards": [
+        "AHRI_430",
+        "AMCA_210"
+      ],
+      "tags": [
+        "ahu",
+        "fan"
+      ],
+      "compute_hint": "fan size / speed steps"
+    },
+    {
+      "id": "vrf_systems",
+      "sector": "hvac",
+      "title": "VRF multi-split systems",
+      "standards": [
+        "AHRI_1230",
+        "ASHRAE_15"
+      ],
+      "tags": [
+        "vrf",
+        "hvac"
+      ],
+      "compute_hint": "outdoor unit capacity ladder"
+    },
+    {
+      "id": "ventilation_ashrae62",
+      "sector": "hvac",
+      "title": "Outdoor air ventilation (ASHRAE 62.1)",
+      "standards": [
+        "ASHRAE_62_1"
+      ],
+      "tags": [
+        "ventilation",
+        "iaq"
+      ],
+      "compute_hint": "occupancy × Rp/Ra"
+    },
+    {
+      "id": "building_energy_90_1",
+      "sector": "hvac",
+      "title": "Building energy (ASHRAE 90.1)",
+      "standards": [
+        "ASHRAE_90_1",
+        "IECC"
+      ],
+      "tags": [
+        "energy",
+        "envelope"
+      ],
+      "compute_hint": "prescriptive package enum"
+    },
+    {
+      "id": "refrigeration_safety_15_34",
+      "sector": "hvac",
+      "title": "Refrigeration safety (ASHRAE 15/34)",
+      "standards": [
+        "ASHRAE_15",
+        "ASHRAE_34",
+        "CSA_B52"
+      ],
+      "tags": [
+        "refrigerant",
+        "safety"
+      ],
+      "compute_hint": "charge limit by class"
+    },
+    {
+      "id": "cold_storage_tes",
+      "sector": "cold_chain",
+      "title": "Cold storage + TES",
+      "standards": [
+        "ASHRAE_150",
+        "CODEX_CXC8",
+        "IIAR_2"
+      ],
+      "tags": [
+        "cold",
+        "tes",
+        "ice"
+      ],
+      "related": [
+        "cold_storage_tes"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "ammonia_refrigeration",
+      "sector": "cold_chain",
+      "title": "Industrial ammonia refrigeration",
+      "standards": [
+        "IIAR_2",
+        "IIAR_9",
+        "ASHRAE_15",
+        "OSHA_PSM"
+      ],
+      "tags": [
+        "ammonia",
+        "iiaar"
+      ],
+      "compute_hint": "stage count, charge threshold PENDING"
+    },
+    {
+      "id": "supermarket_refrigeration",
+      "sector": "cold_chain",
+      "title": "Supermarket / retail refrigeration",
+      "standards": [
+        "ASHRAE_15",
+        "AHRI_1200"
+      ],
+      "tags": [
+        "retail",
+        "rack"
+      ],
+      "compute_hint": "rack compressor discrete"
+    },
+    {
+      "id": "food_process_steam",
+      "sector": "food",
+      "title": "Food process steam / CIP hot water",
+      "standards": [
+        "ASME_BPVC",
+        "FDA_FOOD_CODE",
+        "ASHRAE_G12"
+      ],
+      "tags": [
+        "food",
+        "cip",
+        "steam"
+      ],
+      "compute_hint": "steam vs HP vs eboiler"
+    },
+    {
+      "id": "pasteurization",
+      "sector": "food",
+      "title": "Pasteurization / HTST",
+      "standards": [
+        "PMO",
+        "FDA_GRADE_A"
+      ],
+      "tags": [
+        "dairy",
+        "htst"
+      ],
+      "compute_hint": "hold tube time/temp pairs"
+    },
+    {
+      "id": "brewery_utilities",
+      "sector": "food",
+      "title": "Brewery / beverage utilities",
+      "standards": [
+        "ASME_BPVC",
+        "ASHRAE_15"
+      ],
+      "tags": [
+        "brewery",
+        "co2"
+      ],
+      "compute_hint": "steam + refrigeration packs"
+    },
+    {
+      "id": "pharma_pure_steam",
+      "sector": "pharma",
+      "title": "Pharma pure steam / WFI utilities",
+      "standards": [
+        "ASME_BPE",
+        "USP",
+        "ISPE"
+      ],
+      "tags": [
+        "pharma",
+        "wfi"
+      ],
+      "compute_hint": "generator capacity steps"
+    },
+    {
+      "id": "cleanroom_hvac",
+      "sector": "pharma",
+      "title": "Cleanroom HVAC classification",
+      "standards": [
+        "ISO_14644",
+        "EU_GMP_Annex1"
+      ],
+      "tags": [
+        "cleanroom",
+        "gmp"
+      ],
+      "compute_hint": "ACH / ISO class discrete"
+    },
+    {
+      "id": "lab_gas_manifolds",
+      "sector": "pharma",
+      "title": "Laboratory gas manifolds",
+      "standards": [
+        "NFPA_55",
+        "CGA"
+      ],
+      "tags": [
+        "lab",
+        "gas"
+      ],
+      "compute_hint": "cylinder/bank discrete"
+    },
+    {
+      "id": "ro_desalination",
+      "sector": "water",
+      "title": "RO desalination / process water",
+      "standards": [
+        "ASTM_D4194",
+        "AWWA_B300"
+      ],
+      "tags": [
+        "ro",
+        "water"
+      ],
+      "compute_hint": "stage/vessel count"
+    },
+    {
+      "id": "wastewater_aeration",
+      "sector": "water",
+      "title": "Wastewater aeration blowers",
+      "standards": [
+        "ASCE",
+        "WEF_MOP8"
+      ],
+      "tags": [
+        "wwtp",
+        "blower"
+      ],
+      "compute_hint": "blower count × turndown"
+    },
+    {
+      "id": "water_pumping_stations",
+      "sector": "water",
+      "title": "Municipal water pumping",
+      "standards": [
+        "AWWA_E103",
+        "HI"
+      ],
+      "tags": [
+        "water",
+        "pump"
+      ],
+      "compute_hint": "duty/standby N+1"
+    },
+    {
+      "id": "fire_water_systems",
+      "sector": "water",
+      "title": "Industrial fire water networks",
+      "standards": [
+        "NFPA_24",
+        "NFPA_20"
+      ],
+      "tags": [
+        "firewater",
+        "hydrant"
+      ],
+      "compute_hint": "main diameter + pump"
+    },
+    {
+      "id": "pv_rooftop_cni",
+      "sector": "solar",
+      "title": "C&I rooftop PV",
+      "standards": [
+        "GB_50797",
+        "NEC_690",
+        "IEC_62548"
+      ],
+      "tags": [
+        "pv",
+        "rooftop"
+      ],
+      "related": [
+        "pv_bess_sizing"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "utility_scale_pv",
+      "sector": "solar",
+      "title": "Utility-scale PV plant",
+      "standards": [
+        "IEC_62548",
+        "IEC_61724",
+        "IEEE_1547"
+      ],
+      "tags": [
+        "pv",
+        "utility"
+      ],
+      "compute_hint": "inverter blocks + GCR"
+    },
+    {
+      "id": "bess_cabinets",
+      "sector": "energy_storage",
+      "title": "C&I BESS cabinets",
+      "standards": [
+        "IEC_62619",
+        "GB_T_36276",
+        "UL_9540"
+      ],
+      "tags": [
+        "bess",
+        "cabinet"
+      ],
+      "related": [
+        "pv_bess_sizing"
+      ],
+      "compute_hint": "cabinet count × kWh"
+    },
+    {
+      "id": "microgrid_config",
+      "sector": "energy_storage",
+      "title": "Microgrid asset mix",
+      "standards": [
+        "IEEE_1547",
+        "IEEE_2030_7"
+      ],
+      "tags": [
+        "microgrid"
+      ],
+      "compute_hint": "PV/BESS/genset discrete mix"
+    },
+    {
+      "id": "ev_charging_hubs",
+      "sector": "mobility",
+      "title": "EV charging hubs",
+      "standards": [
+        "IEC_61851",
+        "NEC_625",
+        "GB_T_18487"
+      ],
+      "tags": [
+        "ev",
+        "charger"
+      ],
+      "compute_hint": "charger power ladder + transformer"
+    },
+    {
+      "id": "fleet_charging_schedules",
+      "sector": "mobility",
+      "title": "Depot fleet charging schedules",
+      "standards": [
+        "ISO_15118",
+        "NEC_625"
+      ],
+      "tags": [
+        "fleet",
+        "depot"
+      ],
+      "compute_hint": "bay × power discrete"
+    },
+    {
+      "id": "pipeline_pigging",
+      "sector": "oil_gas",
+      "title": "Pipeline cleaning / pigging",
+      "standards": [
+        "ASME_B36_10M",
+        "ASME_B16_5"
+      ],
+      "tags": [
+        "pigging",
+        "cleaning"
+      ],
+      "related": [
+        "pipeline_cleaning"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "compressor_stations",
+      "sector": "oil_gas",
+      "title": "Gas compressor stations",
+      "standards": [
+        "API_617",
+        "API_11P",
+        "ASME_B31_8"
+      ],
+      "tags": [
+        "compressor",
+        "gas"
+      ],
+      "compute_hint": "unit count + driver type"
+    },
+    {
+      "id": "metering_skids",
+      "sector": "oil_gas",
+      "title": "Custody metering skids",
+      "standards": [
+        "API_MPMS",
+        "AGA_3",
+        "AGA_9"
+      ],
+      "tags": [
+        "metering"
+      ],
+      "compute_hint": "run count / prover"
+    },
+    {
+      "id": "lng_utilities",
+      "sector": "oil_gas",
+      "title": "LNG plant utilities",
+      "standards": [
+        "NFPA_59A",
+        "API_620",
+        "ASME_B31_3"
+      ],
+      "tags": [
+        "lng"
+      ],
+      "compute_hint": "BOG compressor discrete"
+    },
+    {
+      "id": "mining_truck_loader",
+      "sector": "mining",
+      "title": "Mine truck–loader matching",
+      "standards": [
+        "CAT_PRODUCTIVITY",
+        "ISO_20474"
+      ],
+      "tags": [
+        "mining",
+        "fleet"
+      ],
+      "related": [
+        "adaptive_loading"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "mine_dewatering",
+      "sector": "mining",
+      "title": "Mine dewatering pumps",
+      "standards": [
+        "HI",
+        "ASME_B73"
+      ],
+      "tags": [
+        "mining",
+        "dewatering"
+      ],
+      "compute_hint": "stage pumps discrete"
+    },
+    {
+      "id": "crushing_circuits",
+      "sector": "mining",
+      "title": "Crushing / conveying circuits",
+      "standards": [
+        "ISO_5048",
+        "CEMA"
+      ],
+      "tags": [
+        "crusher",
+        "conveyor"
+      ],
+      "compute_hint": "line configuration enum"
+    },
+    {
+      "id": "port_crane_allocation",
+      "sector": "ports",
+      "title": "Port crane / berth allocation",
+      "standards": [
+        "PIANC",
+        "ISO_11228"
+      ],
+      "tags": [
+        "port",
+        "crane"
+      ],
+      "compute_hint": "STS/RTG count"
+    },
+    {
+      "id": "warehouse_traceability",
+      "sector": "logistics",
+      "title": "Warehouse ID / traceability",
+      "standards": [
+        "GS1",
+        "ISO_15459"
+      ],
+      "tags": [
+        "barcode",
+        "rfid"
+      ],
+      "related": [
+        "materials_traceability"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "agv_fleet_sizing",
+      "sector": "logistics",
+      "title": "AGV / AMR fleet sizing",
+      "standards": [
+        "ISO_3691_4",
+        "ANSI_ITSDF"
+      ],
+      "tags": [
+        "agv",
+        "warehouse"
+      ],
+      "compute_hint": "vehicle count vs cycle"
+    },
+    {
+      "id": "bar_cutting_nesting",
+      "sector": "manufacturing",
+      "title": "Bar / plate cutting nesting",
+      "standards": [
+        "ISO_9013"
+      ],
+      "tags": [
+        "cutting",
+        "nesting"
+      ],
+      "related": [
+        "factory_cutting"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "cnc_tooling_magazines",
+      "sector": "manufacturing",
+      "title": "CNC tooling magazine config",
+      "standards": [
+        "ISO_13399"
+      ],
+      "tags": [
+        "cnc",
+        "tooling"
+      ],
+      "compute_hint": "pocket discrete assignment"
+    },
+    {
+      "id": "injection_mold_cavities",
+      "sector": "manufacturing",
+      "title": "Injection mold cavity count",
+      "standards": [
+        "SPI",
+        "ISO_294"
+      ],
+      "tags": [
+        "mold",
+        "plastics"
+      ],
+      "compute_hint": "cavity × cycle time"
+    },
+    {
+      "id": "compressed_air_systems",
+      "sector": "utilities",
+      "title": "Compressed air systems",
+      "standards": [
+        "ISO_8573",
+        "ASME_B19_1",
+        "CAGI"
+      ],
+      "tags": [
+        "air",
+        "compressor"
+      ],
+      "compute_hint": "compressor stages + dryer"
+    },
+    {
+      "id": "cooling_towers",
+      "sector": "utilities",
+      "title": "Cooling tower cells",
+      "standards": [
+        "CTI_ATC105",
+        "ASHRAE_90_1"
+      ],
+      "tags": [
+        "cooling_tower"
+      ],
+      "compute_hint": "cell count × fan"
+    },
+    {
+      "id": "instrument_air",
+      "sector": "utilities",
+      "title": "Instrument air packages",
+      "standards": [
+        "ISO_8573",
+        "ISA"
+      ],
+      "tags": [
+        "instrument_air"
+      ],
+      "compute_hint": "dryer redundancy N+1"
+    },
+    {
+      "id": "nitrogen_generation",
+      "sector": "utilities",
+      "title": "On-site nitrogen generation",
+      "standards": [
+        "CGP",
+        "ISO_8573"
+      ],
+      "tags": [
+        "nitrogen",
+        "psa"
+      ],
+      "compute_hint": "PSA/membrane size steps"
+    },
+    {
+      "id": "subsurface_utility_pas128",
+      "sector": "geophysics",
+      "title": "Subsurface utility detection",
+      "standards": [
+        "PAS128",
+        "ASCE_38"
+      ],
+      "tags": [
+        "gpr",
+        "utility"
+      ],
+      "related": [
+        "utility_detection"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "municipal_crew_311",
+      "sector": "municipal",
+      "title": "Municipal crew allocation",
+      "standards": [],
+      "tags": [
+        "311",
+        "crew"
+      ],
+      "related": [
+        "city_resource"
+      ],
+      "skip_generate": true
+    },
+    {
+      "id": "stormwater_pump_stations",
+      "sector": "municipal",
+      "title": "Stormwater pump stations",
+      "standards": [
+        "ASCE",
+        "NFPA_820"
+      ],
+      "tags": [
+        "stormwater"
+      ],
+      "compute_hint": "pump N + wet-well"
+    },
+    {
+      "id": "street_lighting_circuits",
+      "sector": "municipal",
+      "title": "Street lighting circuits",
+      "standards": [
+        "IES",
+        "ANSI_C136"
+      ],
+      "tags": [
+        "lighting"
+      ],
+      "compute_hint": "circuit grouping discrete"
+    },
+    {
+      "id": "snow_fleet",
+      "sector": "municipal",
+      "title": "Snow / ice control fleets",
+      "standards": [],
+      "tags": [
+        "snow",
+        "fleet"
+      ],
+      "compute_hint": "plow/salt truck discrete"
+    },
+    {
+      "id": "hospital_medical_gas",
+      "sector": "healthcare",
+      "title": "Medical gas systems",
+      "standards": [
+        "NFPA_99",
+        "ISO_7396"
+      ],
+      "tags": [
+        "medical_gas",
+        "hospital"
+      ],
+      "compute_hint": "source equipment redundancy"
+    },
+    {
+      "id": "hospital_steam",
+      "sector": "healthcare",
+      "title": "Hospital sterilization steam",
+      "standards": [
+        "ASME_BPVC",
+        "AAMI_ST79"
+      ],
+      "tags": [
+        "sterile",
+        "steam"
+      ],
+      "compute_hint": "boiler + sterilizer loads"
+    },
+    {
+      "id": "data_center_cooling",
+      "sector": "datacenter",
+      "title": "Data center cooling plants",
+      "standards": [
+        "ASHRAE_TC9_9",
+        "ASHRAE_90_4"
+      ],
+      "tags": [
+        "datacenter",
+        "pue"
+      ],
+      "compute_hint": "CRAH/CRAC + chiller N"
+    },
+    {
+      "id": "data_center_power",
+      "sector": "datacenter",
+      "title": "Data center power chain",
+      "standards": [
+        "IEEE_3002",
+        "NFPA_70",
+        "Uptime"
+      ],
+      "tags": [
+        "datacenter",
+        "ups"
+      ],
+      "compute_hint": "UPS/genset tier discrete"
+    },
+    {
+      "id": "marine_bilge_ballast",
+      "sector": "marine",
+      "title": "Ship bilge / ballast pumps",
+      "standards": [
+        "IMO",
+        "ABS",
+        "ASME_B73"
+      ],
+      "tags": [
+        "marine",
+        "pump"
+      ],
+      "compute_hint": "pump count per service"
+    },
+    {
+      "id": "ship_hvac",
+      "sector": "marine",
+      "title": "Ship HVAC / refrigeration",
+      "standards": [
+        "ISO_7547",
+        "ASHRAE_26"
+      ],
+      "tags": [
+        "marine",
+        "hvac"
+      ],
+      "compute_hint": "AHU / reefer discrete"
+    },
+    {
+      "id": "rail_traction_power",
+      "sector": "rail",
+      "title": "Rail traction power",
+      "standards": [
+        "IEC_60850",
+        "EN_50163"
+      ],
+      "tags": [
+        "rail",
+        "traction"
+      ],
+      "compute_hint": "substation MVA steps"
+    },
+    {
+      "id": "tunnel_ventilation",
+      "sector": "rail",
+      "title": "Tunnel ventilation fans",
+      "standards": [
+        "NFPA_130",
+        "PIARC"
+      ],
+      "tags": [
+        "tunnel",
+        "fan"
+      ],
+      "compute_hint": "jet fan count"
+    },
+    {
+      "id": "airport_baggage",
+      "sector": "aviation",
+      "title": "Airport baggage handling",
+      "standards": [
+        "IATA",
+        "ISO_11228"
+      ],
+      "tags": [
+        "airport",
+        "baggage"
+      ],
+      "compute_hint": "carousel / induct discrete"
+    },
+    {
+      "id": "airport_deicing",
+      "sector": "aviation",
+      "title": "Aircraft deicing fleets",
+      "standards": [
+        "SAE_AMS1424",
+        "FAA"
+      ],
+      "tags": [
+        "deicing"
+      ],
+      "compute_hint": "truck count × pad"
+    },
+    {
+      "id": "greenhouse_climate",
+      "sector": "agri",
+      "title": "Greenhouse climate systems",
+      "standards": [
+        "ASHRAE",
+        "EN_13031"
+      ],
+      "tags": [
+        "greenhouse"
+      ],
+      "compute_hint": "heater/vent/screen discrete"
+    },
+    {
+      "id": "irrigation_pumping",
+      "sector": "agri",
+      "title": "Irrigation pumping",
+      "standards": [
+        "ASABE",
+        "HI"
+      ],
+      "tags": [
+        "irrigation"
+      ],
+      "compute_hint": "pump + VFD steps"
+    },
+    {
+      "id": "grain_drying",
+      "sector": "agri",
+      "title": "Grain drying thermal systems",
+      "standards": [
+        "ASABE",
+        "NFPA_61"
+      ],
+      "tags": [
+        "grain",
+        "dryer"
+      ],
+      "compute_hint": "burner/fan electrification"
+    },
+    {
+      "id": "aquaculture_ras",
+      "sector": "agri",
+      "title": "RAS aquaculture life support",
+      "standards": [
+        "FAO",
+        "ASHRAE"
+      ],
+      "tags": [
+        "ras",
+        "fish"
+      ],
+      "compute_hint": "pump/oxygen discrete"
+    },
+    {
+      "id": "pulp_paper_steam",
+      "sector": "process",
+      "title": "Pulp & paper steam / dryer",
+      "standards": [
+        "ASME_B31_1",
+        "TAPPI"
+      ],
+      "tags": [
+        "paper",
+        "steam"
+      ],
+      "compute_hint": "dryer can pressure steps"
+    },
+    {
+      "id": "steel_mill_utilities",
+      "sector": "process",
+      "title": "Steel mill utilities",
+      "standards": [
+        "ASME_B31_3",
+        "API_560"
+      ],
+      "tags": [
+        "steel",
+        "furnace"
+      ],
+      "compute_hint": "fan/pump discrete"
+    },
+    {
+      "id": "cement_kiln_fans",
+      "sector": "process",
+      "title": "Cement kiln ID/FD fans",
+      "standards": [
+        "ISO",
+        "AMCA"
+      ],
+      "tags": [
+        "cement",
+        "fan"
+      ],
+      "compute_hint": "fan staging"
+    },
+    {
+      "id": "semiconductor_utilities",
+      "sector": "electronics",
+      "title": "Fab UPW / CDA / exhaust",
+      "standards": [
+        "SEMI",
+        "ASHRAE",
+        "NFPA_318"
+      ],
+      "tags": [
+        "fab",
+        "upw"
+      ],
+      "compute_hint": "tool utility discrete"
+    },
+    {
+      "id": "pcb_wet_process",
+      "sector": "electronics",
+      "title": "PCB wet process lines",
+      "standards": [
+        "IPC",
+        "SEMI"
+      ],
+      "tags": [
+        "pcb"
+      ],
+      "compute_hint": "tank/line count"
+    },
+    {
+      "id": "battery_gigafactory_utilities",
+      "sector": "electronics",
+      "title": "Battery plant dry-room utilities",
+      "standards": [
+        "IEC_62619",
+        "NFPA_855",
+        "ASHRAE"
+      ],
+      "tags": [
+        "gigafactory",
+        "dryroom"
+      ],
+      "compute_hint": "dehumidifier N + ESS"
+    },
+    {
+      "id": "telecom_shelter_power",
+      "sector": "telecom",
+      "title": "Telecom shelter power",
+      "standards": [
+        "ETSI_EN_300",
+        "IEEE_1184"
+      ],
+      "tags": [
+        "telecom",
+        "rectifier"
+      ],
+      "compute_hint": "rectifier/battery discrete"
+    },
+    {
+      "id": "district_energy_chp",
+      "sector": "thermal",
+      "title": "CHP / cogeneration blocks",
+      "standards": [
+        "ASHRAE_90_1",
+        "ISO_8528"
+      ],
+      "tags": [
+        "chp",
+        "cogen"
+      ],
+      "compute_hint": "engine/turbine count"
+    },
+    {
+      "id": "biomass_boilers",
+      "sector": "thermal",
+      "title": "Biomass boilers",
+      "standards": [
+        "ASME_BPVC",
+        "EN_303_5"
+      ],
+      "tags": [
+        "biomass"
+      ],
+      "compute_hint": "boiler size ladder"
+    },
+    {
+      "id": "geothermal_heat_pumps",
+      "sector": "thermal",
+      "title": "Geothermal heat pumps",
+      "standards": [
+        "AHRI_560",
+        "IGSHPA",
+        "ASHRAE"
+      ],
+      "tags": [
+        "geothermal",
+        "gshp"
+      ],
+      "compute_hint": "bore count × tonnage"
+    },
+    {
+      "id": "building_fire_compartments",
+      "sector": "fire",
+      "title": "Fire compartment / egress planning",
+      "standards": [
+        "NFPA_101",
+        "IBC"
+      ],
+      "tags": [
+        "life_safety"
+      ],
+      "compute_hint": "occupant load buckets"
+    },
+    {
+      "id": "explosion_protection",
+      "sector": "process",
+      "title": "Dust / gas explosion protection",
+      "standards": [
+        "NFPA_68",
+        "NFPA_69",
+        "ATEX",
+        "IEC_60079"
+      ],
+      "tags": [
+        "explosion",
+        "atex"
+      ],
+      "compute_hint": "vent area / suppression discrete"
+    },
+    {
+      "id": "hazardous_area_classification",
+      "sector": "process",
+      "title": "Hazardous area classification",
+      "standards": [
+        "API_500",
+        "API_505",
+        "IEC_60079_10"
+      ],
+      "tags": [
+        "hazloc",
+        "classification"
+      ],
+      "compute_hint": "zone/division enum"
+    },
+    {
+      "id": "cathodic_protection",
+      "sector": "oil_gas",
+      "title": "Cathodic protection systems",
+      "standards": [
+        "NACE_SP0169",
+        "ISO_15589"
+      ],
+      "tags": [
+        "cp",
+        "corrosion"
+      ],
+      "compute_hint": "rectifier / anode discrete"
+    },
+    {
+      "id": "leak_detection_pipelines",
+      "sector": "oil_gas",
+      "title": "Pipeline leak detection planning",
+      "standards": [
+        "API_1130",
+        "API_1175"
+      ],
+      "tags": [
+        "leak",
+        "scada"
+      ],
+      "compute_hint": "sensor spacing discrete"
+    },
+    {
+      "id": "tank_farm_layout",
+      "sector": "oil_gas",
+      "title": "Tank farm layout spacing",
+      "standards": [
+        "NFPA_30",
+        "API_2610"
+      ],
+      "tags": [
+        "tank_farm"
+      ],
+      "compute_hint": "spacing class enum"
+    },
+    {
+      "id": "flare_stacks",
+      "sector": "process",
+      "title": "Flare stack / tip selection",
+      "standards": [
+        "API_521",
+        "API_537"
+      ],
+      "tags": [
+        "flare"
+      ],
+      "compute_hint": "tip size discrete"
+    },
+    {
+      "id": "heat_exchanger_tewma",
+      "sector": "process",
+      "title": "Shell-and-tube HX selection",
+      "standards": [
+        "TEMA",
+        "ASME_BPVC_VIII",
+        "API_660"
+      ],
+      "tags": [
+        "hex",
+        "tema"
+      ],
+      "compute_hint": "TEMA type + shell count"
+    },
+    {
+      "id": "cooling_water_chemistry",
+      "sector": "utilities",
+      "title": "Cooling water treatment dosing",
+      "standards": [
+        "CTI",
+        "NACE"
+      ],
+      "tags": [
+        "water_treatment"
+      ],
+      "compute_hint": "dosing pump discrete"
+    },
+    {
+      "id": "boiler_feedwater",
+      "sector": "utilities",
+      "title": "Boiler feedwater treatment",
+      "standards": [
+        "ASME_CRTD",
+        "ABMA"
+      ],
+      "tags": [
+        "feedwater"
+      ],
+      "compute_hint": "softener/RO/deaerator enum"
+    },
+    {
+      "id": "elevator_traffic",
+      "sector": "buildings",
+      "title": "Elevator traffic planning",
+      "standards": [
+        "ASME_A17_1",
+        "ISO_8100"
+      ],
+      "tags": [
+        "elevator"
+      ],
+      "compute_hint": "car count × speed"
+    },
+    {
+      "id": "escalator_banks",
+      "sector": "buildings",
+      "title": "Escalator bank planning",
+      "standards": [
+        "ASME_A17_1",
+        "EN_115"
+      ],
+      "tags": [
+        "escalator"
+      ],
+      "compute_hint": "unit count"
+    },
+    {
+      "id": "parking_ventilation",
+      "sector": "buildings",
+      "title": "Enclosed parking ventilation",
+      "standards": [
+        "IMC",
+        "ASHRAE_62_1",
+        "NFPA_88A"
+      ],
+      "tags": [
+        "parking",
+        "ventilation"
+      ],
+      "compute_hint": "fan stages"
+    },
+    {
+      "id": "kitchen_exhaust",
+      "sector": "buildings",
+      "title": "Commercial kitchen exhaust",
+      "standards": [
+        "NFPA_96",
+        "IMC"
+      ],
+      "tags": [
+        "kitchen",
+        "exhaust"
+      ],
+      "compute_hint": "hood CFM discrete"
+    },
+    {
+      "id": "pool_natatorium",
+      "sector": "buildings",
+      "title": "Natatorium HVAC / dehumidification",
+      "standards": [
+        "ASHRAE_HVAC_Apps",
+        "ACCA"
+      ],
+      "tags": [
+        "pool"
+      ],
+      "compute_hint": "dehumidifier size ladder"
+    },
+    {
+      "id": "sports_ice_rinks",
+      "sector": "buildings",
+      "title": "Ice rink refrigeration",
+      "standards": [
+        "ASHRAE_15",
+        "IIAR"
+      ],
+      "tags": [
+        "ice_rink"
+      ],
+      "compute_hint": "chiller/compressor discrete"
+    },
+    {
+      "id": "waste_to_energy",
+      "sector": "thermal",
+      "title": "Waste-to-energy steam island",
+      "standards": [
+        "ASME_BPVC",
+        "ASME_B31_1"
+      ],
+      "tags": [
+        "wte",
+        "steam"
+      ],
+      "compute_hint": "boiler/turbine discrete"
+    },
+    {
+      "id": "hydrogen_electrolyzers",
+      "sector": "energy_storage",
+      "title": "Electrolyzer plant blocks",
+      "standards": [
+        "ISO_22734",
+        "NFPA_2"
+      ],
+      "tags": [
+        "hydrogen",
+        "electrolyzer"
+      ],
+      "compute_hint": "stack/module count"
+    },
+    {
+      "id": "fuel_cell_plants",
+      "sector": "energy_storage",
+      "title": "Stationary fuel cell plants",
+      "standards": [
+        "IEC_62282",
+        "NFPA_853"
+      ],
+      "tags": [
+        "fuel_cell"
+      ],
+      "compute_hint": "module N+1"
+    },
+    {
+      "id": "carbon_capture_utilities",
+      "sector": "process",
+      "title": "CCS plant utilities",
+      "standards": [
+        "ASME_B31_3",
+        "API"
+      ],
+      "tags": [
+        "ccs",
+        "amine"
+      ],
+      "compute_hint": "train count discrete"
+    },
+    {
+      "id": "audit_evidence_packs",
+      "sector": "assurance",
+      "title": "Engineering audit evidence packs",
+      "standards": [],
+      "tags": [
+        "audit",
+        "evidence"
+      ],
+      "compute_hint": " Closure + PENDING inventory"
+    },
+    {
+      "id": "carbon_accounting_factors",
+      "sector": "assurance",
+      "title": "Carbon accounting emission factors",
+      "standards": [
+        "EPA_40CFR98",
+        "IPCC",
+        "GHG_PROTOCOL"
+      ],
+      "tags": [
+        "carbon",
+        "esg"
+      ],
+      "compute_hint": "exact factor identities"
+    },
+    {
+      "id": "bid_alternative_enumeration",
+      "sector": "assurance",
+      "title": "Bid alternative enumeration",
+      "standards": [],
+      "tags": [
+        "bid",
+        "tender"
+      ],
+      "compute_hint": "rank-all alternatives"
+    },
+    {
+      "id": "asme_b16_34_valves",
+      "sector": "process",
+      "title": "Steel valves (ASME B16.34)",
+      "standards": [
+        "ASME_B16_34",
+        "API_598"
+      ],
+      "tags": [
+        "valve",
+        "process"
+      ],
+      "compute_hint": "pressure class x size discrete"
+    },
+    {
+      "id": "control_valves_iec60534",
+      "sector": "process",
+      "title": "Control valve sizing (IEC 60534)",
+      "standards": [
+        "IEC_60534",
+        "ISA_75"
+      ],
+      "tags": [
+        "control_valve"
+      ],
+      "compute_hint": "Cv ladder discrete"
+    },
+    {
+      "id": "steam_traps",
+      "sector": "thermal",
+      "title": "Steam trap selection",
+      "standards": [
+        "ISO_6552",
+        "ASME"
+      ],
+      "tags": [
+        "steam_trap"
+      ],
+      "compute_hint": "orifice/capacity discrete"
+    },
+    {
+      "id": "deaerator_selection",
+      "sector": "utilities",
+      "title": "Deaerator selection",
+      "standards": [
+        "HEI",
+        "ASME_BPVC"
+      ],
+      "tags": [
+        "deaerator"
+      ],
+      "compute_hint": "tray/spray type x capacity"
+    },
+    {
+      "id": "baghouse_fans",
+      "sector": "process",
+      "title": "Baghouse / dust collector fans",
+      "standards": [
+        "NFPA_68",
+        "AMCA"
+      ],
+      "tags": [
+        "dust",
+        "fan"
+      ],
+      "compute_hint": "fan size + venting"
+    },
+    {
+      "id": "scrubber_pumps",
+      "sector": "process",
+      "title": "Scrubber recirculation pumps",
+      "standards": [
+        "ASME_B73",
+        "HI"
+      ],
+      "tags": [
+        "scrubber",
+        "pump"
+      ],
+      "compute_hint": "pump N + material class"
+    },
+    {
+      "id": "api_682_seals",
+      "sector": "rotating",
+      "title": "Mechanical seals (API 682)",
+      "standards": [
+        "API_682"
+      ],
+      "tags": [
+        "seal",
+        "pump"
+      ],
+      "compute_hint": "seal plan discrete"
+    },
+    {
+      "id": "api_674_pd_pumps",
+      "sector": "rotating",
+      "title": "Positive-displacement pumps (API 674)",
+      "standards": [
+        "API_674",
+        "API_675"
+      ],
+      "tags": [
+        "pd_pump"
+      ],
+      "compute_hint": "plunger/size discrete"
+    },
+    {
+      "id": "heat_tracing",
+      "sector": "process",
+      "title": "Electric heat tracing circuits",
+      "standards": [
+        "IEEE_515",
+        "IEC_62395"
+      ],
+      "tags": [
+        "heat_trace"
+      ],
+      "compute_hint": "circuit count x W/m"
+    },
+    {
+      "id": "tank_mixers",
+      "sector": "process",
+      "title": "Tank mixer selection",
+      "standards": [
+        "HI",
+        "ASME_BPVC_VIII"
+      ],
+      "tags": [
+        "mixer"
+      ],
+      "compute_hint": "impeller/power discrete"
+    },
+    {
+      "id": "blowers_pd",
+      "sector": "utilities",
+      "title": "Positive-displacement blowers",
+      "standards": [
+        "ASME",
+        "CAGI"
+      ],
+      "tags": [
+        "blower"
+      ],
+      "compute_hint": "lobe size x staging"
+    },
+    {
+      "id": "vacuum_systems",
+      "sector": "utilities",
+      "title": "Industrial vacuum systems",
+      "standards": [
+        "HEI",
+        "ASME"
+      ],
+      "tags": [
+        "vacuum"
+      ],
+      "compute_hint": "pump train discrete"
+    },
+    {
+      "id": "chilled_beams",
+      "sector": "hvac",
+      "title": "Active chilled beams",
+      "standards": [
+        "ASHRAE",
+        "AHRI"
+      ],
+      "tags": [
+        "chilled_beam"
+      ],
+      "compute_hint": "beam count x zone"
+    },
+    {
+      "id": "doas_units",
+      "sector": "hvac",
+      "title": "Dedicated outdoor air systems",
+      "standards": [
+        "ASHRAE_62_1",
+        "AHRI"
+      ],
+      "tags": [
+        "doas"
+      ],
+      "compute_hint": "unit size ladder"
+    },
+    {
+      "id": "energy_recovery_wheels",
+      "sector": "hvac",
+      "title": "Energy recovery ventilators",
+      "standards": [
+        "AHRI_1060",
+        "ASHRAE_90_1"
+      ],
+      "tags": [
+        "erv"
+      ],
+      "compute_hint": "wheel size discrete"
+    },
+    {
+      "id": "data_hall_containment",
+      "sector": "datacenter",
+      "title": "Data hall aisle containment",
+      "standards": [
+        "ASHRAE_TC9_9"
+      ],
+      "tags": [
+        "containment"
+      ],
+      "compute_hint": "hot/cold aisle config enum"
+    },
+    {
+      "id": "liquid_cooling_cdu",
+      "sector": "datacenter",
+      "title": "Liquid cooling CDUs",
+      "standards": [
+        "ASHRAE",
+        "OpenCompute"
+      ],
+      "tags": [
+        "cdu",
+        "liquid_cooling"
+      ],
+      "compute_hint": "CDU count x rack"
+    },
+    {
+      "id": "hospital_isolation_rooms",
+      "sector": "healthcare",
+      "title": "Isolation room HVAC",
+      "standards": [
+        "ASHRAE_170",
+        "CDC"
+      ],
+      "tags": [
+        "isolation",
+        "airborne"
+      ],
+      "compute_hint": "ACH / pressure discrete"
+    },
+    {
+      "id": "or_suite_hvac",
+      "sector": "healthcare",
+      "title": "Operating room HVAC",
+      "standards": [
+        "ASHRAE_170"
+      ],
+      "tags": [
+        "or",
+        "hvac"
+      ],
+      "compute_hint": "OR class x ACH"
+    },
+    {
+      "id": "pharma_autoclaves",
+      "sector": "pharma",
+      "title": "Autoclave / sterilizer utilities",
+      "standards": [
+        "EN_285",
+        "ASME_BPE"
+      ],
+      "tags": [
+        "autoclave"
+      ],
+      "compute_hint": "chamber count x cycle"
+    },
+    {
+      "id": "upw_loops",
+      "sector": "electronics",
+      "title": "Ultrapure water loops",
+      "standards": [
+        "SEMI",
+        "ASTM_D5127"
+      ],
+      "tags": [
+        "upw"
+      ],
+      "compute_hint": "loop redundancy N+1"
+    },
+    {
+      "id": "clean_dry_air",
+      "sector": "electronics",
+      "title": "Clean dry air (CDA) systems",
+      "standards": [
+        "ISO_8573",
+        "SEMI"
+      ],
+      "tags": [
+        "cda"
+      ],
+      "compute_hint": "dryer/compressor discrete"
+    },
+    {
+      "id": "ev_fleet_v2g",
+      "sector": "mobility",
+      "title": "V2G depot planning",
+      "standards": [
+        "ISO_15118",
+        "IEC_61851"
+      ],
+      "tags": [
+        "v2g"
+      ],
+      "compute_hint": "bidirectional port discrete"
+    },
+    {
+      "id": "hydrogen_refueling",
+      "sector": "mobility",
+      "title": "Hydrogen refueling stations",
+      "standards": [
+        "NFPA_2",
+        "SAE_J2601"
+      ],
+      "tags": [
+        "h2",
+        "refueling"
+      ],
+      "compute_hint": "dispenser count x storage"
+    },
+    {
+      "id": "battery_swap_stations",
+      "sector": "mobility",
+      "title": "Battery swap stations",
+      "standards": [
+        "GB_T",
+        "IEC"
+      ],
+      "tags": [
+        "swap"
+      ],
+      "compute_hint": "slot count discrete"
+    },
+    {
+      "id": "airport_gpu",
+      "sector": "aviation",
+      "title": "Aircraft ground power units",
+      "standards": [
+        "ISO_6858",
+        "SAE"
+      ],
+      "tags": [
+        "gpu"
+      ],
+      "compute_hint": "GPU count x stand"
+    },
+    {
+      "id": "ship_scrubbers",
+      "sector": "marine",
+      "title": "Ship exhaust scrubbers",
+      "standards": [
+        "IMO_MARPOL",
+        "ABS"
+      ],
+      "tags": [
+        "scrubber",
+        "imo"
+      ],
+      "compute_hint": "open/closed loop enum"
+    },
+    {
+      "id": "ballast_water_treatment",
+      "sector": "marine",
+      "title": "Ballast water treatment",
+      "standards": [
+        "IMO_BWM",
+        "USCG"
+      ],
+      "tags": [
+        "bwt"
+      ],
+      "compute_hint": "system capacity discrete"
+    },
+    {
+      "id": "metro_escalators",
+      "sector": "rail",
+      "title": "Metro station escalators",
+      "standards": [
+        "EN_115",
+        "ASME_A17_1"
+      ],
+      "tags": [
+        "metro",
+        "escalator"
+      ],
+      "compute_hint": "bank count"
+    },
+    {
+      "id": "rail_depot_charging",
+      "sector": "rail",
+      "title": "Rail depot charging / stabling power",
+      "standards": [
+        "IEC_60850",
+        "EN_50122"
+      ],
+      "tags": [
+        "depot"
+      ],
+      "compute_hint": "feeder discrete"
+    },
+    {
+      "id": "greenhouse_co2",
+      "sector": "agri",
+      "title": "Greenhouse CO2 enrichment",
+      "standards": [
+        "ASABE"
+      ],
+      "tags": [
+        "co2",
+        "greenhouse"
+      ],
+      "compute_hint": "burner/tank discrete"
+    },
+    {
+      "id": "cold_chain_reefers",
+      "sector": "cold_chain",
+      "title": "Reefer container power planning",
+      "standards": [
+        "ISO_1496",
+        "IEC"
+      ],
+      "tags": [
+        "reefer"
+      ],
+      "compute_hint": "reefer plug count"
+    },
+    {
+      "id": "blood_bank_cold",
+      "sector": "healthcare",
+      "title": "Blood bank cold storage",
+      "standards": [
+        "AABB",
+        "FDA"
+      ],
+      "tags": [
+        "blood",
+        "cold"
+      ],
+      "compute_hint": "cabinet count x temp class"
+    },
+    {
+      "id": "municipal_water_towers",
+      "sector": "municipal",
+      "title": "Elevated water storage",
+      "standards": [
+        "AWWA_D100"
+      ],
+      "tags": [
+        "water_tower"
+      ],
+      "compute_hint": "tank volume discrete"
+    },
+    {
+      "id": "landfill_gas",
+      "sector": "municipal",
+      "title": "Landfill gas to energy",
+      "standards": [
+        "EPA",
+        "ASME_BPVC"
+      ],
+      "tags": [
+        "lfg"
+      ],
+      "compute_hint": "engine count discrete"
+    },
+    {
+      "id": "biogas_chp",
+      "sector": "thermal",
+      "title": "Biogas CHP blocks",
+      "standards": [
+        "ISO_8528",
+        "ASME_BPVC"
+      ],
+      "tags": [
+        "biogas",
+        "chp"
+      ],
+      "compute_hint": "engine discrete"
+    },
+    {
+      "id": "solar_thermal_fields",
+      "sector": "solar",
+      "title": "Solar thermal collector fields",
+      "standards": [
+        "ISO_9806",
+        "ASHRAE_93"
+      ],
+      "tags": [
+        "solar_thermal"
+      ],
+      "compute_hint": "collector count x tilt"
+    },
+    {
+      "id": "csp_power_blocks",
+      "sector": "solar",
+      "title": "CSP power blocks",
+      "standards": [
+        "ASME_BPVC",
+        "IEC"
+      ],
+      "tags": [
+        "csp"
+      ],
+      "compute_hint": "turbine/block discrete"
+    },
+    {
+      "id": "wind_turbine_pad_mount",
+      "sector": "electrical",
+      "title": "Wind turbine pad-mount transformers",
+      "standards": [
+        "IEEE_C57",
+        "IEC_60076"
+      ],
+      "tags": [
+        "wind",
+        "transformer"
+      ],
+      "compute_hint": "MVA steps per turbine"
+    },
+    {
+      "id": "substation_bay_config",
+      "sector": "electrical",
+      "title": "Substation bay configuration",
+      "standards": [
+        "IEEE_C37",
+        "IEC_62271"
+      ],
+      "tags": [
+        "substation"
+      ],
+      "compute_hint": "bay scheme enum"
+    },
+    {
+      "id": "switchgear_lineups",
+      "sector": "electrical",
+      "title": "MV/LV switchgear lineups",
+      "standards": [
+        "IEEE_C37",
+        "IEC_61439"
+      ],
+      "tags": [
+        "switchgear"
+      ],
+      "compute_hint": "cubicle count discrete"
+    },
+    {
+      "id": "cable_sizing_ampacity",
+      "sector": "electrical",
+      "title": "Cable ampacity selection",
+      "standards": [
+        "IEC_60364",
+        "NEC_310",
+        "IEEE_835"
+      ],
+      "tags": [
+        "cable"
+      ],
+      "compute_hint": "size ladder discrete"
+    },
+    {
+      "id": "busway_systems",
+      "sector": "electrical",
+      "title": "Busway / bus duct systems",
+      "standards": [
+        "IEC_61439",
+        "NEC_368"
+      ],
+      "tags": [
+        "busway"
+      ],
+      "compute_hint": "ampere rating discrete"
+    },
+    {
+      "id": "lightning_protection",
+      "sector": "buildings",
+      "title": "Lightning protection systems",
+      "standards": [
+        "NFPA_780",
+        "IEC_62305"
+      ],
+      "tags": [
+        "lightning"
+      ],
+      "compute_hint": "class / conductor discrete"
+    },
+    {
+      "id": "smoke_control",
+      "sector": "buildings",
+      "title": "Smoke control systems",
+      "standards": [
+        "NFPA_92",
+        "IBC"
+      ],
+      "tags": [
+        "smoke"
+      ],
+      "compute_hint": "fan / damper discrete"
+    },
+    {
+      "id": "stair_pressurization",
+      "sector": "buildings",
+      "title": "Stair pressurization",
+      "standards": [
+        "NFPA_92",
+        "IBC"
+      ],
+      "tags": [
+        "pressurization"
+      ],
+      "compute_hint": "fan discrete"
+    },
+    {
+      "id": "clean_agent_suppression",
+      "sector": "fire",
+      "title": "Clean-agent fire suppression",
+      "standards": [
+        "NFPA_2001"
+      ],
+      "tags": [
+        "clean_agent"
+      ],
+      "compute_hint": "cylinder bank discrete"
+    },
+    {
+      "id": "foam_systems",
+      "sector": "fire",
+      "title": "Foam fire suppression",
+      "standards": [
+        "NFPA_11",
+        "NFPA_16"
+      ],
+      "tags": [
+        "foam"
+      ],
+      "compute_hint": "proportioner discrete"
+    },
+    {
+      "id": "water_mist",
+      "sector": "fire",
+      "title": "Water mist systems",
+      "standards": [
+        "NFPA_750"
+      ],
+      "tags": [
+        "water_mist"
+      ],
+      "compute_hint": "pump / nozzle discrete"
+    },
+    {
+      "id": "gas_detection",
+      "sector": "process",
+      "title": "Fixed gas detection layouts",
+      "standards": [
+        "ISA_60079",
+        "IEC_60079"
+      ],
+      "tags": [
+        "gas_detection"
+      ],
+      "compute_hint": "detector count discrete"
+    },
+    {
+      "id": "emergency_showers",
+      "sector": "process",
+      "title": "Emergency shower / eyewash",
+      "standards": [
+        "ANSI_Z358_1"
+      ],
+      "tags": [
+        "safety_shower"
+      ],
+      "compute_hint": "fixture count"
+    },
+    {
+      "id": "crane_duty_selection",
+      "sector": "manufacturing",
+      "title": "Overhead crane duty selection",
+      "standards": [
+        "CMAA_70",
+        "ISO_4301"
+      ],
+      "tags": [
+        "crane"
+      ],
+      "compute_hint": "class x capacity discrete"
+    },
+    {
+      "id": "robot_cell_energy",
+      "sector": "manufacturing",
+      "title": "Robot cell energy planning",
+      "standards": [
+        "ISO_10218",
+        "IEC"
+      ],
+      "tags": [
+        "robot"
+      ],
+      "compute_hint": "robot count x shift"
+    },
+    {
+      "id": "paint_booth_ventilation",
+      "sector": "manufacturing",
+      "title": "Paint booth ventilation",
+      "standards": [
+        "NFPA_33",
+        "OSHA"
+      ],
+      "tags": [
+        "paint_booth"
+      ],
+      "compute_hint": "booth fan discrete"
+    },
+    {
+      "id": "warehouse_sprinklers",
+      "sector": "fire",
+      "title": "Warehouse storage sprinklers",
+      "standards": [
+        "NFPA_13"
+      ],
+      "tags": [
+        "warehouse",
+        "sprinkler"
+      ],
+      "compute_hint": "commodity class x density"
+    },
+    {
+      "id": "cold_aisle_retail",
+      "sector": "cold_chain",
+      "title": "Retail cold aisle cabinets",
+      "standards": [
+        "ASHRAE",
+        "AHRI"
+      ],
+      "tags": [
+        "retail",
+        "cabinet"
+      ],
+      "compute_hint": "cabinet count discrete"
+    },
+    {
+      "id": "vaccine_cold_chain",
+      "sector": "healthcare",
+      "title": "Vaccine cold chain equipment",
+      "standards": [
+        "WHO_PQS",
+        "CDC"
+      ],
+      "tags": [
+        "vaccine"
+      ],
+      "compute_hint": "device type discrete"
+    },
+    {
+      "id": "audit_iso50001",
+      "sector": "assurance",
+      "title": "ISO 50001 energy baseline packs",
+      "standards": [
+        "ISO_50001"
+      ],
+      "tags": [
+        "iso50001",
+        "energy"
+      ],
+      "compute_hint": "EnPI discrete baselines"
+    },
+    {
+      "id": "mrv_emissions",
+      "sector": "assurance",
+      "title": "MRV emissions factor packs",
+      "standards": [
+        "IPCC",
+        "EPA_40CFR98",
+        "GHG_PROTOCOL"
+      ],
+      "tags": [
+        "mrv",
+        "emissions"
+      ],
+      "compute_hint": "factor identities + activity data"
+    }
+  ]
+}

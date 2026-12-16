@@ -1,0 +1,80 @@
+{
+  "project": "pump_piping_lcc",
+  "title": "Pump and piping system selection by life-cycle cost (ASME B31.3 / B36.10M) — exact planning model",
+  "output_dir": "../swind-opportunities-2026-11-16/pump-piping-lcc/swind_run",
+  "libraries": [
+    "knowledge_base/engineering/pump_piping_lcc.json"
+  ],
+  "optimizer": {
+    "example": "pump_piping_lcc_optimize"
+  },
+  "verify": [
+    {
+      "name": "annual_energy_per_kw",
+      "sequence": "8000,16000,24000,32000,40000,48000",
+      "expect": "8000"
+    }
+  ],
+  "evidence": {
+    "factors": [
+      "9/10",
+      "11/10"
+    ],
+    "scenarios": [
+      {
+        "name": "long line and expensive power",
+        "set": {
+          "line_length_m": "2",
+          "electricity_price": "3/2"
+        }
+      },
+      {
+        "name": "higher design pressure and steel price",
+        "set": {
+          "design_pressure_mpa": "5/4",
+          "steel_price": "6/5"
+        }
+      }
+    ],
+    "claims": [
+      {
+        "claim": "Every line size x schedule x pump x trim x parallel count x VFD combination in the declared space is evaluated",
+        "status": "measured by us",
+        "basis": "executable enumeration with an equality assertion on the declared space size"
+      },
+      {
+        "claim": "Wall thickness check per ASME B31.3 304.1.2 with B36.10M dimensions",
+        "status": "published specification or quote",
+        "basis": "code formula and published nominal dimensions; allowable stress value to be confirmed against the governing code edition"
+      },
+      {
+        "claim": "The reported configuration minimises 20-year life-cycle cost within the declared space",
+        "status": "model prediction",
+        "basis": "exact rational comparisons; illustrative pump curves"
+      },
+      {
+        "claim": "Performance with real manufacturer pumps and the actual process fluid",
+        "status": "to be validated",
+        "basis": "needs vendor curves, process data sheet, piping isometrics and EPC cost data"
+      },
+      {
+        "claim": "Motor efficiency per IEC 60034-30-1 IE3 (4-pole, 50 Hz) for the selected motor size; hydrotest stress per ASME B31.3 345.4.2 and ASME B16.5 Group 1.1 flange rating applied to every configuration",
+        "status": "published specification or quote",
+        "basis": "IEC 60034-30-1:2014 Table 2; ASME B31.3 345.4.2; ASME B16.5 Table 2-1.1; editions to be confirmed"
+      }
+    ],
+    "boundaries": [
+      "Pump catalogue, efficiency shape and all prices are illustrative planning inputs, not manufacturer data or quotes.",
+      "Single design flow (no flow profile); friction factors are tabulated for that flow and verified against Colebrook in floating point.",
+      "Suction line uses the same NPS as the discharge line; fittings lumped into one K value.",
+      "No water hammer, thermal expansion, supports, flange rating or code-compliance sign-off; a qualified piping engineer must verify.",
+      "Allowable stress must be confirmed for the governing B31.3 edition, material and temperature.",
+      "The minimum flange class (Class 300 at 4 MPa, 40 C) is reported but flange and valve costs are not in the objective.",
+      "IE3 values are rated-load minimums; part-load and 60 Hz NEMA motors need separate data."
+    ],
+    "annex": {
+      "markdown": "../swind-opportunities-2026-11-16/pump-piping-lcc/EVIDENCE_ANNEX.md",
+      "pdf": "../swind-opportunities-2026-11-16/pump-piping-lcc/EVIDENCE_ANNEX.pdf"
+    }
+  }
+}

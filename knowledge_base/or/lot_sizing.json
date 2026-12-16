@@ -1,0 +1,24 @@
+{
+  "domain": "Discrete lot sizing markers (OR / inventory)",
+  "kind": "or",
+  "status": "compute",
+  "identities": [
+    {"name": "eoq_square_form", "lhs": "EOQ.two_a_d", "rhs": "2 * EOQ.A * EOQ.D"},
+    {"name": "holding_positive", "lhs": "EOQ.h", "rhs": "1"}
+  ],
+  "formulas": [
+    {
+      "id": "EOQ",
+      "name": "EOQ building blocks",
+      "latex": "Q^*=\\sqrt{2AD/h}",
+      "values": {"A": "100", "D": "1000", "h": "1", "two_a_d": "200000", "q_grid_max": "500"},
+      "source": "Harris/Wilson EOQ ingredients. Square-root itself enumerated on a discrete Q grid in the optimiser (exact √ may be outside EPR — compare Q^2 vs 2AD/h)."
+    },
+    {
+      "id": "STOCHASTIC_DEMAND",
+      "name": "Stochastic demand / service levels",
+      "latex": "\\mathrm{fill\\ rate}",
+      "source": "Stochastic inventory and service-level optimisation are Not computed."
+    }
+  ]
+}

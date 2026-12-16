@@ -1,0 +1,14 @@
+[build-system]
+requires = ["cryptography>=42"]
+build-backend = "edition_build_backend"
+backend-path = ["."]
+
+[project]
+name = "swind-sdk"
+version = "0.1.0rc1"
+description = "S-wind SaaS + inf-vein bridge (encrypted wheel)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["cryptography>=42"]
+
+[project.scripts]
+swind-sdk = "swind_sdk.cli:main"

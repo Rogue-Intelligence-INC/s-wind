@@ -1,0 +1,28 @@
+{
+  "domain": "Cross-dock wave markers (logistics network)",
+  "kind": "logistics_net",
+  "status": "compute",
+  "identities": [
+    {"name": "doors_times_waves", "lhs": "DOCK.doors * DOCK.waves", "rhs": "DOCK.door_waves"}
+  ],
+  "formulas": [
+    {
+      "id": "DOCK",
+      "name": "Door × wave capacity",
+      "latex": "C=D\\cdot W",
+      "values": {
+        "doors": "8",
+        "waves": "4",
+        "door_waves": "32",
+        "pallets_per_wave": "20"
+      },
+      "source": "8 doors × 4 waves = 32 door-waves. YMS algorithms Not computed."
+    },
+    {
+      "id": "YMS",
+      "name": "Yard management system",
+      "latex": "\\text{YMS}",
+      "source": "YMS optimization and live yard control are Not computed."
+    }
+  ]
+}

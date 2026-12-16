@@ -1,0 +1,30 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-pump_piping_lcc",
+  "title": "Golden — Pump + piping life-cycle cost",
+  "brief": "Golden evidence→assemble for pack pump_piping_lcc (B31.3 wall, B16.5 flanges, IE3 motors, NPSH / POR gates; minimise LCC.).",
+  "prefer_standards": [
+    "ASME_B31_3",
+    "ASME_B36_10M",
+    "ASME_B16_5",
+    "IEC_60034_30_1",
+    "ANSI_HI_NPSH"
+  ],
+  "tags": [
+    "pump",
+    "piping",
+    "lcc",
+    "b31_3"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "pump_piping_lcc"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

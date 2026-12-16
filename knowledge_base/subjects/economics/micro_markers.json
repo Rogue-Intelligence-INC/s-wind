@@ -1,0 +1,106 @@
+{
+  "domain": "Microeconomics markers",
+  "kind": "subject",
+  "status": "basic",
+  "field": "economics",
+  "subject_id": "micro_markers",
+  "hint": "elasticity / CRRA markers",
+  "identities": [
+    {
+      "name": "kwh_3_6_mj",
+      "lhs": "UNIT_ENERGY.gj_per_kwh",
+      "rhs": "9/2500"
+    },
+    {
+      "name": "inch_25_4",
+      "lhs": "UNIT_LENGTH.mm_per_inch",
+      "rhs": "254/10"
+    },
+    {
+      "name": "pi_355_113",
+      "lhs": "PHYS_CONST.pi",
+      "rhs": "355/113"
+    },
+    {
+      "name": "y_equals_sum",
+      "lhs": "GDP_IDENTITY.Y",
+      "rhs": "GDP_IDENTITY.C+GDP_IDENTITY.I+GDP_IDENTITY.G+GDP_IDENTITY.NX"
+    },
+    {
+      "name": "rate_8pct",
+      "lhs": "CRF_MARKER.rate",
+      "rhs": "2/25"
+    }
+  ],
+  "formulas": [
+    {
+      "id": "SUBJECT_SCOPE",
+      "name": "Subject pack scope",
+      "latex": "\\text{science subject library}",
+      "variables": {
+        "hint": "elasticity / CRRA markers",
+        "field": "economics"
+      },
+      "source": "S-wind subject pack 'Microeconomics markers' under field 'Economics (formal)'. Separate from industry sectors/. Exact identities and SI markers only."
+    },
+    {
+      "id": "UNIT_ENERGY",
+      "name": "Energy unit identities",
+      "latex": "1\\,\\mathrm{kWh}=3.6\\,\\mathrm{MJ}",
+      "values": {
+        "gj_per_kwh": "9/2500",
+        "kj_per_kwh": "3600"
+      },
+      "source": "SI exact."
+    },
+    {
+      "id": "UNIT_LENGTH",
+      "name": "Length conversions",
+      "latex": "1\\,\\mathrm{in}=25.4\\,\\mathrm{mm}",
+      "values": {
+        "mm_per_inch": "254/10",
+        "m_per_ft": "3048/10000"
+      },
+      "source": "International yard/pound exact."
+    },
+    {
+      "id": "PHYS_CONST",
+      "name": "g and π planning constants",
+      "latex": "g=9.80665;\\ \\pi\\approx 355/113",
+      "values": {
+        "g": "980665/100000",
+        "pi": "355/113"
+      },
+      "source": "standard gravity; π≈355/113."
+    },
+    {
+      "id": "GDP_IDENTITY",
+      "name": "Expenditure identity marker",
+      "latex": "Y=C+I+G+NX",
+      "values": {
+        "C": "60",
+        "I": "20",
+        "G": "15",
+        "NX": "5",
+        "Y": "100"
+      },
+      "source": "National-accounts identity numeric instance."
+    },
+    {
+      "id": "CRF_MARKER",
+      "name": "Capital recovery factor inputs",
+      "latex": "CRF=i(1+i)^n/((1+i)^n-1)",
+      "values": {
+        "rate": "2/25",
+        "years": "20"
+      },
+      "source": "Planning i=8%, n=20."
+    },
+    {
+      "id": "EXPERIMENT_SCOPE",
+      "name": "Laboratory / field campaign execution",
+      "latex": "\\text{Not computed}",
+      "source": "Physical experiments, clinical protocols, and field campaigns are Not computed."
+    }
+  ]
+}

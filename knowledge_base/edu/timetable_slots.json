@@ -1,0 +1,23 @@
+{
+  "domain": "Timetable slot cover markers (education)",
+  "kind": "edu",
+  "status": "compute",
+  "identities": [
+    {"name": "slots_product", "lhs": "GRID.days * GRID.periods", "rhs": "GRID.slots"}
+  ],
+  "formulas": [
+    {
+      "id": "GRID",
+      "name": "Weekly grid",
+      "latex": "S=D\\cdot P",
+      "values": {"days": "5", "periods": "8", "slots": "40", "rooms": "12"},
+      "source": "5×8 planning grid. Soft constraints / teacher preferences Not computed."
+    },
+    {
+      "id": "PREFERENCE_SOLVER",
+      "name": "Soft-preference timetable CP/SAT",
+      "latex": "\\text{CP-SAT}",
+      "source": "Full CP/SAT timetable solvers are Not computed."
+    }
+  ]
+}

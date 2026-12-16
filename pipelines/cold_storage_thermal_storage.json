@@ -1,0 +1,81 @@
+{
+  "project": "cold_storage_thermal_storage",
+  "title": "Thermal energy storage for a three-zone US cold store under TOU and demand charges — exact planning model",
+  "output_dir": "../swind-opportunities-2026-11-16/cold-storage-tes/swind_run",
+  "libraries": [
+    "knowledge_base/engineering/cold_storage_tes.json"
+  ],
+  "optimizer": {
+    "example": "cold_storage_tes_optimize"
+  },
+  "verify": [
+    {
+      "name": "tons_to_kw",
+      "sequence": "3517/1000,3517/500,10551/1000,3517/250,3517/200,10551/500",
+      "expect": "3517/1000"
+    }
+  ],
+  "evidence": {
+    "factors": [
+      "9/10",
+      "11/10"
+    ],
+    "scenarios": [
+      {
+        "name": "steeper on-peak price and demand charge",
+        "set": {
+          "price_onpeak": "5/4",
+          "demand_onpeak": "5/4"
+        }
+      },
+      {
+        "name": "cheaper storage hardware",
+        "set": {
+          "capex_pcm_blast": "7/10",
+          "capex_pcm_freezer": "7/10",
+          "capex_ice_cooler": "7/10"
+        }
+      }
+    ],
+    "claims": [
+      {
+        "claim": "Every storage-size x stage-shedding x schedule combination in the declared space is evaluated",
+        "status": "measured by us",
+        "basis": "executable enumeration with an equality assertion on the declared space size"
+      },
+      {
+        "claim": "1 TR = 3.517 kW thermal",
+        "status": "published specification or quote",
+        "basis": "ASHRAE unit definition (12,000 Btu/h)"
+      },
+      {
+        "claim": "The reported storage/staging/schedule minimises monthly electricity cost including storage annuity",
+        "status": "model prediction",
+        "basis": "exact rational comparisons over the declared finite space under the declared tariff"
+      },
+      {
+        "claim": "Bill savings, product temperature stability and storage performance at a real facility",
+        "status": "to be validated",
+        "basis": "needs interval meter data, zone load logging, actual tariff and PCM/ice vendor data"
+      },
+      {
+        "claim": "Freezer product coasting is admitted only while setpoint plus drift stays at or below -18 C (Codex CXC 8-1976); cooler setpoint within 41 F (FDA Food Code 3-501.16(A)(2))",
+        "status": "published specification or quote",
+        "basis": "Codex CXC 8-1976; FDA Food Code 3-501.16(A)(2); 2 F drift is an assumption"
+      }
+    ],
+    "boundaries": [
+      "Facility loads, kW/TR, tariff and storage prices are constructed planning assumptions, not data from a specific cold store.",
+      "Four daily time blocks with block-average power; 15-minute demand peaks, weekends and seasons are not modelled.",
+      "Product thermal buffer (freezer coasting) is an assumption that must be checked against product temperature limits and food-safety rules.",
+      "No defrost cycles, door-opening dynamics, PCM degradation or space constraints are modelled.",
+      "Incentives, utility demand-response payments and financing are excluded.",
+      "Ammonia refrigeration safety (ASHRAE 15, IIAR 2, IIAR 9, OSHA PSM / EPA RMP above 10,000 lb NH3) is not assessed; the model adds no refrigerant charge.",
+      "Storage usable fraction and efficiency must be confirmed by vendor tests to ASHRAE Standard 150."
+    ],
+    "annex": {
+      "markdown": "../swind-opportunities-2026-11-16/cold-storage-tes/EVIDENCE_ANNEX.md",
+      "pdf": "../swind-opportunities-2026-11-16/cold-storage-tes/EVIDENCE_ANNEX.pdf"
+    }
+  }
+}

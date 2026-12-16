@@ -38,19 +38,19 @@ fn name(m: M) -> &'static str {
 }
 
 /// Declared prices and planning figures (see module doc); all perturbable by the sensitivity stage.
-struct P { capex: [EPR; 6], km_day: [EPR; 6], gnss: EPR, crew: EPR, b_db: EPR, b_array_db: EPR, annual_rate: EPR, iso_days: EPR }
+struct P { capex: [EPR; 6], km_day: [EPR; 6], gnss: EPR, crew: EPR, b_db: EPR, b_array_db: EPR, annual_rate: EPR, iso_days: EPR, field_tools: EPR, qa_km: EPR, gpr_horizontal: EPR }
 
 impl P {
     fn declare() -> P {
         let pa = "planning assumption";
         P {
             capex: [
-                ev::param_i("capex_em_locator_usd", 5600, "USD", "RD8200 + Tx-10 package, US list price"),
-                ev::param_i("capex_sonde_flexrod_usd", 1800, "USD", "33 kHz sonde (list ~300) + 150 m flexrod (declared ~1,500)"),
-                ev::param_i("capex_gpr_cart_usd", 28000, "USD", "GSSI UtilityScan Pro + 350 HS, upper quote"),
-                ev::param_i("capex_gpr_array_usd", 80785, "USD", "IDS Stream DP, quoted price"),
+                ev::param_i("capex_em_locator_usd", 5600, "USD", "legacy package planning input; no current delivered quote"),
+                ev::param_i("capex_sonde_flexrod_usd", 1800, "USD", "legacy sonde/rod allowance; exact unit and delivered quote unverified"),
+                ev::param_i("capex_gpr_cart_usd", 28000, "USD", "legacy radar cart allowance, not a confirmed quote"),
+                ev::param_i("capex_gpr_array_usd", 80785, "USD", "legacy radar array allowance, not a confirmed quote"),
                 ev::param_i("capex_acoustic_usd", 10000, "USD", "declared (no public list price found)"),
-                ev::param_i("capex_gyro_mapper_usd", 149900, "USD", "CUES AMP gyroscopic mapper, quoted price"),
+                ev::param_i("capex_gyro_mapper_usd", 149900, "USD", "legacy gyro allowance, not a confirmed delivered quote"),
             ],
             km_day: [
                 ev::param_i("km_per_day_em", 1, "km/crew-day", pa),
@@ -60,10 +60,13 @@ impl P {
                 ev::param_i("km_per_day_acoustic", 1, "km/crew-day", pa),
                 ev::param_i("km_per_day_gyro", 1, "km/crew-day", pa),
             ],
-            gnss: ev::param_i("capex_rtk_gnss_usd", 2 * 2999, "USD", "Emlid Reach RS3 base + rover, list price"),
+            gnss: ev::param_i("capex_rtk_gnss_usd", 2 * 2999, "USD", "legacy RTK pair allowance; availability and delivered quote unverified"),
+            field_tools: ev::param_i("tablet_and_conductivity_probe_usd", 2300, "USD", "planning allowances: tablet 800 + conductivity/moisture probe 1500; not vendor quotes"),
+            qa_km: ev::param_i("verification_allowance_usd_per_km", 200, "USD/km", "planning allowance only; local survey verification, access, excavation and clearance quotes required"),
+            gpr_horizontal: ev::param("gpr_horizontal_error_m", r(1, 4), "m", "planning assumption; vertical wavelength resolution is not a horizontal location accuracy certificate"),
             crew: ev::param_i("crew_usd_per_day", 200, "USD/day", "local crew cost, planning assumption"),
             b_db: ev::param_i("gpr_cart_budget_db", 50, "dB", "usable two-way budget, single-channel cart (declared)"),
-            b_array_db: ev::param_i("gpr_array_budget_db", 70, "dB", "array: 1.4x cart budget (lower bound from vendor depth claims)"),
+            b_array_db: ev::param_i("gpr_array_budget_db", 70, "dB", "planning assumption: array budget 1.4x cart; not validated in field"),
             annual_rate: ev::param("capex_annual_rate", r(3, 10), "1/yr", "5-year straight-line depreciation + 10 %/yr maintenance"),
             iso_days: ev::param("isolation_coordination_days_per_km", r(1, 2), "crew-day/km", "scheduled isolation of mains, planning assumption"),
         }
@@ -76,7 +79,7 @@ enum T { Sewer, Water, Fiber, Power, Telecom }
 const TARGETS: &[(T, &str)] = &[(T::Sewer, "sewer 1.0-1.2 m"), (T::Water, "water main"), (T::Fiber, "fibre bundle"),
     (T::Power, "power duct bank"), (T::Telecom, "telecom ducts")];
 
-struct Scn { soil: usize, active: bool, water_metal: bool, sewer_depth: i128 }
+struct Scn { soil: usize, active: bool, water_metal: bool, sewer_depth: i128, accessible: bool }
 
 fn depth_of(t: T, s: &Scn) -> EPR {
     match t { T::Sewer => r(s.sewer_depth, 1), T::Water | T::Fiber => r(18, 10), T::Power | T::Telecom => r(8, 10) }
@@ -94,6 +97,7 @@ fn locate(p: &P, m: M, t: T, s: &Scn, iso: bool) -> Option<(EPR, Option<EPR>)> {
             Some((d * phys().em_err.clone(), Some(phys().em_err.clone())))
         }
         M::Sonde => {
+            if !s.accessible { return None; }
             let access = match t { T::Sewer | T::Fiber | T::Telecom => true, T::Water => pipe_open, T::Power => false };
             if !access || d > phys().sonde_dmax.clone() { return None; }
             Some((d * phys().em_err.clone(), Some(phys().em_err.clone())))
@@ -109,24 +113,28 @@ fn locate(p: &P, m: M, t: T, s: &Scn, iso: bool) -> Option<(EPR, Option<EPR>)> {
                 _ => true,
             };
             if !contrast { return None; }
-            let v = phys().c.clone() / r(soil.sqrt_er, 1);
-            let lambda = v / f_ghz;
-            Some((lambda / r(4, 1) + r(5, 100), Some(r(10, 100))))
+            let _vertical_resolution = phys().c.clone() / r(soil.sqrt_er, 1) / f_ghz / r(4, 1);
+            Some((p.gpr_horizontal.clone(), Some(r(10, 100))))
         }
         M::Acoustic => {
             if t != T::Water || s.water_metal || !s.active || d > phys().acoustic_dmax.clone() { return None; }
             Some((phys().acoustic_h.clone(), None))
         }
         M::Gyro => {
+            if !s.accessible { return None; }
             let access = match t { T::Sewer => true, T::Water => pipe_open, _ => false };
             if !access { return None; }
             let h = phys().gyro_frac.clone() * phys().gyro_run.clone() + phys().gyro_floor.clone();
-            Some((h.clone(), Some(h / d)))
+            // The library quotes horizontal run-length accuracy, not a vertical guarantee.
+            Some((h, None))
         }
     }
 }
 
-// grade: 4 = QL-B1, 3 = QL-B2, 2 = QL-B3, 1 = meter-level, 0 = fail
+// Internal geometric buckets only — NOT an assigned PAS 128 / ASCE 38 quality level.
+// Depth-bearing grades (4/3 ≈ B1/B2-like) require a declared depth error; methods that
+// return None for depth (e.g. gyro run-length XY only) cannot meet those buckets.
+// grade: 4 ≈ B1-like, 3 ≈ B2-like, 2 ≈ B3-like (horizontal only), 1 = meter-level XY, 0 = fail
 fn grade(e: &(EPR, Option<EPR>)) -> u8 {
     let (h, dz) = e;
     match dz {
@@ -199,7 +207,7 @@ fn main() {
     for s in SOILS {
         let v = phys().c.clone() / r(s.sqrt_er, 1);
         let alpha = phys().alpha.clone() * r(s.sigma_ms_m, s.sqrt_er);
-        println!("data-check {}: v={:.3} m/ns, alpha={:.2} dB/m, d_max(cart)={:.2} m, d_max(array)={:.2} m", s.name, x(&v), x(&alpha),
+        println!("data-check {}: v={:.3} m/ns, alpha={:.2} dB/m, d_max(cart)={:.2} m, d_max(array)={:.2} m: OK", s.name, x(&v), x(&alpha),
             x(&emin(r(55, 10), p.b_db.clone() / (r(2, 1) * alpha.clone()))), x(&emin(r(7, 1), p.b_array_db.clone() / (r(2, 1) * alpha.clone()))));
         assert!(v >= r(5, 100) && v <= r(15, 100), "velocity outside soil range");
         assert!(alpha > prev_alpha, "soil classes must be ordered by attenuation");
@@ -209,11 +217,11 @@ fn main() {
     // EPA reference point: er=4 (sqrt 2), sigma=5 -> 1.69*5/2 = 4.2 dB/m, same order as EPA 3.8 dB/m at er=5
     let a_ref = phys().alpha.clone() * r(5, 2);
     assert!(a_ref > r(35, 10) && a_ref < r(45, 10));
-    println!("data-check attenuation formula vs EPA reference: {:.2} dB/m (EPA er=5: 3.8) OK", x(&a_ref));
+    println!("data-check attenuation formula vs EPA reference: {:.2} dB/m (EPA er=5: 3.8): OK", x(&a_ref));
 
     let mut scns: Vec<Scn> = Vec::new();
     for soil in 0..SOILS.len() { for active in [true, false] { for wm in [false, true] { for sd in 3..=7 {
-        scns.push(Scn { soil, active, water_metal: wm, sewer_depth: sd });
+        scns.push(Scn { soil, active, water_metal: wm, sewer_depth: sd, accessible: true });
     }}}}
 
     if !ev::reference_only() {
@@ -222,7 +230,7 @@ fn main() {
         for (i, s) in SOILS.iter().enumerate() {
             let mut line = format!("  {:<58}", s.name);
             for sd in 3..=7 {
-                let sc = Scn { soil: i, active: true, water_metal: false, sewer_depth: sd };
+                let sc = Scn { soil: i, active: true, water_metal: false, sewer_depth: sd, accessible: true };
                 let c = locate(&p, M::Gpr, T::Sewer, &sc, false).is_some();
                 let a = locate(&p, M::Array, T::Sewer, &sc, false).is_some();
                 let _ = write!(line, " {}m:{}{}", sd, if c { "C" } else { "-" }, if a { "A" } else { "-" });
@@ -240,11 +248,11 @@ fn main() {
         let ms = kit_methods(mask);
         for iso in [false, true] {
             for &km in &annual_km {
-                let mut cap = p.gnss.clone();
+                let mut cap = p.gnss.clone() + p.field_tools.clone();
                 let mut days_per_km = EPR::zero();
                 for m in &ms { cap = cap + p.capex[P::i(*m)].clone(); days_per_km = days_per_km + EPR::one() / p.km_day[P::i(*m)].clone(); }
                 if iso { days_per_km = days_per_km + p.iso_days.clone(); }
-                let cost_km = cap.clone() * p.annual_rate.clone() / r(km, 1) + p.crew.clone() * days_per_km;
+                let cost_km = cap.clone() * p.annual_rate.clone() / r(km, 1) + p.crew.clone() * days_per_km + p.qa_km.clone();
                 let mut min_grade = Vec::with_capacity(scns.len());
                 let mut redundancy = Vec::with_capacity(scns.len());
                 for s in &scns {
@@ -275,6 +283,16 @@ fn main() {
     assert_eq!(evaluated, declared, "closure failed");
     println!("Closure: evaluated == declared space  ✓");
 
+    // Failure disclosure: a blocked bore or unavailable duct must not be treated as accessible.
+    let all_methods = kit_methods((1 << OPTIONAL.len()) - 1);
+    let no_access_covered = scns.iter().filter(|s| {
+        let blocked = Scn { soil: s.soil, active: s.active, water_metal: s.water_metal, sewer_depth: s.sewer_depth, accessible: false };
+        TARGETS.iter().all(|(t, _)| all_methods.iter().filter_map(|m| locate(&p, *m, *t, &blocked, true)).any(|e| grade(&e) >= 1))
+    }).count();
+    let saline_blocked = Scn { soil: 2, active: false, water_metal: false, sewer_depth: 7, accessible: false };
+    assert!(!all_methods.iter().filter_map(|m| locate(&p, *m, T::Fiber, &saline_blocked, true)).any(|e| grade(&e) >= 1));
+    println!("data-check access stress: full kit covers {}/{} scenarios when in-pipe access is unavailable; saline inaccessible fibre remains unresolved (not a clearance certificate): PENDING", no_access_covered, scns.len());
+
     if !ev::reference_only() { reports(&kits, &scns, &annual_km); }
     reference_case(&p, &kits, &scns);
 }
@@ -286,7 +304,10 @@ fn reports(kits: &[KitRes], scns: &[Scn], annual_km: &[i128]) {
         v.push(("ALL soils".into(), (0..scns.len()).collect()));
         v
     };
-    for (req, label) in [(1u8, "meter-level (challenge minimum)"), (3u8, "PAS 128 QL-B2 or better")] {
+    // req=3 needs depth error on every target; kits whose best methods omit depth
+    // (gyro XY-only, acoustic no-depth, …) correctly yield 0 feasible — that is a
+    // model honesty result, not a PAS 128 clearance.
+    for (req, label) in [(1u8, "meter-level geometric planning threshold"), (3u8, "internal B2-like geometric bucket (not a PAS quality assignment; depth error required)")] {
         for (set_name, idx) in &robust_sets {
             for &km in annual_km {
                 let mut ok: Vec<&KitRes> = kits.iter().filter(|k| k.km == km && idx.iter().all(|&i| k.min_grade[i] >= req)).collect();
@@ -352,7 +373,7 @@ fn reference_case(p: &P, kits: &[KitRes], scns: &[Scn]) {
     ev::reference(case, "cost per surveyed km", "USD/km", ok.first().zip(first.as_ref()).map(|(k, (n, d))| ev::Choice { value: &k.cost_km, decision: n, detail: d }),
         (pool.len() * scns.len()) as u64, ok.len() as u64);
     let Some(opt) = ok.first() else { return };
-    for (i, k) in ok.iter().take(5).enumerate() {
+    for (i, k) in ok.iter().enumerate() {
         ev::rank(i + 1, ev::Choice { value: &k.cost_km, decision: &kit_name(k), detail: &detail(k) }, &opt.cost_km);
     }
     ev::eliminated_all(&tally);

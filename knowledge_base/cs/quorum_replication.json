@@ -1,0 +1,38 @@
+{
+  "domain": "Quorum and replication factor (consensus / CS)",
+  "kind": "cs",
+  "status": "compute",
+  "identities": [
+    {"name": "majority_for_5", "lhs": "QUORUM.majority_n5", "rhs": "3"},
+    {"name": "majority_for_3", "lhs": "QUORUM.majority_n3", "rhs": "2"}
+  ],
+  "formulas": [
+    {
+      "id": "CLUSTER",
+      "name": "Cluster size bounds",
+      "latex": "N\\in[N_{\\min},N_{\\max}]",
+      "values": {"n_min": "3", "n_max": "9", "n_step": "2"},
+      "source": "Odd cluster sizes typical for Raft/Paxos-style majority. Planning bounds only."
+    },
+    {
+      "id": "QUORUM",
+      "name": "Majority quorum",
+      "latex": "q=\\lfloor N/2\\rfloor+1",
+      "values": {"majority_n3": "2", "majority_n5": "3", "majority_n7": "4", "majority_n9": "5"},
+      "source": "Majority quorum floor(N/2)+1 for odd N. Exact table for declared sizes."
+    },
+    {
+      "id": "FAULTS",
+      "name": "Tolerated failures",
+      "latex": "f=q-1=\\lfloor N/2\\rfloor",
+      "values": {"f_n3": "1", "f_n5": "2", "f_n7": "3", "f_n9": "4"},
+      "source": "Crash faults tolerated under majority quorum."
+    },
+    {
+      "id": "BYZANTINE_SCOPE",
+      "name": "Byzantine fault models",
+      "latex": "f<N/3",
+      "source": "Byzantine / BFT protocol selection and proofs are Not computed."
+    }
+  ]
+}

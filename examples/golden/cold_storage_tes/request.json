@@ -1,0 +1,29 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-cold_storage_tes",
+  "title": "Golden — Cold storage + thermal energy storage",
+  "brief": "Golden evidence→assemble for pack cold_storage_tes (Product temperature gates + TOU/storage; ammonia plant codes PENDING.).",
+  "prefer_standards": [
+    "CODEX_CXC8",
+    "FDA_FOOD_CODE",
+    "ASHRAE_15",
+    "IIAR"
+  ],
+  "tags": [
+    "cold_storage",
+    "tes",
+    "refrigeration",
+    "food"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "cold_storage_tes"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

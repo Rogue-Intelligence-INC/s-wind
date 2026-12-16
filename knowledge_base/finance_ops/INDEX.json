@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "finance_ops",
+  "count": 3,
+  "paths": [
+    "knowledge_base/finance_ops/crf_annuity.json",
+    "knowledge_base/finance_ops/current_ratio.json",
+    "knowledge_base/finance_ops/debt_service.json"
+  ]
+}

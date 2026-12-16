@@ -1,0 +1,28 @@
+{
+  "customer_id": "cust-golden",
+  "case_id": "golden-parallel_speedup",
+  "title": "Golden — CS parallel speedup (Amdahl / Gustafson)",
+  "brief": "Golden evidence→assemble for pack parallel_speedup (Enumerate processor counts; exact Amdahl/Gustafson; vendor claims PENDING.).",
+  "prefer_standards": [
+    "AMDAHL_1967",
+    "GUSTAFSON_1988"
+  ],
+  "tags": [
+    "cs",
+    "parallel",
+    "amdahl",
+    "gustafson",
+    "scalability"
+  ],
+  "labels": {
+    "golden": "1",
+    "pack": "parallel_speedup"
+  },
+  "params": [],
+  "objective": {
+    "name": "planning_index",
+    "sense": "minimize",
+    "unit": "index"
+  },
+  "alternatives": 0
+}

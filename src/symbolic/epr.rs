@@ -197,15 +197,25 @@ impl ExtendedInt {
             return (Self::zero(), self.clone());
         }
         
-        // Simplified: for small numbers use i128 directly
-        if self.limbs.len() <= 2 && other.limbs.len() <= 2 {
+        // Fast path: native i128 only when both magnitudes are < 2^127
+        // (bits() <= 127). Then to_i128_unchecked cannot wrap into the sign
+        // bit and a / b, a % b cannot overflow (i128::MIN is never produced).
+        // The old check (limbs.len() <= 2) let 128-bit values through and
+        // corrupted results when bit 127 was set.
+        if self.bits() <= 127 && other.bits() <= 127 {
             let a = self.to_i128_unchecked();
             let b = other.to_i128_unchecked();
             return (Self::from_i128(a / b), Self::from_i128(a % b));
         }
         
-        // 对于大数字，使用Long division
-        self.long_division(other)
+        // 对于大数字，使用Long division (on magnitudes), then restore the
+        // truncated-division signs so a = q*b + r holds like the fast path.
+        let (mut q, mut r) = self.long_division(other);
+        q.negative = self.is_negative() != other.is_negative();
+        r.negative = self.is_negative();
+        q.normalize();
+        r.normalize();
+        (q, r)
     }
     
     /// Convert to i128 (unchecked)
@@ -733,5 +743,113 @@ mod tests {
         
         println!("S_50 = {}", sum);
         assert!(!sum.is_zero());
+    }
+    
+    // ------------------------------------------------------------------
+    // Regression (2026-11-16): divmod fast path must not wrap through i128.
+    // Values with bit 127 set (bits() == 128) used to be reinterpreted as
+    // negative i128 by to_i128_unchecked, giving wrong quotients/remainders.
+    // ------------------------------------------------------------------
+    
+    fn ei_from_u128(v: u128, negative: bool) -> ExtendedInt {
+        let mut r = ExtendedInt { limbs: vec![v as u64, (v >> 64) as u64], negative };
+        r.normalize();
+        r
+    }
+    
+    fn ei_pow2(k: u32) -> ExtendedInt {
+        let mut r = ExtendedInt::one();
+        for _ in 0..k {
+            r = r.add_abs(&r);
+        }
+        r
+    }
+    
+    /// Truncated-division invariants: a = q*b + r, |r| < |b|,
+    /// r is zero or has the sign of a, q is zero or has sign(a)*sign(b).
+    fn check_divmod_invariants(a: &ExtendedInt, b: &ExtendedInt) {
+        let (q, r) = a.divmod(b);
+        let recomposed = q.clone() * b.clone() + r.clone() - a.clone();
+        assert!(recomposed.is_zero(), "a != q*b + r for a={:?} b={:?} q={:?} r={:?}", a, b, q, r);
+        assert_eq!(r.cmp_abs(b), Ordering::Less, "|r| >= |b| for a={:?} b={:?} r={:?}", a, b, r);
+        assert!(r.is_zero() || r.is_negative() == a.is_negative(),
+            "remainder sign wrong for a={:?} b={:?} r={:?}", a, b, r);
+        assert!(q.is_zero() || q.is_negative() == (a.is_negative() != b.is_negative()),
+            "quotient sign wrong for a={:?} b={:?} q={:?}", a, b, q);
+    }
+    
+    #[test]
+    fn test_divmod_boundary_regression() {
+        let mags_u128: Vec<u128> = vec![
+            1, 2, 3, 7, 10,
+            (1u128 << 63) - 1, 1u128 << 63, (1u128 << 63) + 1,
+            u64::MAX as u128, 1u128 << 64, (1u128 << 64) + 1,
+            1u128 << 126, (1u128 << 126) + 12345,
+            (1u128 << 127) - 1, 1u128 << 127, (1u128 << 127) + 1,
+            (1u128 << 127) + 0x1234_5678_9abc_def0,
+            u128::MAX - 1, u128::MAX,
+        ];
+        // Exact magnitudes against native u128 arithmetic.
+        for &a in &mags_u128 {
+            for &b in &mags_u128 {
+                for &(na, nb) in &[(false, false), (true, false), (false, true), (true, true)] {
+                    let ea = ei_from_u128(a, na);
+                    let eb = ei_from_u128(b, nb);
+                    let (q, r) = ea.divmod(&eb);
+                    assert_eq!(q.abs().limbs, ei_from_u128(a / b, false).limbs,
+                        "|q| wrong for a={} (neg={}) b={} (neg={})", a, na, b, nb);
+                    assert_eq!(r.abs().limbs, ei_from_u128(a % b, false).limbs,
+                        "|r| wrong for a={} (neg={}) b={} (neg={})", a, na, b, nb);
+                    check_divmod_invariants(&ea, &eb);
+                }
+            }
+        }
+        // Beyond 128 bits (long-division path) with signs.
+        let big = vec![ei_pow2(128), ei_pow2(130).add_abs(&ExtendedInt::from_i128(12345)), ei_pow2(200)];
+        let divs = vec![ExtendedInt::from_i128(3), ei_from_u128(1u128 << 127, false),
+                        ei_from_u128(u128::MAX, false), ei_pow2(129)];
+        for a in &big {
+            for b in &divs {
+                for &(na, nb) in &[(false, false), (true, false), (false, true), (true, true)] {
+                    let mut ea = a.clone(); ea.negative = na;
+                    let mut eb = b.clone(); eb.negative = nb;
+                    check_divmod_invariants(&ea, &eb);
+                }
+            }
+        }
+    }
+    
+    #[test]
+    fn test_epr_reduction_across_bit127() {
+        // (2^127 + 2) / 2 must reduce to 2^126 + 1 exactly.
+        let n = ei_from_u128((1u128 << 127) + 2, false);
+        let d = ExtendedInt::from_i128(2);
+        let e = EPR::new(n, d);
+        assert!(e.is_integer());
+        assert_eq!(e.numerator.limbs, ei_from_u128((1u128 << 126) + 1, false).limbs);
+        assert!(!e.numerator.is_negative());
+        // Display of a 128-bit value goes through divmod by 10.
+        let v = ei_from_u128(u128::MAX, false);
+        assert_eq!(format!("{}", v), u128::MAX.to_string());
+        let w = ei_from_u128((1u128 << 127) + 1, true);
+        assert_eq!(format!("{}", w), format!("-{}", (1u128 << 127) + 1));
+    }
+
+    #[test]
+    fn test_epr_product_repro_from_industry_audit() {
+        // Industry audit repro (2026-11-16): EPR::from_ratio(a,b)*EPR::from_ratio(c,d)
+        // used to reduce via a corrupted gcd when intermediate magnitudes set bit 127.
+        // Expected exact product (unreduced then reduced by EPR::new):
+        //   14483043825274699831/1614 * 17492763864691834487/7130
+        // = 253348465677513468272221146575658871697 / 11507820
+        let a = EPR::from_ratio(14_483_043_825_274_699_831i128, 1_614);
+        let b = EPR::from_ratio(17_492_763_864_691_834_487i128, 7_130);
+        let p = a * b;
+        let expected_n = ei_from_u128(253_348_465_677_513_468_272_221_146_575_658_871_697u128, false);
+        let expected_d = ExtendedInt::from_i128(11_507_820);
+        let expected = EPR::new(expected_n, expected_d);
+        assert_eq!(p.numerator.limbs, expected.numerator.limbs, "numerator");
+        assert_eq!(p.denominator.limbs, expected.denominator.limbs, "denominator");
+        assert!(!p.numerator.is_negative());
     }
 }

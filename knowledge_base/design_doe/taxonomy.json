@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "design_doe",
+  "title": "Design of experiments — small factorial markers",
+  "note": "Tiny 2^k plans only. Not a statistics suite.",
+  "packs": [
+    {"id": "factorial_2k", "title": "2^k run-count markers", "path": "knowledge_base/design_doe/factorial_2k.json", "tags": ["factorial", "doe"]},
+    {"id": "replicate_blocks", "title": "Replicate / block markers", "path": "knowledge_base/design_doe/replicate_blocks.json", "tags": ["replicates", "blocks"]},
+    {"id": "contrast_ortho", "title": "Orthogonal contrast markers", "path": "knowledge_base/design_doe/contrast_ortho.json", "tags": ["contrasts"]}
+  ]
+}

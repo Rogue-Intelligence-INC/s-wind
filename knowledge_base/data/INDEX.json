@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "kind": "data",
+  "count": 5,
+  "paths": [
+    "knowledge_base/data/sample_size_proportion.json",
+    "knowledge_base/data/batch_window_etl.json",
+    "knowledge_base/data/retention_tiers.json",
+    "knowledge_base/data/partition_cardinality.json",
+    "knowledge_base/data/ab_split_ratio.json"
+  ]
+}

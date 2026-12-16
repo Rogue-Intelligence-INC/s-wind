@@ -1,0 +1,29 @@
+{
+  "domain": "A/B experiment split ratio markers (data / product analytics)",
+  "kind": "data",
+  "status": "compute",
+  "identities": [
+    {"name": "arms_sum_one", "lhs": "SPLIT.a + SPLIT.b", "rhs": "1"},
+    {"name": "holdout_complement", "lhs": "SPLIT.a + SPLIT.b + SPLIT.holdout", "rhs": "1"}
+  ],
+  "formulas": [
+    {
+      "id": "SPLIT",
+      "name": "Traffic split",
+      "latex": "a+b(+h)=1",
+      "values": {
+        "a": "1/2",
+        "b": "1/2",
+        "holdout": "0",
+        "variants_max": "4"
+      },
+      "source": "Equal 50/50 planning split. CUPED / sequential testing Not computed."
+    },
+    {
+      "id": "PEEKING",
+      "name": "Peeking / sequential testing",
+      "latex": "\\alpha\\ \\mathrm{spend}",
+      "source": "Sequential testing, peeking corrections, and SRM diagnosis are Not computed."
+    }
+  ]
+}

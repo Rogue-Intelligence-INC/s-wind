@@ -1,0 +1,31 @@
+{
+  "project":"adaptive_loading_yet2",
+  "title":"Adaptive digging and loading decision support — constructed planning demonstrator",
+  "output_dir":"../swind-opportunities-2026-11-16/adaptive-loading/swind_run",
+  "libraries":["knowledge_base/engineering/adaptive_loading.json"],
+  "optimizer":{"example":"adaptive_loading_optimize"},
+  "verify":[{"name":"bucket_mass_at_constant_density","sequence":"8/5,16/5,24/5,32/5,8,48/5","expect":"8/5"}],
+  "evidence":{
+    "factors":["9/10","11/10"],
+    "scenarios":[
+      {"name":"slower loading and longer haul","set":{"cycle_scale":"11/10","haul_dump_return":"6/5"}},
+      {"name":"lower fill and higher truck costs","set":{"fill_scale":"9/10","truck_hourly":"6/5"}}
+    ],
+    "claims":[
+      {"claim":"Every configuration in the declared truck/mode/pass/trim space is evaluated","status":"measured by us","basis":"executable enumeration and equality assertion; independently checked against Python Fraction"},
+      {"claim":"Bucket payload follows volume times density times fill fraction","status":"published specification or quote","basis":"Caterpillar productivity method; numeric planning inputs remain assumed"},
+      {"claim":"The selected configuration minimizes unit operating cost in the constructed deterministic planning case","status":"model prediction","basis":"exact arithmetic comparisons in the declared finite candidate space"},
+      {"claim":"Savings, reliability and safe operating limits at the client's site","status":"to be validated","basis":"requires equipment limits, calibrated telemetry, operator and site engineering review; no field deployment claimed"}
+    ],
+    "boundaries":["All site parameters and monetary inputs are constructed assumptions, not client measurements.","Advisory decision support only; no autonomous control, certified safe operating procedure or hardware supplied.","The deterministic fleet-capacity model omits stochastic queues, heterogeneous trucks, grade, traction, stability and axle constraints; these must be calibrated/added before site use.","Numerical table of loading modes is not an empirically validated operator policy.","Opportunity eligibility and actual submission channel remain to be confirmed with yet2."],
+    "annex":{"markdown":"../swind-opportunities-2026-11-16/adaptive-loading/EVIDENCE_ANNEX.md","pdf":"../swind-opportunities-2026-11-16/adaptive-loading/EVIDENCE_ANNEX.pdf"}
+  },
+  "publish":{
+    "markdown":"../swind-opportunities-2026-11-16/adaptive-loading/PROPOSAL_EN.md",
+    "pdf":"../swind-opportunities-2026-11-16/adaptive-loading/PROPOSAL_EN.pdf",
+    "renderer":"../utils/md2pdf.py",
+    "forbidden_terms":[],
+    "collect_to":"../deliverables/new-opportunities-2026-11-16",
+    "extra":[{"markdown":"../swind-opportunities-2026-11-16/adaptive-loading/结果解读与提交说明_zh.md","pdf":"../swind-opportunities-2026-11-16/adaptive-loading/RESULTS_ZH.pdf"}]
+  }
+}

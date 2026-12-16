@@ -1,0 +1,28 @@
+{
+  "domain": "Replicate / block markers (DOE)",
+  "kind": "design_doe",
+  "status": "compute",
+  "identities": [
+    {"name": "total_runs", "lhs": "PLAN.base_runs * PLAN.replicates", "rhs": "PLAN.total_runs"}
+  ],
+  "formulas": [
+    {
+      "id": "PLAN",
+      "name": "Replicated design size",
+      "latex": "N'=N\\cdot r",
+      "values": {
+        "base_runs": "8",
+        "replicates": "2",
+        "total_runs": "16",
+        "blocks": "2"
+      },
+      "source": "8×2=16. Block confounding patterns Not computed."
+    },
+    {
+      "id": "CONFOUNDING",
+      "name": "Block confounding patterns",
+      "latex": "\\text{confounding}",
+      "source": "Block confounding analysis is Not computed."
+    }
+  ]
+}

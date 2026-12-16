@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "kind": "reliability",
+  "title": "Reliability — block / redundancy markers",
+  "note": "Planning identities only. Safety certification remains PENDING / Not computed.",
+  "packs": [
+    {"id": "series_reliability", "title": "Series reliability product markers", "path": "knowledge_base/reliability/series_reliability.json", "tags": ["rbd", "series"]},
+    {"id": "parallel_redundant", "title": "Parallel redundancy markers", "path": "knowledge_base/reliability/parallel_redundant.json", "tags": ["rbd", "parallel"]},
+    {"id": "mtbf_availability", "title": "MTBF / availability markers", "path": "knowledge_base/reliability/mtbf_availability.json", "tags": ["mtbf", "availability"]}
+  ]
+}

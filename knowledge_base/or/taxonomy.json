@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "kind": "or",
+  "title": "Operations Research — discrete planning packs",
+  "note": "NEW category, separate from industry / subjects / cs. Exact EPR enumeration for OR-style finite decisions.",
+  "packs": [
+    {"id": "assignment_balanced", "title": "Balanced assignment markers", "path": "knowledge_base/or/assignment_balanced.json", "tags": ["assignment", "matching"]},
+    {"id": "knapsack_01", "title": "0-1 knapsack capacity markers", "path": "knowledge_base/or/knapsack_01.json", "tags": ["knapsack", "budget"]},
+    {"id": "lot_sizing", "title": "Discrete lot sizing", "path": "knowledge_base/or/lot_sizing.json", "tags": ["inventory", "eoq"]},
+    {"id": "crew_shift_cover", "title": "Shift cover markers", "path": "knowledge_base/or/crew_shift_cover.json", "tags": ["roster", "cover"]},
+    {"id": "transport_hitchcock", "title": "Transportation balance markers", "path": "knowledge_base/or/transport_hitchcock.json", "tags": ["transport", "supply_demand"]}
+  ]
+}

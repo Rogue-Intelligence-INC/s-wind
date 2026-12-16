@@ -1,0 +1,20 @@
+{
+  "domain": "Straight cut synthetic pilot, no compliance claim",
+  "formulas": [
+    {
+      "id": "UNIT",
+      "name": "Integral millimetre",
+      "values": {
+        "mm_unit": "1"
+      },
+      "latex": "L=sum(l_i)+nk+h+t+r",
+      "source": "Conservation identity; signed shop inputs, not a product-standard cutting tolerance"
+    },
+    {
+      "id": "PRODUCT_REFERENCES",
+      "name": "Applicability references only",
+      "source": "GB/T6728-2025 and GB/T6892-2023 official status checked 2026-11-22; no verified clauses; no compliance certification",
+      "latex": "identity_reference_only"
+    }
+  ]
+}

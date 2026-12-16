@@ -1,0 +1,30 @@
+{
+  "domain": "Hub-spoke flow balance (logistics network)",
+  "kind": "logistics_net",
+  "status": "compute",
+  "identities": [
+    {"name": "in_equals_out", "lhs": "HUB.inflow", "rhs": "HUB.outflow"},
+    {"name": "spoke_sum", "lhs": "HUB.s1 + HUB.s2 + HUB.s3", "rhs": "HUB.inflow"}
+  ],
+  "formulas": [
+    {
+      "id": "HUB",
+      "name": "Single hub balance",
+      "latex": "\\sum_{\\mathrm{in}}=\\sum_{\\mathrm{out}}",
+      "values": {
+        "s1": "10",
+        "s2": "15",
+        "s3": "25",
+        "inflow": "50",
+        "outflow": "50"
+      },
+      "source": "Conservation at one hub. Multi-hub MILP Not computed."
+    },
+    {
+      "id": "MULTI_HUB_MILP",
+      "name": "Multi-hub network MILP",
+      "latex": "\\text{MILP}",
+      "source": "General multi-hub MILP solves are Not computed."
+    }
+  ]
+}

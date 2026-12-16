@@ -1,0 +1,29 @@
+{
+  "domain": "Orthogonal contrast markers (DOE)",
+  "kind": "design_doe",
+  "status": "compute",
+  "identities": [
+    {"name": "contrast_sums_zero", "lhs": "C.plus + C.minus", "rhs": "0"},
+    {"name": "pair_balance", "lhs": "C.n_plus", "rhs": "C.n_minus"}
+  ],
+  "formulas": [
+    {
+      "id": "C",
+      "name": "Two-level contrast counts",
+      "latex": "\\sum c_i=0",
+      "values": {
+        "plus": "4",
+        "minus": "-4",
+        "n_plus": "4",
+        "n_minus": "4"
+      },
+      "source": "Four +1 and four −1 levels (sum 0). Effect estimation / ANOVA Not computed."
+    },
+    {
+      "id": "ANOVA",
+      "name": "ANOVA / effect estimation",
+      "latex": "SS,\\ F",
+      "source": "ANOVA and regression effect estimation are Not computed."
+    }
+  ]
+}

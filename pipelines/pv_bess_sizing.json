@@ -1,0 +1,46 @@
+{
+  "project": "pv_bess_sizing",
+  "title": "Commercial rooftop PV + battery storage configuration and 25-year economics (GB 50797 / IEC 62548 / NEC 690, Guangdong TOU) — exact planning model",
+  "output_dir": "../swind-opportunities-2026-11-16/pv-bess-sizing/swind_run",
+  "libraries": [
+    "knowledge_base/engineering/pv_bess_sizing.json"
+  ],
+  "optimizer": {
+    "example": "pv_bess_optimize"
+  },
+  "verify": [
+    {
+      "name": "topcon580_string_voc_at_0C",
+      "sequence": "4403/80,4403/40,13209/80,4403/20,22015/80,13209/40",
+      "expect": "4403/80"
+    }
+  ],
+  "evidence": {
+    "factors": ["9/10", "11/10"],
+    "scenarios": [
+      {"name": "market exposure: export value -50 %, flat price -10 %", "set": {"export_price": "1/2", "flat_price": "9/10"}},
+      {"name": "narrower TOU spread: peak 1.5x, valley 0.5x flat", "set": {"peak_ratio": "15/17", "valley_ratio": "25/19"}},
+      {"name": "P90-type yield and 20 % dearer batteries", "set": {"yield_scale": "9/10", "bess_cabinet_cny": "6/5"}}
+    ],
+    "claims": [
+      {"claim": "Every tilt x module x inverter x string length x strings per inverter x inverter count x battery count combination in the declared space is evaluated, and feasible + rejected = evaluated = declared", "status": "measured by us", "basis": "executable enumeration with equality assertions on the declared space size and on the rejection tally"},
+      {"claim": "String voltage window, MPPT current, DC voltage drop, inverter DC loading, row spacing and TOU periods follow the cited clauses", "status": "published specification or quote", "basis": "GB 50797-2012 (2024 ed.) 6.4.2, 6.1.4, 7.2.2; NEC 2023 690.7(A), 690.8(A)(1); NB/T 10128-2019 3.3.4; IEC 62548-1:2023 6.5.2 (to be confirmed); 粤发改价格〔2021〕331号"},
+      {"claim": "Weather input reproduces the PVGIS-ERA5 annual plane-of-array irradiation for the site within 0.5 %", "status": "third-party measured", "basis": "PVGIS 5.3 hourly series 2005-2023 (reanalysis, not a ground station)"},
+      {"claim": "The reported design minimises 25-year net present cost within the declared space", "status": "model prediction", "basis": "exact arithmetic; illustrative equipment tables, declared load, prices and rule-based battery dispatch"},
+      {"claim": "Energy yield, clipping and battery revenue of the selected design", "status": "to be validated", "basis": "8760-h simulation (PVsyst or equivalent) with the customer's 15-min load data, real datasheets and quotes"},
+      {"claim": "Battery cabinets on the ground next to the transformer satisfy GB/T 51048-2025 12.2.2 / 12.2.5 and local fire-authority requirements", "status": "to be validated", "basis": "site layout and fire-authority review; applicability of the station standard to user-side cabinets to be confirmed"}
+    ],
+    "boundaries": [
+      "Module, inverter and battery tables are illustrative (datasheet-like typical values), not any manufacturer's data.",
+      "Weather is five class-mean days from reanalysis data; peaks are smoothed, so clipping is under-estimated and an 8760-h check is required.",
+      "Battery dispatch is a fixed transparent rule, not an optimised schedule; demand (capacity) charges, ancillary services and demand response are not modelled.",
+      "No structural roof check, shading from obstacles, cable sizing beyond the 1 % string drop check, protection coordination or grid-impact study.",
+      "Grid-connection approval, fire-authority acceptance and any stamped design are outside the computation.",
+      "Standard clause numbers were checked against public previews and secondary sources; purchased full texts must confirm items marked to be confirmed."
+    ],
+    "annex": {
+      "markdown": "../swind-opportunities-2026-11-16/pv-bess-sizing/EVIDENCE_ANNEX.md",
+      "pdf": "../swind-opportunities-2026-11-16/pv-bess-sizing/EVIDENCE_ANNEX.pdf"
+    }
+  }
+}

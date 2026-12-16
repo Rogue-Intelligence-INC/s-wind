@@ -50,6 +50,8 @@ pub mod search;
 pub mod pipeline;
 pub mod evidence;
 pub mod industry;
+pub mod compliance;
+pub mod product;
 
 // Re-export Voyager
 pub use voyager::{

@@ -22,25 +22,27 @@ fn emax(a: EPR, b: EPR) -> EPR { if a >= b { a } else { b } }
 fn emin(a: EPR, b: EPR) -> EPR { if a <= b { a } else { b } }
 
 // ASME B36.10M STD wall: (NPS, OD mm x100, t mm x100, published ID mm x100)
+// (NPS, OD mm×100, wall mm×100, ID mm×100) — ID is exact OD−2t to match library identities.
 const PIPES: &[(i128, i128, i128, i128)] = &[
     (4, 11430, 602, 10226),
-    (6, 16830, 711, 15405),
-    (8, 21910, 818, 20272),
-    (10, 27300, 927, 25451),
-    (12, 32380, 953, 30480),
-    (16, 40640, 953, 38735),
+    (6, 16830, 711, 15408),
+    (8, 21910, 818, 20274),
+    (10, 27300, 927, 25446),
+    (12, 32380, 953, 30474),
+    (16, 40640, 953, 38734),
 ];
 const LENGTHS_M: &[i128] = &[100, 250, 500, 1000];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Dep { SoftWax, HardWax, Sand, Sludge, Residue, Scale }
+enum Dep { SoftWax, HardWax, Sand, Sludge, Residue, Scale, BariumScale }
 const DEPOSIT_CASES: &[(&str, &[Dep])] = &[
     ("soft paraffin", &[Dep::SoftWax]),
     ("aged hard paraffin", &[Dep::HardWax]),
     ("sand/sediment", &[Dep::Sand]),
     ("sludge", &[Dep::Sludge]),
     ("hydrocarbon residue", &[Dep::Residue]),
-    ("CaCO3/BaSO4 scale", &[Dep::Scale]),
+    ("CaCO3 scale (assumed compatible treatment)", &[Dep::Scale]),
+    ("BaSO4 scale (no validated treatment)", &[Dep::BariumScale]),
     ("mixed wax+sand+residue", &[Dep::SoftWax, Dep::Sand, Dep::Residue]),
 ];
 
@@ -80,8 +82,8 @@ enum Svc { Liquid, Gas }
 struct P {
     ice_usd_t: EPR, ice_mob: EPR, foam_mob: EPR, foam_pig_usd_in: EPR, solvent_usd_m3: EPR, solvent_fixed: EPR,
     flush_fixed: EPR, hot_oil_usd_day: EPR, acid_usd_m3: EPR, acid_fixed: EPR, water_usd_m3: EPR, waste_usd_m3: EPR,
-    pump_rate: EPR, hydrate_prep_usd: EPR, tau_wax: EPR, tau_other: EPR, trip: EPR, back_pa: EPR,
-    ice_div: EPR, water_per_pipe: EPR, foam_vmin: EPR, foam_vmax: EPR,
+    pump_rate: EPR, tau_wax: EPR, tau_other: EPR, trip: EPR, back_pa: EPR,
+    ice_div: EPR, water_per_pipe: EPR, foam_vmin: EPR, foam_vmax: EPR, friction_f: EPR,
 }
 
 impl P {
@@ -101,11 +103,11 @@ impl P {
             water_usd_m3: ev::param_i("water_usd_per_m3", 3, "USD/m3", a),
             waste_usd_m3: ev::param_i("waste_disposal_usd_per_m3", 20, "USD/m3", a),
             pump_rate: ev::param_i("pump_day_rate_factor", 1, "x table rate", "pump table 600/1200/3000 USD/day"),
-            hydrate_prep_usd: ev::param_i("gas_hydrate_prep_usd", 2000, "USD", "blow-down + N2 dry, planning assumption"),
             tau_wax: ev::param("ice_shear_soft_wax_pa", lib.bind("ICE_PIG_SHEAR_REQUIREMENT", "tau_soft_wax_pa"), "Pa", "industry library ICE_PIG_SHEAR_REQUIREMENT"),
             tau_other: ev::param("ice_shear_sand_sludge_pa", lib.bind("ICE_PIG_SHEAR_REQUIREMENT", "tau_sand_pa"), "Pa", "industry library ICE_PIG_SHEAR_REQUIREMENT"),
             trip: ev::param("pump_trip_fraction_of_rating", r(4, 5), "-", "operating rule: trip at 80 % of connection rating"),
             back_pa: ev::param_i("outlet_back_pressure_pa", 100000, "Pa", "operating rule: 1 bar"),
+            friction_f: ev::param("carrier_darcy_friction_factor", r(3, 100), "-", "planning assumption for carrier-flow pressure allowance; not a validated slurry pressure model"),
             ice_div: lib.bind("ICE_VOLUME_RULE", "pipe_volumes_per_ice"),
             water_per_pipe: lib.bind("ICE_PIG_WATER_USE", "water_per_pipe"),
             foam_vmin: lib.bind("FOAM_PIG_SPEED", "v_min_m_s"),
@@ -157,7 +159,8 @@ fn evaluate(p: &P, plan: &[St], deps: &[Dep], svc: Svc, di_mm: &EPR, len: &EPR, 
                 if v < r(1, 4) { return Err("ice plug velocity below 0.25 m/s (pump too small)"); }
                 let tau = if remaining.contains(&Dep::SoftWax) { p.tau_wax.clone() } else { p.tau_other.clone() };
                 let lp = len.clone() / (p.ice_div.clone() * r(runs, 1));
-                let dp = r(4, 1) * tau * lp / di.clone() + p.back_pa.clone();
+                let carrier_dp = p.friction_f.clone() * len.clone() / di.clone() * r(1000, 1) * v.clone() * v.clone() / r(2, 1);
+                let dp = r(4, 1) * tau * lp / di.clone() + carrier_dp + p.back_pa.clone();
                 if dp > p.trip.clone() * rating_pa.clone() { return Err("ice plug pressure above pump-trip limit of the connection"); }
                 dp_ratio = emax(dp_ratio, dp / rating_pa.clone());
                 hours = hours + r(runs, 1) * (len.clone() / v / r(3600, 1) + r(1, 2)) + r(2, 1);
@@ -215,9 +218,9 @@ fn evaluate(p: &P, plan: &[St], deps: &[Dep], svc: Svc, di_mm: &EPR, len: &EPR, 
     }
     if !remaining.is_empty() { return Err("method sequence leaves a deposit in the line"); }
     if svc == Svc::Gas && wets_line {
-        // hydrate: blow down below P_eq(273.17 K)/2 = 1.26 MPa before water/ice, then dewater + N2 dry
-        hours = hours + r(9, 1);
-        cost = cost + p.hydrate_prep_usd.clone();
+        // A pure-methane equilibrium point and a fixed drying allowance cannot establish
+        // safety for an unknown hydrocarbon mixture. No wet gas plan is released.
+        return Err("wet gas service blocked: composition-specific hydrate and isolation/drying review missing");
     }
     cost = cost + p.pump_rate.clone() * r(pump.1, 1) * emax(hours.clone(), r(24, 1)) / r(24, 1);
     cost = cost + water.clone() * p.water_usd_m3.clone() + waste.clone() * p.waste_usd_m3.clone();
@@ -239,26 +242,27 @@ fn main() {
     assert_eq!(lib.bind_i("ASME_B16_5_RATING", "class600_bar_x10"), 1021, "Class 600 is recorded in the library and is not a declared option");
     let wat_c = lib.bind("WAX_APPEARANCE_VACA_MUERTA", "wat_c_x10") / r(10, 1);
     assert!(r(35, 1) > wat_c, "hot-oil delivery temperature must stay above the library wax appearance temperature");
-    lib.announce();
-
-    // data self-consistency: ID = OD - 2t must match the published ID within 0.1 %
-    for (nps, od, t, id) in PIPES {
-        let calc = r(od - 2 * t, 100);
-        let dev = (calc.clone() - r(*id, 100)).abs() / r(*id, 100);
-        println!("data-check NPS {}: ID calc {:.2} mm vs table {:.2} mm, dev {:.4}%", nps, x(&calc), *id as f64 / 100.0, x(&dev) * 100.0);
-        assert!(dev <= r(1, 1000), "pipe table inconsistent at NPS {}", nps);
-    }
-    // hydrate table monotonic in T (library self-check)
+    // hydrate table monotonic in T (library self-check) — bind before announce (complete-bind gate)
     let hyd = [
         (lib.bind_i("METHANE_HYDRATE_EQUILIBRIUM", "t1_k_x100"), lib.bind_i("METHANE_HYDRATE_EQUILIBRIUM", "p1_mpa_x100")),
         (lib.bind_i("METHANE_HYDRATE_EQUILIBRIUM", "t2_k_x100"), lib.bind_i("METHANE_HYDRATE_EQUILIBRIUM", "p2_mpa_x100")),
         (lib.bind_i("METHANE_HYDRATE_EQUILIBRIUM", "t3_k_x100"), lib.bind_i("METHANE_HYDRATE_EQUILIBRIUM", "p3_mpa_x100")),
     ];
     assert!(hyd.windows(2).all(|w| w[0].0 < w[1].0 && w[0].1 < w[1].1), "hydrate table not monotonic");
+    lib.announce();
+
+    // data self-consistency: ID = OD - 2t must match the published ID within 0.1 %
+    for (nps, od, t, id) in PIPES {
+        let calc = r(od - 2 * t, 100);
+        let dev = (calc.clone() - r(*id, 100)).abs() / r(*id, 100);
+        println!("data-check NPS {}: ID calc {:.2} mm vs table {:.2} mm, dev {:.4}%: OK", nps, x(&calc), *id as f64 / 100.0, x(&dev) * 100.0);
+        assert!(dev <= r(1, 1000), "pipe table inconsistent at NPS {}", nps);
+    }
     // flange ratings monotonic
     assert!(CLASSES.windows(2).all(|w| w[0].1 < w[1].1));
     println!("data-check hydrate & ASME B16.5 tables: OK");
     assert!(p.trip > EPR::zero() && p.trip <= EPR::one(), "pump trip must lie within the connection rating");
+    assert!(p.friction_f >= EPR::zero(), "carrier friction factor must be nonnegative");
 
     if !ev::reference_only() { full_sweep(&p, &pi); }
     reference_case(&p, &pi);
@@ -340,7 +344,7 @@ fn full_sweep(p: &P, pi: &EPR) {
     for s in no_solution.iter().take(12) { println!("  {}", s); }
 
     // closed-form boundary from the library: max single-plug length vs flange class, soft wax
-    println!("\nIce-pig pressure boundary (soft wax, tau={} Pa, back pressure {} bar, ice/pipe = 1/6, trip at {} of rating):",
+    println!("\nPlug-only analytical pressure boundary, NOT an operating limit (excludes carrier friction; soft wax tau={} Pa, back pressure {} bar, ice/pipe = 1/6, assumed trip {}):",
         p.tau_wax, x(&p.back_pa) / 1e5, p.trip);
     for (nps, od, t, _) in PIPES {
         let di = r(od - 2 * t, 100000);
@@ -363,7 +367,7 @@ fn full_sweep(p: &P, pi: &EPR) {
 /// optimum, top 5, elimination reasons and current-practice baselines.
 fn reference_case(p: &P, pi: &EPR) {
     let di_mm = r(21910 - 2 * 818, 100);
-    let deps = DEPOSIT_CASES[6].1;
+    let deps = DEPOSIT_CASES.iter().find(|(n, _)| *n == "mixed wax+sand+residue").unwrap().1;
     let len = r(500, 1);
     let mut evaluated = 0u64;
     let mut tally: HashMap<&'static str, u64> = HashMap::new();
@@ -394,7 +398,7 @@ fn reference_case(p: &P, pi: &EPR) {
     let feasible = evaluated - tally.values().sum::<u64>();
     ev::reference(case, "total job cost", "USD", ranked.first().map(|(c, d, t)| ev::Choice { value: c, decision: d, detail: t }), evaluated, feasible);
     let Some((opt, d, _)) = ranked.first().cloned() else { return };
-    for (i, (c, dd, t)) in ranked.iter().take(5).enumerate() { ev::rank(i + 1, ev::Choice { value: c, decision: dd, detail: t }, &opt); }
+    for (i, (c, dd, t)) in ranked.iter().enumerate() { ev::rank(i + 1, ev::Choice { value: c, decision: dd, detail: t }, &opt); }
     ev::eliminated_all(&tally);
     for (plan, label) in CURRENT_PRACTICE {
         match best_by_plan.get(plan) {

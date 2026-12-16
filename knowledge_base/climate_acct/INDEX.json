@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "climate_acct",
+  "count": 3,
+  "paths": [
+    "knowledge_base/climate_acct/grid_factor.json",
+    "knowledge_base/climate_acct/fuel_co2.json",
+    "knowledge_base/climate_acct/activity_rollups.json"
+  ]
+}

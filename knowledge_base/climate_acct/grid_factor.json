@@ -1,0 +1,27 @@
+{
+  "domain": "Grid emission factor markers (climate accounting)",
+  "kind": "climate_acct",
+  "status": "compute",
+  "identities": [
+    {"name": "kg_from_mwh", "lhs": "GRID.kg_co2", "rhs": "GRID.mwh * GRID.kg_per_mwh"}
+  ],
+  "formulas": [
+    {
+      "id": "GRID",
+      "name": "Scope-2 location planning",
+      "latex": "E=A\\cdot e",
+      "values": {
+        "mwh": "1000",
+        "kg_per_mwh": "400",
+        "kg_co2": "400000"
+      },
+      "source": "Planning e=400 kg/MWh × 1000 MWh. Official eGRID/IEA factors: bind after edition check; market-based instruments Not computed."
+    },
+    {
+      "id": "RECS_MARKET",
+      "name": "RECs / market-based instruments",
+      "latex": "\\text{market-based}",
+      "source": "REC/GO market-based Scope-2 claims are Not computed."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "distribution": "swind-sdk",
+  "version": "0.1.0rc1",
+  "wheel": "swind_sdk-0.1.0rc1-cp312-none-any.whl",
+  "wheel_sha256": "40c138379cd84d81890c66f4e5f3d8398585ec14d7423ba7a2f63482aa1f3d46",
+  "modules": 6,
+  "published": false,
+  "checks": {
+    "wheel_build": true,
+    "isolated_import": true
+  },
+  "binary_enc": {
+    "path": "swind.exe.enc",
+    "sha256": "c75d1e93f06e27436948a875c0b147e7364da1c019ea70dcbb4a66ba9fd0fa1c",
+    "source": "C:\\Users\\jouly\\Ai\\rogue-products\\s-wind\\target\\debug\\swind.exe"
+  },
+  "note": "Wheel stays local; git push ships source + this candidate freeze only."
+}

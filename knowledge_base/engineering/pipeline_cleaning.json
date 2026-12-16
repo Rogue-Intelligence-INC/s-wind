@@ -1,89 +1,172 @@
 {
   "domain": "Pipeline Cleaning (oil & gas gathering / facility piping)",
+  "identities": [
+    {"name": "nps4_id_od_wall", "lhs": "PIPE_INTERNAL_VOLUME.nps4_id_mm_x100", "rhs": "PIPE_INTERNAL_VOLUME.nps4_od_mm_x100 - 2 * PIPE_INTERNAL_VOLUME.nps4_t_mm_x100"},
+    {"name": "nps6_id_od_wall", "lhs": "PIPE_INTERNAL_VOLUME.nps6_id_mm_x100", "rhs": "PIPE_INTERNAL_VOLUME.nps6_od_mm_x100 - 2 * PIPE_INTERNAL_VOLUME.nps6_t_mm_x100"},
+    {"name": "nps8_id_od_wall", "lhs": "PIPE_INTERNAL_VOLUME.nps8_id_mm_x100", "rhs": "PIPE_INTERNAL_VOLUME.nps8_od_mm_x100 - 2 * PIPE_INTERNAL_VOLUME.nps8_t_mm_x100"},
+    {"name": "nps10_id_od_wall", "lhs": "PIPE_INTERNAL_VOLUME.nps10_id_mm_x100", "rhs": "PIPE_INTERNAL_VOLUME.nps10_od_mm_x100 - 2 * PIPE_INTERNAL_VOLUME.nps10_t_mm_x100"},
+    {"name": "nps12_id_od_wall", "lhs": "PIPE_INTERNAL_VOLUME.nps12_id_mm_x100", "rhs": "PIPE_INTERNAL_VOLUME.nps12_od_mm_x100 - 2 * PIPE_INTERNAL_VOLUME.nps12_t_mm_x100"},
+    {"name": "nps16_id_od_wall", "lhs": "PIPE_INTERNAL_VOLUME.nps16_id_mm_x100", "rhs": "PIPE_INTERNAL_VOLUME.nps16_od_mm_x100 - 2 * PIPE_INTERNAL_VOLUME.nps16_t_mm_x100"}
+  ],
   "formulas": [
     {
       "id": "PIPE_INTERNAL_VOLUME",
       "name": "Internal pipe volume",
       "latex": "V = \\frac{\\pi}{4} D_i^2 L,\\quad D_i = D_o - 2t",
-      "variables": {"V": "Internal volume (m^3)", "D_i": "Internal diameter", "D_o": "Outside diameter (ASME B36.10M)", "t": "Wall thickness (STD)", "L": "Length"},
-      "values": {"nps4_od_mm_x100": "11430", "nps4_t_mm_x100": "602", "nps4_id_mm_x100": "10226", "nps6_od_mm_x100": "16830", "nps6_t_mm_x100": "711", "nps6_id_mm_x100": "15405", "nps8_od_mm_x100": "21910", "nps8_t_mm_x100": "818", "nps8_id_mm_x100": "20272", "nps10_od_mm_x100": "27300", "nps10_t_mm_x100": "927", "nps10_id_mm_x100": "25451", "nps12_od_mm_x100": "32380", "nps12_t_mm_x100": "953", "nps12_id_mm_x100": "30480", "nps16_od_mm_x100": "40640", "nps16_t_mm_x100": "953", "nps16_id_mm_x100": "38735"},
-      "source": "ASME B36.10M-2018 Welded and Seamless Wrought Steel Pipe"
+      "variables": {
+        "V": "Internal volume (m^3)",
+        "D_i": "Internal diameter",
+        "D_o": "Outside diameter (ASME B36.10M)",
+        "t": "Wall thickness (STD)",
+        "L": "Length"
+      },
+      "values": {
+        "nps4_od_mm_x100": "11430",
+        "nps4_t_mm_x100": "602",
+        "nps4_id_mm_x100": "10226",
+        "nps6_od_mm_x100": "16830",
+        "nps6_t_mm_x100": "711",
+        "nps6_id_mm_x100": "15408",
+        "nps8_od_mm_x100": "21910",
+        "nps8_t_mm_x100": "818",
+        "nps8_id_mm_x100": "20274",
+        "nps10_od_mm_x100": "27300",
+        "nps10_t_mm_x100": "927",
+        "nps10_id_mm_x100": "25446",
+        "nps12_od_mm_x100": "32380",
+        "nps12_t_mm_x100": "953",
+        "nps12_id_mm_x100": "30474",
+        "nps16_od_mm_x100": "40640",
+        "nps16_t_mm_x100": "953",
+        "nps16_id_mm_x100": "38734"
+      },
+      "source": "ASME B36.10M-2018 Welded and Seamless Wrought Steel Pipe. OD and wall as published; ID stored as exact OD-2t (mm x100) so library identities hold in EPR — not a separately rounded catalogue ID."
     },
     {
       "id": "ICE_PIG_FORCE_BALANCE",
       "name": "Driving pressure of a plug-flow ice pig",
       "latex": "\\Delta p = \\frac{4\\,\\tau_w\\,L_p}{D_i}",
-      "variables": {"Δp": "Pressure difference across the ice plug", "τ_w": "Wall shear stress applied by the ice slurry (Pa)", "L_p": "Ice plug length", "D_i": "Internal diameter"},
+      "variables": {
+        "Δp": "Pressure difference across the ice plug",
+        "τ_w": "Wall shear stress applied by the ice slurry (Pa)",
+        "L_p": "Ice plug length",
+        "D_i": "Internal diameter"
+      },
       "source": "Axial force balance on a Bingham plug; ice slurry pigging literature (Quarini et al., Univ. of Bristol; Shire et al.)"
     },
     {
       "id": "ICE_PIG_SHEAR_REQUIREMENT",
       "name": "Wall shear needed per deposit class",
       "latex": "\\tau_w \\ge 400\\,\\mathrm{Pa}\\ (\\text{soft paraffin}),\\quad \\tau_w \\ge 200\\,\\mathrm{Pa}\\ (\\text{sand/sediment})",
-      "variables": {"τ_w": "Wall shear stress"},
-      "values": {"tau_soft_wax_pa": "400", "tau_sand_pa": "200"},
-      "source": "Ice pigging trials reported by SUEZ / Aqualogy and Bristol ice-pigging studies (95-100% removal of wax and sand in 24-inch test loop)"
+      "variables": {
+        "τ_w": "Wall shear stress"
+      },
+      "values": {
+        "tau_soft_wax_pa": "400",
+        "tau_sand_pa": "200"
+      },
+      "source": "Planning thresholds for this computational illustration (400 Pa wax / 200 Pa sand). Specific applicability and removal efficacy are unverified; SUEZ water-network precedents do not validate YPF hydrocarbon cleaning."
     },
     {
       "id": "ICE_SLURRY_PIG_REGIME",
       "name": "Ice fraction for pig-like behaviour",
       "latex": "\\phi_{ice} \\ge 0.40 \\Rightarrow \\text{plug flow};\\quad \\tau_w \\approx 10\\text{-}500\\times\\tau_{w,water}",
-      "variables": {"φ_ice": "Ice mass fraction of slurry"},
-      "source": "Quarini & Shire, 'A review of fluid-driven pipeline pigs and their applications', Proc. IMechE E (2007)"
+      "variables": {
+        "φ_ice": "Ice mass fraction of slurry"
+      },
+      "source": "Historical ice-slurry literature is background context only; regime and wall shear depend on slurry rheology, ice fraction and actual geometry, not validated by applicant."
     },
     {
       "id": "ICE_VOLUME_RULE",
       "name": "Ice slurry volume per pipe volume",
       "latex": "V_{pipe}/V_{ice} \\in [6, 10]",
-      "variables": {"V_pipe": "Pipe internal volume", "V_ice": "Ice slurry volume"},
-      "values": {"pipe_volumes_per_ice": "6"},
+      "variables": {
+        "V_pipe": "Pipe internal volume",
+        "V_ice": "Ice slurry volume"
+      },
+      "values": {
+        "pipe_volumes_per_ice": "6"
+      },
       "source": "Ice pigging service provider guidance (industrial ice pigging, oil & gas). The model uses the low end of the [6, 10] range: more ice, a conservative cost."
     },
     {
       "id": "ICE_PIG_WATER_USE",
       "name": "Water consumption of ice pigging",
       "latex": "V_{water} \\approx 1.25\\,V_{pipe};\\ t_{return} \\approx 2\\,h",
-      "variables": {"V_water": "Total water used", "t_return": "Return to service"},
-      "values": {"water_per_pipe": "5/4"},
+      "variables": {
+        "V_water": "Total water used",
+        "t_return": "Return to service"
+      },
+      "values": {
+        "water_per_pipe": "5/4"
+      },
       "source": "United Utilities (UK) ice pigging programme reports"
     },
     {
       "id": "METHANE_HYDRATE_EQUILIBRIUM",
       "name": "Methane hydrate equilibrium (pure water)",
       "latex": "P_{eq}(273.17K)=2.52\\,MPa,\\ P_{eq}(277.26K)=3.89\\,MPa,\\ P_{eq}(283.29K)=7.43\\,MPa",
-      "variables": {"P_eq": "Equilibrium pressure", "T": "Temperature"},
-      "values": {"t1_k_x100": "27317", "p1_mpa_x100": "252", "t2_k_x100": "27726", "p2_mpa_x100": "389", "t3_k_x100": "28329", "p3_mpa_x100": "743"},
+      "variables": {
+        "P_eq": "Equilibrium pressure",
+        "T": "Temperature"
+      },
+      "values": {
+        "t1_k_x100": "27317",
+        "p1_mpa_x100": "252",
+        "t2_k_x100": "27726",
+        "p2_mpa_x100": "389",
+        "t3_k_x100": "28329",
+        "p3_mpa_x100": "743"
+      },
       "source": "Sloan & Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008), CH4 data"
     },
     {
       "id": "ASME_B16_5_RATING",
       "name": "Flange pressure-temperature rating, Group 1.1 at 38 C",
       "latex": "\\text{Class }150=19.6\\,bar,\\ 300=51.1\\,bar,\\ 600=102.1\\,bar",
-      "variables": {"Class": "Flange class"},
-      "values": {"class150_bar_x10": "196", "class300_bar_x10": "511", "class600_bar_x10": "1021"},
+      "variables": {
+        "Class": "Flange class"
+      },
+      "values": {
+        "class150_bar_x10": "196",
+        "class300_bar_x10": "511",
+        "class600_bar_x10": "1021"
+      },
       "source": "ASME B16.5-2020 Table 2-1.1. The declared connection options are Class 150 and Class 300; Class 600 is recorded and not offered."
     },
     {
       "id": "FOAM_PIG_SPEED",
       "name": "Foam pig operating speed window",
       "latex": "0.1 \\le v \\le 2\\ m/s",
-      "variables": {"v": "Pig velocity"},
-      "values": {"v_min_m_s": "1/10", "v_max_m_s": "2"},
+      "variables": {
+        "v": "Pig velocity"
+      },
+      "values": {
+        "v_min_m_s": "1/10",
+        "v_max_m_s": "2"
+      },
       "source": "Pigging service guidance for foam/poly pigs in non-piggable lines"
     },
     {
       "id": "FLOW_VELOCITY",
       "name": "Bulk velocity",
       "latex": "v = \\frac{Q}{A},\\ A=\\frac{\\pi}{4}D_i^2",
-      "variables": {"Q": "Volumetric flow", "A": "Flow area"},
+      "variables": {
+        "Q": "Volumetric flow",
+        "A": "Flow area"
+      },
       "source": "Continuity equation"
     },
     {
       "id": "WAX_APPEARANCE_VACA_MUERTA",
       "name": "Wax appearance temperature, Vaca Muerta crudes",
       "latex": "WAT \\approx 25.5\\text{-}28.2\\,^{\\circ}C;\\ \\text{Medanito pour point} \\approx -36\\,^{\\circ}C,\\ wax\\ 2.9\\,wt\\%",
-      "variables": {"WAT": "Wax appearance temperature"},
-      "values": {"wat_c_x10": "282"},
+      "variables": {
+        "WAT": "Wax appearance temperature"
+      },
+      "values": {
+        "wat_c_x10": "282"
+      },
       "source": "SPE/LACPEC papers on Vaca Muerta paraffin deposition; Medanito crude assay"
     },
     {
