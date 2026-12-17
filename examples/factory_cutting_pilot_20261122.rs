@@ -33,7 +33,7 @@ fn greedy(i:&Input)->Option<Plan>{
 }
 fn main(){
  let args:Vec<_>=env::args().collect();let default=PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../swind-opportunities-2026-11-22/factory-cutting-pilot");
- let input=args.get(1).map(PathBuf::from).unwrap_or(default.join("demo/input.json"));let output=args.get(2).map(PathBuf::from).unwrap_or(default.join("outputs/result.json"));
+ let input=args.get(1).map(PathBuf::from).unwrap_or(default.join("demo/input.json"));let output=args.get(2).map(PathBuf::from).or_else(||ev::output_dir().map(|d|d.join("result.json"))).unwrap_or(default.join("outputs/result.json"));
  let i:Input=serde_json::from_str(&fs::read_to_string(input).unwrap()).unwrap();assert!(i.pieces.len()<=12&&i.bars.len()<=16);
  assert!(i.bars.len()*(1usize<<(2*i.pieces.len()))*3<=60_000_000,"pilot conservative work bound");
  let c=&i.shop;assert!(c.kerf_mm>=0&&c.head_loss_mm>=0&&c.tail_loss_mm>=0&&c.min_reuse_mm>0&&c.min_bar_mm>0&&c.max_bar_mm>=c.min_bar_mm);assert!(c.head_loss_mm==0||c.head_loss_mm>=c.kerf_mm);assert!(c.tail_loss_mm==0||c.tail_loss_mm>=c.kerf_mm);

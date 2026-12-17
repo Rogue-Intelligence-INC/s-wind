@@ -29,6 +29,7 @@
 //! # Usage
 //! ```rust
 //! use s_wind::blondle::BlondleBundle;
+//! use s_wind::knowledge::KnowledgeBase;
 //!
 //! let mut kb = KnowledgeBase::new();
 //! BlondleBundle::load_all(&mut kb);

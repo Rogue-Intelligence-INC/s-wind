@@ -85,6 +85,10 @@ pub struct VerifySeq {
     /// Substring the recovered formula must contain (consistency check against the library law).
     #[serde(default)]
     pub expect: Option<String>,
+    /// Optional minimum Fate grade (e.g. "CandidateLaw"). When declared, gate 5 also requires the real
+    /// grade to reach it; the expect substring alone never certifies a law.
+    #[serde(default)]
+    pub min_grade: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -215,8 +219,25 @@ fn build_kb(m: &Manifest, log: &mut String) -> Result<(KnowledgeBase, String), S
     Ok((kb, detail))
 }
 
+/// Cargo's target directory for this crate: CARGO_TARGET_DIR, else CARGO_BUILD_TARGET_DIR, else
+/// <crate>/target. A relative value is relative to the crate root (the pipeline runs cargo there).
+fn target_dir_from(cargo_target_dir: Option<String>, cargo_build_target_dir: Option<String>, crate_root: &Path) -> PathBuf {
+    match cargo_target_dir.or(cargo_build_target_dir).filter(|s| !s.trim().is_empty()) {
+        Some(d) => { let p = PathBuf::from(d); if p.is_absolute() { p } else { crate_root.join(p) } }
+        None => crate_root.join("target"),
+    }
+}
+
+fn target_dir() -> PathBuf {
+    target_dir_from(std::env::var("CARGO_TARGET_DIR").ok(), std::env::var("CARGO_BUILD_TARGET_DIR").ok(), &root())
+}
+
+fn example_exe_in(target: &Path, example: &str) -> PathBuf {
+    target.join("release").join("examples").join(format!("{}{}", example, std::env::consts::EXE_SUFFIX))
+}
+
 fn example_exe(m: &Manifest) -> PathBuf {
-    root().join("target").join("release").join("examples").join(format!("{}{}", m.optimizer.example, std::env::consts::EXE_SUFFIX))
+    example_exe_in(&target_dir(), &m.optimizer.example)
 }
 
 /// `EVIDENCE {json}` lines printed by an optimiser through `crate::evidence`.
@@ -283,7 +304,7 @@ fn baseline_stage(ev: &Evidence) -> Result<String, String> {
 struct SensRow { what: String, factor: String, decision: Option<String>, value: Option<f64>, failed: Option<String> }
 
 /// Stage 4: rerun the reference case with each declared parameter scaled by each factor, and each named scenario.
-fn sensitivity_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence) -> Result<(String, Vec<SensRow>), String> {
+fn sensitivity_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence, out_dir: &Path) -> Result<(String, Vec<SensRow>), String> {
     let base = ev.reference.as_ref().ok_or("no reference case")?;
     let base_dec = s(base, "decision").to_string();
     let names: Vec<&str> = ev.params.iter().map(|p| s(p, "name")).collect();
@@ -303,7 +324,8 @@ fn sensitivity_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence) -> Result<(
     let mut rows = Vec::new();
     for (what, factor, env) in jobs {
         let o = Command::new(&exe).current_dir(root()).args(&m.optimizer.args)
-            .env("SWIND_MODE", "reference").env("SWIND_PARAMS", &env).output().map_err(|e| format!("run {}: {}", exe.display(), e))?;
+            .env("SWIND_MODE", "reference").env("SWIND_PARAMS", &env)
+            .env("SWIND_OUTPUT_DIR", out_dir.join("sensitivity_scratch")).output().map_err(|e| format!("run {}: {}", exe.display(), e))?;
         let row = if o.status.success() {
             let e = parse_evidence(&String::from_utf8_lossy(&o.stdout));
             let r = e.reference.ok_or_else(|| format!("rerun '{}' printed no reference case", env))?;
@@ -367,7 +389,7 @@ fn evidence_stage(m: &Manifest, cfg: &EvidenceCfg, ev: &Evidence, sens: &[SensRo
     let _ = writeln!(md, "| Item | Value |\n|---|---|");
     let _ = writeln!(md, "| Case | {} |", md_cell(s(r, "case")));
     let _ = writeln!(md, "| Objective (minimised) | {} ({}) |", s(r, "objective"), unit);
-    let _ = writeln!(md, "| Configurations evaluated / feasible | {} / {} |", r["evaluated"], r["feasible"]);
+    let _ = writeln!(md, "| Configurations evaluated / feasible — reference case only (the whole declared space is in section 1) | {} / {} |", r["evaluated"], r["feasible"]);
     let _ = writeln!(md, "| Optimum | {} |", md_cell(base_dec));
     let _ = writeln!(md, "| Detail | {} |", md_cell(s(r, "detail")));
     let _ = writeln!(md, "| Objective value | {:.2} {} (exact {}) |\n", base_v, unit, s(r, "value"));
@@ -460,7 +482,11 @@ fn run_optimizer(m: &Manifest, out: &Path) -> Result<(String, Vec<String>, Strin
         return Err(format!("build of example {} failed:\n{}", m.optimizer.example, String::from_utf8_lossy(&b.stderr)));
     }
     let exe = example_exe(m);
-    let o = Command::new(&exe).current_dir(root()).args(&m.optimizer.args).output()
+    if !exe.exists() {
+        return Err(format!("built example not found at {} (target dir {})", exe.display(), target_dir().display()));
+    }
+    // Optimisers write their own files under the manifest's declared output dir (crate::evidence::output_dir).
+    let o = Command::new(&exe).current_dir(root()).args(&m.optimizer.args).env("SWIND_OUTPUT_DIR", out).output()
         .map_err(|e| format!("run {}: {}", exe.display(), e))?;
     let stdout = String::from_utf8_lossy(&o.stdout).into_owned();
     let stderr = String::from_utf8_lossy(&o.stderr).into_owned();
@@ -483,7 +509,52 @@ fn run_optimizer(m: &Manifest, out: &Path) -> Result<(String, Vec<String>, Strin
     Ok((format!("{} | {} | {} data-check OK, {} PENDING (scope-only)", space, closure, ok_n, pending_n), optima, stdout))
 }
 
-struct VerifyRow { name: String, verified: String, grade: String, loop_status: String, full_status: String, formula: String, expect_ok: Option<bool>, queued: Option<String> }
+struct VerifyRow {
+    name: String,
+    verified: String,
+    grade: String,
+    loop_status: String,
+    full_status: String,
+    formula: String,
+    expect_ok: Option<bool>,
+    grade_ok: Option<bool>,
+    /// Voyager reverse-verify of Fate formula (required when expect is declared)
+    reverse_ok: Option<bool>,
+    min_grade: Option<String>,
+    queued: Option<String>,
+}
+
+/// Rank of a Fate grade label (Debug form of DiscoveryStatus); higher is stronger. Known is not a law.
+fn grade_rank(label: &str) -> Option<u8> {
+    match label {
+        "Known" => Some(0), "TrivialInterpolation" => Some(1), "DescriptiveOnly" => Some(2),
+        "CandidateLaw" => Some(3), "StrongCandidate" => Some(4), "GenuineDiscovery" => Some(5),
+        "none" => Some(0), _ => None,
+    }
+}
+
+/// Gate 5. Checks per sequence:
+/// - expectation: recovered Fate formula contains the declared substring;
+/// - Voyager reverse-verify of that Fate formula (when expect is declared);
+/// - grade: only when min_grade is declared.
+/// Without min_grade the gate does NOT certify a law.
+fn verification_gate(rows: &[VerifyRow]) -> (bool, String) {
+    let bad_expect: Vec<&str> = rows.iter().filter(|r| r.expect_ok == Some(false)).map(|r| r.name.as_str()).collect();
+    let bad_reverse: Vec<&str> = rows.iter().filter(|r| r.reverse_ok == Some(false)).map(|r| r.name.as_str()).collect();
+    let bad_grade: Vec<String> = rows.iter().filter(|r| r.grade_ok == Some(false))
+        .map(|r| format!("{} ({} < {})", r.name, r.grade, r.min_grade.clone().unwrap_or_default())).collect();
+    let grades = rows.iter().map(|r| format!("{}={}", r.name, r.grade)).collect::<Vec<_>>().join(", ");
+    let required = rows.iter().filter(|r| r.min_grade.is_some()).count();
+    let d = format!(
+        "{} sequence(s) × {{verified, self-loop, full}} + Voyager reverse-audit; expectation mismatches: {}; reverse-verify failures: {}; grade requirement: {}; Fate grades: {}",
+        rows.len(),
+        if bad_expect.is_empty() { "none".into() } else { bad_expect.join(", ") },
+        if bad_reverse.is_empty() { "none".into() } else { bad_reverse.join(", ") },
+        if required == 0 { "none declared — this gate checks formula consistency only and does not certify a law".to_string() }
+        else if bad_grade.is_empty() { format!("{} declared, all met", required) } else { format!("{} declared, NOT met: {}", required, bad_grade.join(", ")) },
+        if grades.is_empty() { "—".to_string() } else { grades });
+    (bad_expect.is_empty() && bad_reverse.is_empty() && bad_grade.is_empty(), d)
+}
 
 /// Stage 3 + review track: all three Fate paths and the Voyager derivation documents per sequence.
 fn verify(m: &Manifest, kb: &mut KnowledgeBase, out: &Path) -> Result<Vec<VerifyRow>, String> {
@@ -506,8 +577,9 @@ fn verify(m: &Manifest, kb: &mut KnowledgeBase, out: &Path) -> Result<Vec<Verify
 
         let mut fate_full = Fate::new();
         let full = fate_full.full_exploration(&sig, kb);
-        let full_status = format!("{:?} | Voyager: {} verified={} | Space: {} | OEIS: {}",
+        let full_status = format!("{:?} | Voyager: {} verified(in-sample)={} | Fate vs Voyager: {}{} | Space: {} | OEIS: {}",
             full.final_status, full.voyager_equation.clone().unwrap_or_else(|| "no equation".into()), full.voyager_verified,
+            if full.formula_mismatch_warning() { "WARNING " } else { "" }, full.fate_voyager_note,
             full.space_hausdorff, full.oeis_match.clone().unwrap_or_else(|| "no match".into()));
 
         let vsig = SignalBuilder::from_string(&v.sequence)?.build();
@@ -515,26 +587,58 @@ fn verify(m: &Manifest, kb: &mut KnowledgeBase, out: &Path) -> Result<Vec<Verify
         cfg.name = v.name.replace(' ', "_");
         cfg.output_dir = deriv_dir.to_string_lossy().into_owned();
         cfg.verbose = false;
-        let er = ExperimentRunner::new(cfg).run(vsig);
+        // Reuse Fate verified result — Voyager only reverse-audits / emits TeX
+        let er = ExperimentRunner::new(cfg).run_with_result(vsig, &r);
 
         let mut queued = None;
         if let Some(a) = &r.discovery_assessment {
-            if r.is_discovery || surviving(&a.discovery_status) {
+            // Queue on the graded result only (the engine's is_discovery label is not a grade).
+            if surviving(&a.discovery_status) {
                 let id = kb.add_discovery(formula.clone(), format!("pipeline {} / {}: {:?}", m.project, v.name, a.discovery_status),
                     r.derivation_steps.join("\n").chars().take(4000).collect());
                 queued = Some(id);
             }
         }
         let expect_ok = v.expect.as_ref().map(|e| formula.contains(e.as_str()));
+        // When expect is declared, Voyager reverse-verify of Fate formula must pass
+        let reverse_ok = if v.expect.is_some() {
+            Some(er.voyager_reverse_ok == Some(true))
+        } else {
+            None
+        };
+        let grade_ok = match &v.min_grade {
+            None => None,
+            Some(g) => match (grade_rank(&grade), grade_rank(g)) {
+                (Some(have), Some(need)) => Some(have >= need),
+                (_, None) => return Err(format!("{}: unknown min_grade {}", v.name, g)),
+                (None, _) => Some(false),
+            },
+        };
         let mut detail = String::new();
         let _ = writeln!(detail, "# {}\n\nsequence: {}\n\n## verified\nstatus: {:?}\nformula: {}\ngrade: {}", v.name, v.sequence, r.status, formula, grade);
         if let Some(a) = &r.discovery_assessment {
             let _ = writeln!(detail, "verification: {}\nnon-triviality: {}\nconclusion: {}\nnegative evidence: {:?}", a.verification_desc, a.non_trivial_desc, a.conclusion, a.negative_evidence);
         }
-        let _ = writeln!(detail, "\n## self-loop\n{}\n\n## full\n{}\n\n## Voyager\nequation id: {}\n{}", loop_status, full_status, er.equation_id, er.formatted_trace.unwrap_or_default());
+        let _ = writeln!(detail, "\n## self-loop\n{}\n\n## full\n{}\n\n## Voyager reverse audit\nFate formula: {}\nFate grade: {}\nReverse OK: {:?}\nNote: {}\nEquation id: {}\n{}",
+            loop_status, full_status,
+            er.fate_formula.clone().unwrap_or_else(|| "(none)".into()),
+            er.fate_grade.clone().unwrap_or_else(|| "(none)".into()),
+            er.voyager_reverse_ok, er.voyager_audit_note, er.equation_id, er.formatted_trace.unwrap_or_default());
         fs::write(deriv_dir.join(format!("{}_fate.md", v.name.replace(' ', "_"))), detail).ok();
 
-        rows.push(VerifyRow { name: v.name.clone(), verified: format!("{:?}", r.status), grade, loop_status, full_status, formula, expect_ok, queued });
+        rows.push(VerifyRow {
+            name: v.name.clone(),
+            verified: format!("{:?}", r.status),
+            grade,
+            loop_status,
+            full_status,
+            formula,
+            expect_ok,
+            grade_ok,
+            reverse_ok,
+            min_grade: v.min_grade.clone(),
+            queued,
+        });
     }
     Ok(rows)
 }
@@ -637,7 +741,7 @@ fn run_one(manifest_path: &str) -> i32 {
                 Ok(d) => { println!("   ✓ baseline: {}", d); stages.push(Stage { name: "3 baseline", ok: true, detail: d }); }
                 Err(e) => fail(&mut stages, "3 baseline", e),
             }
-            match sensitivity_stage(&m, cfg, &ev) {
+            match sensitivity_stage(&m, cfg, &ev, &out) {
                 Ok((d, rows)) => { println!("   ✓ sensitivity: {}", d); stages.push(Stage { name: "4 sensitivity", ok: true, detail: d }); sens_rows = rows; }
                 Err(e) => fail(&mut stages, "4 sensitivity", e),
             }
@@ -646,10 +750,9 @@ fn run_one(manifest_path: &str) -> i32 {
 
     let rows = match verify(&m, &mut kb, &out) {
         Ok(rows) => {
-            let bad: Vec<&str> = rows.iter().filter(|r| r.expect_ok == Some(false)).map(|r| r.name.as_str()).collect();
-            let d = format!("{} sequence(s) × {{verified, self-loop, full}} + Voyager derivations; expectation mismatches: {}", rows.len(), if bad.is_empty() { "none".into() } else { bad.join(", ") });
-            println!("   {} verification: {}", if bad.is_empty() { "✓" } else { "✗" }, d);
-            stages.push(Stage { name: "5 verification", ok: bad.is_empty(), detail: d });
+            let (ok, d) = verification_gate(&rows);
+            println!("   {} verification: {}", if ok { "✓" } else { "✗" }, d);
+            stages.push(Stage { name: "5 verification", ok, detail: d });
             rows
         }
         Err(e) => { fail(&mut stages, "5 verification", e); Vec::new() }
@@ -714,10 +817,12 @@ fn finish(m: &Manifest, out: &Path, stages: &[Stage], optima: &[String], rows: &
         for o in optima { let _ = writeln!(md, "- {}", o); }
     }
     if !rows.is_empty() {
-        let _ = writeln!(md, "\n## Verification\n\n| Sequence | Recovered formula | Grade | Expectation | Queued | Self-loop | Full |\n|---|---|---|---|---|---|---|");
+        let _ = writeln!(md, "\n## Verification\n\nExpectation = Fate formula contains the declared substring. Voyager reverse = in-sample reverse-verify of that Fate formula (not a peer Formula). Grade requirement = manifest min_grade vs real Fate grade.\n\n| Sequence | Fate formula | Grade | Expectation | Voyager reverse | Grade requirement | Queued | Self-loop | Full |\n|---|---|---|---|---|---|---|---|---|");
         for r in rows {
-            let _ = writeln!(md, "| {} | `{}` | {} | {} | {} | {} | {} |", r.name, r.formula, r.grade,
+            let _ = writeln!(md, "| {} | `{}` | {} | {} | {} | {} | {} | {} | {} |", r.name, r.formula, r.grade,
                 match r.expect_ok { Some(true) => "match", Some(false) => "MISMATCH", None => "—" },
+                match r.reverse_ok { Some(true) => "PASS", Some(false) => "FAIL", None => "—" },
+                match (&r.min_grade, r.grade_ok) { (Some(g), Some(true)) => format!(">= {} met", g), (Some(g), _) => format!(">= {} NOT met", g), (None, _) => "none declared".to_string() },
                 r.queued.clone().unwrap_or_else(|| "not queued".into()), r.loop_status.replace('|', "/"), r.full_status.replace('|', "/"));
         }
         let _ = writeln!(md, "\nVerified-path status per sequence: {}", rows.iter().map(|r| format!("{} = {}", r.name, r.verified)).collect::<Vec<_>>().join("; "));
@@ -746,4 +851,91 @@ fn finish(m: &Manifest, out: &Path, stages: &[Stage], optima: &[String], rows: &
     fs::write(out.join("run_manifest.json"), serde_json::to_string_pretty(&manifest).unwrap_or_default()).ok();
     println!("== {} — report: {}", if ok { "PASS" } else { "FAIL" }, out.join("PIPELINE_REPORT.md").display());
     if ok { 0 } else { 1 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(name: &str, grade: &str, expect_ok: Option<bool>, min: Option<&str>) -> VerifyRow {
+        let grade_ok = min.map(|g| grade_rank(grade).unwrap() >= grade_rank(g).unwrap());
+        VerifyRow {
+            name: name.into(), verified: String::new(), grade: grade.into(), loop_status: String::new(),
+            full_status: String::new(), formula: "7·n+3".into(), expect_ok, grade_ok,
+            reverse_ok: expect_ok.map(|_| true),
+            min_grade: min.map(str::to_string), queued: None,
+        }
+    }
+
+    // Regression (2026-12-17) issue 4: the substring check and the grade requirement are separate.
+    #[test]
+    fn gate5_substring_only_does_not_certify_a_law() {
+        let (ok, d) = verification_gate(&[row("a", "DescriptiveOnly", Some(true), None)]);
+        assert!(ok);
+        assert!(d.contains("does not certify a law"), "{}", d);
+        assert!(d.contains("a=DescriptiveOnly"), "{}", d);
+    }
+
+    #[test]
+    fn gate5_min_grade_uses_the_real_grade() {
+        let (ok, d) = verification_gate(&[row("a", "DescriptiveOnly", Some(true), Some("CandidateLaw"))]);
+        assert!(!ok, "{}", d);
+        assert!(d.contains("NOT met"), "{}", d);
+        let (ok, _) = verification_gate(&[row("b", "StrongCandidate", Some(true), Some("CandidateLaw"))]);
+        assert!(ok);
+    }
+
+    #[test]
+    fn gate5_expect_mismatch_still_fails() {
+        let (ok, _) = verification_gate(&[row("a", "StrongCandidate", Some(false), None)]);
+        assert!(!ok);
+    }
+
+    #[test]
+    fn verify_seq_min_grade_is_optional() {
+        let v: VerifySeq = serde_json::from_str(r#"{"name":"x","sequence":"1,2,3","expect":"n"}"#).unwrap();
+        assert!(v.min_grade.is_none());
+        let v: VerifySeq = serde_json::from_str(r#"{"name":"x","sequence":"1,2,3","min_grade":"CandidateLaw"}"#).unwrap();
+        assert_eq!(v.min_grade.as_deref(), Some("CandidateLaw"));
+        assert!(grade_rank("CandidateLaw").is_some() && grade_rank("Bogus").is_none());
+    }
+
+    // Regression issue 6: the example path follows the real cargo target dir.
+    #[test]
+    fn target_dir_honours_cargo_target_dir() {
+        let root = std::env::temp_dir().join("swind-root");
+        assert_eq!(target_dir_from(None, None, &root), root.join("target"));
+        assert_eq!(target_dir_from(Some("ct".into()), None, &root), root.join("ct"));
+        assert_eq!(target_dir_from(None, Some("bt".into()), &root), root.join("bt"));
+        let abs = std::env::temp_dir().join("swind-ct");
+        assert_eq!(target_dir_from(Some(abs.to_string_lossy().into_owned()), Some("bt".into()), &root), abs);
+        assert_eq!(target_dir_from(Some("  ".into()), None, &root), root.join("target"));
+        let exe = example_exe_in(&abs, "industry_beam_optimize");
+        assert_eq!(exe, abs.join("release").join("examples").join(format!("industry_beam_optimize{}", std::env::consts::EXE_SUFFIX)));
+    }
+
+    // Regression issues 7 and 9: no manifest uses an absolute output dir, and the YPF optimiser no longer
+    // hardcodes a sibling folder outside the declared output dir.
+    #[test]
+    fn manifests_use_relative_output_dirs() {
+        let dir = root().join("pipelines");
+        let mut n = 0;
+        for e in fs::read_dir(&dir).unwrap().flatten() {
+            let p = e.path();
+            if p.extension().map_or(true, |x| x != "json") { continue; }
+            let text = fs::read_to_string(&p).unwrap();
+            let m: Manifest = serde_json::from_str(text.trim_start_matches('\u{feff}')).unwrap_or_else(|e| panic!("{}: {}", p.display(), e));
+            let od = m.output_dir.replace('\\', "/");
+            assert!(!Path::new(&m.output_dir).is_absolute() && !od.contains(":/") && !od.starts_with('/'), "{}: absolute output_dir {}", p.display(), m.output_dir);
+            n += 1;
+        }
+        assert!(n > 0);
+    }
+
+    #[test]
+    fn ypf_optimizer_writes_under_declared_output_dir() {
+        let src = fs::read_to_string(root().join("examples").join("ypf_pipeline_cleaning_optimize.rs")).unwrap();
+        assert!(!src.contains("../ypf-pipeline-cleaning/engine_out"), "hardcoded sibling output path is back");
+        assert!(src.contains("ev::output_dir()"), "YPF optimiser must take its output dir from the pipeline / argument");
+    }
 }

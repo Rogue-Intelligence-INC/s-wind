@@ -24,9 +24,9 @@
 ### Installation
 
 ```bash
-git clone https://github.com/Rogue-Intelligence-INC/s-wind.git
-cd s-wind
-cargo build --release
+git clone https://github.com/Rogue-Intelligence-INC/s-wind-windows.git
+cd s-wind-windows
+cargo build --release --bin swind
 ```
 
 ### Basic Usage
@@ -34,36 +34,47 @@ cargo build --release
 ```rust
 use s_wind::{Fate, KnowledgeBase, EPR};
 
-// Create exploration engine
+// Fate = explore / Formula / Grade; Voyager = reverse-verify / derivation only
 let mut fate = Fate::new();
-let kb = KnowledgeBase::new();
+let mut kb = KnowledgeBase::new();
+kb.initialize_fundamentals();
 
-// Input signal (exact rationals)
-let signal = vec![
-    EPR::from(22),
-    EPR::from(42),
-    EPR::from(122),
-];
-
-// Exhaustive exploration with self-loop
-let (result, history, stats) = fate.explore_with_self_loop(&signal, &kb);
-
-println!("Discovered: {:?}", result);
-// Output: s[n+1] = 4·s[n] - 46 [linear recurrence]
+let signal = vec![EPR::from_i128(10), EPR::from_i128(17), EPR::from_i128(24)];
+let full = fate.full_exploration(&signal, &kb);
+// Formula / Grade from Fate; full.voyager_audit reverse-checks that formula
+println!("Formula: {:?}", full.fate_formula);
+println!("Voyager: {}", full.fate_voyager_note);
 ```
 
-### Run Examples
+### Command line (current entry points — see ARCHITECTURE.md and pipelines/README.md)
 
 ```bash
-# Fate exhaustive exploration with LaTeX output
-cargo run --release --bin fate_exhaustive_latex
+# Sequence exploration (default mode: loop; graded modes: verified / loop / full)
+swind explore "10,17,24"
+swind explore "12,21,34,51,72,97,126,159" --mode verified --save-pending
+swind explore "1/2,1/3,1/4" --mode full   # Fate explores → Voyager reverse-audits Fate; Formula/Grade are Fate's
 
-# Algebraic unified theory verification
-cargo run --release --bin algebraic_unified_theory
+# Exhaustive exact weight fit
+swind fit data.json --grid 40 --top 5
 
-# Frontier physics exploration
-cargo run --release --bin frontier_physics_exploration
+# Fixed end-to-end industry workflow (one manifest or a directory of manifests)
+swind pipeline pipelines/<project>.json
 ```
+
+### Product SDK (`sdk/swind_sdk`)
+
+Python SaaS client + inf-vein Fate ops. See [`sdk/PACKAGE_README.md`](sdk/PACKAGE_README.md).
+
+```python
+from swind_sdk import runner
+r = runner.explore("1101/4,1101/2,3303/4,1101", mode="full")
+# r["formula"] from Fate; r["voyager_reverse_ok"] from Voyager audit
+runner.pipeline("pipelines/ypf_pipeline_cleaning.json")
+```
+
+--mode fast is the ungated fast path: its labels are not conclusions. The research binaries under src/bin
+(e.g. fate_exhaustive_latex, algebraic_unified_theory, frontier_physics_exploration) are historical
+experiments, not product entry points.
 
 ---
 
@@ -166,8 +177,9 @@ s-wind/
 ```rust
 let mut fate = Fate::new();
 
-// Standard exploration
-let result = fate.explore(&signal, &kb);
+// Gated exploration (graded: discovery_assessment / OOS)
+let result = fate.explore_with_verification(&signal, &kb);
+// fate.explore(&signal, &kb) is the ungated fast path — its labels are not conclusions
 
 // With self-loop (extends signal)
 let (result, history, stats) = fate.explore_with_self_loop(&signal, &kb);
@@ -214,7 +226,7 @@ fate_exhaustive: sha256:7a3b2c1d...
   year = {2026},
   note = {Alpha release},
   organization = {Rogue Intelligence LNC.},
-  url = {https://github.com/Rogue-Intelligence-INC/s-wind}
+  url = {https://github.com/Rogue-Intelligence-INC/s-wind-windows}
 }
 ```
 

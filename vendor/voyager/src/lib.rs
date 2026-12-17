@@ -149,6 +149,45 @@ pub enum EquationType {
 }
 
 impl EquationType {
+    /// Number of parameters fitted from the data (the search over offset / k counts as one).
+    /// None for types without a closed form here.
+    pub fn free_parameters(&self) -> Option<usize> {
+        match self {
+            EquationType::Constant(_) => Some(1),
+            EquationType::Linear { .. } => Some(2),
+            EquationType::Quadratic { .. } => Some(3),
+            EquationType::Reciprocal { .. } => Some(2),
+            _ => None,
+        }
+    }
+
+    /// Points beyond the fitted parameters that the equation reproduces ("redundant" points).
+    /// verified = true with 0 redundant points would be pure interpolation.
+    pub fn redundant_points(&self, sample_len: usize) -> Option<usize> {
+        self.free_parameters().map(|p| sample_len.saturating_sub(p))
+    }
+
+    /// Value at 0-based sample index i (same index convention as the detected signal), if the type
+    /// has a closed form. Used to compare Voyager's equation with other engines beyond the sample.
+    pub fn value_at(&self, i: usize) -> Option<Rational> {
+        match self {
+            EquationType::Constant(c) => Some(*c),
+            EquationType::Linear { coefficient, constant, offset } => {
+                let n = Rational::new(i as i128 + 1 + offset, 1);
+                Some(coefficient.mul(&n).add(constant))
+            }
+            EquationType::Quadratic { a, b, c, offset } => {
+                let n = Rational::new(i as i128 + 1 + offset, 1);
+                Some(a.mul(&n).mul(&n).add(&b.mul(&n)).add(c))
+            }
+            EquationType::Reciprocal { numerator, offset } => {
+                let d = i as i128 + 1 + offset;
+                if d == 0 { None } else { Some(numerator.div(&Rational::new(d, 1))) }
+            }
+            _ => None,
+        }
+    }
+
     /// Format as mathematical expression (human-readable)
     pub fn to_math_string(&self) -> String {
         match self {
@@ -911,6 +950,11 @@ impl PreciseSignalDetector {
                 }
             }
             
+            // No equation was identified: recording the raw values verifies nothing.
+            if matches!(detected_type, EquationType::Unknown { .. }) {
+                all_verified = false;
+            }
+
             // ═══════════════════════════════════════════════════════════════
             // PART 7: Final Conclusion
             // ═══════════════════════════════════════════════════════════════
@@ -977,7 +1021,9 @@ impl PreciseSignalDetector {
         });
         *step_num += 1;
         
-        if signal.len() >= 2 {
+        // A line through 2 points is always exact (no redundant point), so it proves nothing:
+        // a linear claim needs at least 3 points (>= 1 point beyond the 2 free parameters).
+        if signal.len() >= 3 {
             let diff = signal[1].sub(&signal[0]);
             let mut is_linear = true;
             
@@ -1084,7 +1130,10 @@ impl PreciseSignalDetector {
                 d2.push(d1[i + 1].sub(&d1[i]));
             }
             
-            let all_d2_equal = !d2.is_empty() && d2.windows(2).all(|w| w[0] == w[1]);
+            // 3 points give a single second difference and windows(2).all over it is vacuously true,
+            // i.e. ANY 3 points would be "quadratic" (3 parameters, 0 redundant points). Require >= 2
+            // second differences (>= 4 points) so at least one point is actually checked.
+            let all_d2_equal = d2.len() >= 2 && d2.windows(2).all(|w| w[0] == w[1]);
             
             if all_d2_equal && !d2[0].is_zero() {
                 // Quadratic detected!
@@ -1159,7 +1208,8 @@ impl PreciseSignalDetector {
         // Test 3: Reciprocal Pattern (s[i] * (i + k) = constant)
         // ─────────────────────────────────────────────────────────────────
         
-        if signal.len() >= 2 {
+        // c and k are both fitted (k is searched), so 2 points always fit: require >= 3 points.
+        if signal.len() >= 3 {
             steps.push(DerivationStep {
                 step_number: *step_num,
                 description: "Test hypothesis: Reciprocal pattern f(n) = c/(n+k)".to_string(),
@@ -1184,7 +1234,7 @@ impl PreciseSignalDetector {
                     products.push(val.mul(&Rational::new(n, 1)));
                 }
                 
-                if valid && !products.is_empty() {
+                if valid && products.len() >= 3 {
                     let all_equal = products.windows(2).all(|w| w[0] == w[1]);
                     if all_equal {
                         let c = products[0];
@@ -1859,5 +1909,47 @@ mod tests {
         if let PreciseDetectionResult::KnownEquation { equation, .. } = result {
             assert!(equation.algebraically_verified);
         }
+    }
+
+    // Regression (2026-12-17): any 3 points used to be accepted as "quadratic" and verified.
+    fn judge(sig: Vec<Rational>) -> NewEquationJudgment {
+        let mut d = PreciseSignalDetector::new();
+        let det = d.detect_signal_precisely(sig.clone());
+        d.create_mathematical_equation(&det, &sig).expect("judgment")
+    }
+
+    #[test]
+    fn test_three_points_are_not_quadratic() {
+        let j = judge(vec![Rational::new(1, 2), Rational::new(1, 3), Rational::new(1, 4)]);
+        assert!(!matches!(j.suggested_type, EquationType::Quadratic { .. }), "{:?}", j.suggested_type);
+        assert_eq!(j.suggested_type, EquationType::Reciprocal { numerator: Rational::one(), offset: 1 });
+        assert!(j.algebraically_verified);
+        assert_eq!(j.suggested_type.redundant_points(3), Some(1));
+        assert_eq!(j.suggested_type.value_at(3), Some(Rational::new(1, 5)));
+    }
+
+    #[test]
+    fn test_arbitrary_three_points_unknown_and_unverified() {
+        let j = judge(vec![Rational::new(1, 1), Rational::new(5, 1), Rational::new(2, 1)]);
+        assert!(matches!(j.suggested_type, EquationType::Unknown { .. }), "{:?}", j.suggested_type);
+        assert!(!j.algebraically_verified);
+    }
+
+    #[test]
+    fn test_two_points_prove_nothing() {
+        let j = judge(vec![Rational::new(3, 1), Rational::new(7, 1)]);
+        assert!(matches!(j.suggested_type, EquationType::Unknown { .. }), "{:?}", j.suggested_type);
+        assert!(!j.algebraically_verified);
+    }
+
+    #[test]
+    fn test_four_point_quadratic_still_detected() {
+        // 2n^2 + 3n + 7 for n = 1..4
+        let sig: Vec<Rational> = [12, 21, 34, 51].iter().map(|&v| Rational::new(v, 1)).collect();
+        let j = judge(sig);
+        assert!(matches!(j.suggested_type, EquationType::Quadratic { .. }), "{:?}", j.suggested_type);
+        assert!(j.algebraically_verified);
+        assert_eq!(j.suggested_type.value_at(4), Some(Rational::new(72, 1)));
+        assert_eq!(j.suggested_type.redundant_points(4), Some(1));
     }
 }

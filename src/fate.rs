@@ -1001,6 +1001,97 @@ impl Fate {
             candidate_patterns: Vec::new(),
         }
     }
+
+    /// Voyager audit of a Fate formula: reverse-verify sample + optional derivation scaffold.
+    /// Voyager never invents a competing product Formula / Grade.
+    pub fn audit_with_voyager(signal: &[EPR], fate_formula: Option<&str>) -> VoyagerAudit {
+        use voyager::{DimensionManager, DimensionConfig, Rational as VRational};
+
+        let voyager_signal: Vec<VRational> = signal
+            .iter()
+            .map(|epr| {
+                let n = epr.numerator.try_to_i128().unwrap_or(0);
+                let d = epr.denominator.try_to_i128().unwrap_or(1);
+                VRational::new(n, d)
+            })
+            .collect();
+
+        let config = DimensionConfig {
+            initial_dimensions: 4,
+            max_dimensions: 99,
+            auto_expand: true,
+            fractional_support: true,
+        };
+        let mut dim_manager = DimensionManager::new(config);
+        let voyager_dim = dim_manager.adaptive_dimension_expansion(&voyager_signal).to_string();
+
+        let Some(formula) = fate_formula.filter(|f| !f.trim().is_empty()) else {
+            return VoyagerAudit {
+                reverse_ok: None,
+                note: "Fate produced no formula; Voyager has nothing to reverse-verify".into(),
+                derivation_available: false,
+                equation_id: None,
+                formatted_trace: None,
+                voyager_dimension: voyager_dim,
+                audited_formula: None,
+            };
+        };
+
+        match fate_reproduces_sample(formula, signal) {
+            Some(true) => {
+                // Optional derivation scaffold: only if Voyager can prove the *same* Fate form
+                let (math, _) = dim_manager.process_signal_with_expansion(voyager_signal);
+                let mut derivation_available = false;
+                let mut equation_id = None;
+                let mut formatted_trace = None;
+                if let Some(ref eq) = math.equation_created {
+                    let vtext = eq.equation_type.to_math_string();
+                    let same = strip_formula(formula) == strip_formula(&vtext)
+                        || fate_next_terms(formula, signal, AGREEMENT_TERMS)
+                            .zip(voyager_next_terms(&eq.equation_type, signal.len(), AGREEMENT_TERMS))
+                            .map(|(f, v)| f == v)
+                            .unwrap_or(false);
+                    if same && eq.algebraically_verified {
+                        derivation_available = true;
+                        equation_id = Some(eq.equation_id.clone());
+                        formatted_trace = dim_manager.detector().format_derivation_trace(&eq.equation_id);
+                    }
+                }
+                let note = if derivation_available {
+                    format!("Voyager reverse-verified Fate formula (in-sample); derivation available")
+                } else {
+                    format!("Voyager reverse-verified Fate formula (in-sample); derivation scaffold unavailable for this form")
+                };
+                VoyagerAudit {
+                    reverse_ok: Some(true),
+                    note,
+                    derivation_available,
+                    equation_id,
+                    formatted_trace,
+                    voyager_dimension: voyager_dim,
+                    audited_formula: Some(formula.to_string()),
+                }
+            }
+            Some(false) => VoyagerAudit {
+                reverse_ok: Some(false),
+                note: format!("Voyager reverse-verify FAILED: Fate formula does not reproduce the sample"),
+                derivation_available: false,
+                equation_id: None,
+                formatted_trace: None,
+                voyager_dimension: voyager_dim,
+                audited_formula: Some(formula.to_string()),
+            },
+            None => VoyagerAudit {
+                reverse_ok: None,
+                note: format!("Voyager could not evaluate Fate formula for reverse-verify: {}", formula),
+                derivation_available: false,
+                equation_id: None,
+                formatted_trace: None,
+                voyager_dimension: voyager_dim,
+                audited_formula: Some(formula.to_string()),
+            },
+        }
+    }
     
     // ========================================================================
     // Core discovery mechanism - this is Fate's real discovery ability
@@ -4699,6 +4790,129 @@ pub struct FateStats {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn eprs(v: &[(i128, i128)]) -> Vec<EPR> { v.iter().map(|&(n, d)| EPR::from_ratio(n, d)).collect() }
+    fn full_kb() -> KnowledgeBase { let mut kb = KnowledgeBase::new(); kb.initialize_fundamentals(); kb }
+
+    // Fate owns Formula; Voyager only reverse-audits (must not surface a competing quadratic).
+    #[test]
+    fn test_full_recip3_fate_owns_formula_voyager_audits() {
+        let signal = eprs(&[(1, 2), (1, 3), (1, 4)]);
+        let mut fate = Fate::new();
+        let full = fate.full_exploration(&signal, &full_kb());
+        assert_eq!(full.full_result.formula, full.fate_formula);
+        let formula = full.fate_formula.clone().unwrap_or_default();
+        assert!(!formula.contains("n²"), "Fate must not report quadratic for 3-point recip: {}", formula);
+        // Voyager audits Fate formula — no peer Voyager formula as product answer
+        assert_eq!(full.voyager_equation, full.fate_formula);
+        assert_eq!(full.fate_voyager_agree, Some(true), "{}", full.fate_voyager_note);
+        assert!(!full.formula_mismatch_warning());
+        assert!(full.full_result.exploration_log.iter().any(|l| l.contains("Voyager audit")));
+    }
+
+    #[test]
+    fn test_full_arbitrary_three_points_no_formula_no_reverse() {
+        let signal = eprs(&[(1, 1), (5, 1), (2, 1)]);
+        let mut fate = Fate::new();
+        let full = fate.full_exploration(&signal, &full_kb());
+        assert!(full.fate_formula.is_none());
+        assert!(!full.voyager_verified);
+        assert_eq!(full.fate_voyager_agree, None);
+    }
+
+    #[test]
+    fn test_voyager_audits_fate_not_peer_explorer() {
+        let signal = eprs(&[(10, 1), (17, 1), (24, 1)]);
+        let mut fate = Fate::new();
+        let full = fate.full_exploration(&signal, &full_kb());
+        assert_eq!(full.full_result.formula, full.fate_formula);
+        assert_eq!(full.fate_voyager_agree, Some(true), "{}", full.fate_voyager_note);
+        assert!(full.voyager_audit.reverse_ok == Some(true));
+        assert!(full.full_result.exploration_log.iter().any(|l| l.contains("Voyager audit")));
+    }
+
+    /// Industry verify sequences from pipeline manifests (YPF cleaning + Syria GPR).
+    #[test]
+    fn test_industry_ypf_and_syria_verify_sequences() {
+        let cases: &[(&str, &[(i128, i128)], &str)] = &[
+            (
+                "ypf_pipeline_cleaning/ice_plug_Lmax_vs_ID",
+                &[
+                    (1101, 4),
+                    (1101, 2),
+                    (3303, 4),
+                    (1101, 1),
+                    (5505, 4),
+                    (3303, 2),
+                    (7707, 4),
+                ],
+                "1101/4",
+            ),
+            (
+                "syria_utility_detection/gpr_two_way_loss_S2",
+                &[
+                    (169, 10),
+                    (169, 5),
+                    (507, 10),
+                    (338, 5),
+                    (169, 2),
+                    (507, 5),
+                ],
+                "169/10",
+            ),
+        ];
+
+        for (name, pts, expect_coef) in cases {
+            let signal = eprs(pts);
+            let mut fate = Fate::new();
+            let full = fate.full_exploration(&signal, &full_kb());
+
+            assert_eq!(
+                full.full_result.formula, full.fate_formula,
+                "{name}: reported formula must be Fate's"
+            );
+            let formula = full.fate_formula.clone().unwrap_or_default();
+            assert!(
+                formula.contains(expect_coef),
+                "{name}: Fate formula `{formula}` missing expect coef `{expect_coef}`"
+            );
+            assert_eq!(
+                full.fate_voyager_agree,
+                Some(true),
+                "{name}: Voyager reverse-verify failed: {}",
+                full.fate_voyager_note
+            );
+            assert!(!full.formula_mismatch_warning(), "{name}: {}", full.fate_voyager_note);
+        }
+    }
+
+    #[test]
+    fn test_full_linear_reverse_ok_no_warning() {
+        let signal = eprs(&[(10, 1), (17, 1), (24, 1)]);
+        let mut fate = Fate::new();
+        let full = fate.full_exploration(&signal, &full_kb());
+        assert_eq!(full.fate_voyager_agree, Some(true), "{}", full.fate_voyager_note);
+        assert!(!full.formula_mismatch_warning());
+    }
+
+    #[test]
+    fn test_fate_reproduces_sample_detects_failure() {
+        let signal = eprs(&[(1, 2), (1, 3), (1, 4)]);
+        assert_eq!(fate_reproduces_sample("1 / (n + 1)", &signal), Some(true));
+        assert_eq!(fate_reproduces_sample("s[n+1] = 1/2·s[n] + 1/12", &signal), Some(true));
+        assert_eq!(fate_reproduces_sample("7·n + 4", &signal), Some(false));
+    }
+
+    #[test]
+    fn test_fate_next_terms_parsers() {
+        let q = eprs(&[(12, 1), (21, 1), (34, 1)]);
+        assert_eq!(fate_next_terms("2·n² + 3·n + 7", &q, 2), Some(eprs(&[(51, 1), (72, 1)])));
+        let r = eprs(&[(1, 2), (1, 3), (1, 4)]);
+        assert_eq!(fate_next_terms("s[n+1] = 1/2·s[n] + 1/12", &r, 1), Some(eprs(&[(5, 24)])));
+        assert_eq!(fate_next_terms("1 / (n + 1)", &r, 1), Some(eprs(&[(1, 5)])));
+        // a formula that does not reproduce the sample is not used for comparison
+        assert_eq!(fate_next_terms("7·n + 4", &eprs(&[(10, 1), (17, 1), (24, 1)]), 1), None);
+    }
     
     #[test]
     fn test_fate_linear_epr() {
@@ -4794,37 +5008,22 @@ mod tests {
 
 
 // ============================================================================
-// Voyager/Space Integration - FREE Architecture (No Restrictions)
-// Design Philosophy:
-// - NO pre-checks that block exploration
-// - OEIS is POST-verification only (doesn't stop exploration)
-// - All pattern classes tried (no search_budget limit)
-// - Exploration is COMPLETE before any judgment
+// Fate explore + Voyager reverse-audit (original non-overlapping split)
+// Fate = explore / Formula / Grade; Voyager = reverse-verify / derivation
 // ============================================================================
 
 impl Fate {
-    /// Full FREE exploration: Fate + Voyager + Space
-    /// 
-    /// Design Philosophy:
-    /// 1. EXPLORE FIRST - No pre-checks that stop exploration
-    /// 2. OEIS POST-VERIFICATION - Used for labeling, not blocking
-    /// 3. TRY ALL PATTERNS - No artificial search_budget limit
-    /// 4. COMPLETE ANALYSIS - Fate + Voyager + Space all run
+    /// Full exploration: Fate first (Formula/Grade), then Voyager reverse-audits Fate.
+    ///
+    /// 1. Fate `explore_with_verification` — sole Formula / Grade / OOS
+    /// 2. Voyager `audit_with_voyager` — reverse-verify Fate formula + optional derivation
+    /// 3. Space dimensional analysis
+    /// 4. OEIS post-label only (never blocks)
     pub fn full_exploration(&mut self, signal: &[EPR], kb: &KnowledgeBase) 
         -> FullExplorationResult 
     {
-        use voyager::{PreciseSignalDetector, DimensionManager, DimensionConfig, Rational as VRational};
         use crate::space::FractionalDimensionCalculator;
         use crate::symbolic::Rational;
-        
-        // Convert signals
-        let voyager_signal: Vec<VRational> = signal.iter()
-            .map(|epr| {
-                let n = epr.numerator.try_to_i128().unwrap_or(0);
-                let d = epr.denominator.try_to_i128().unwrap_or(1);
-                VRational::new(n, d)
-            })
-            .collect();
         
         let space_signal: Vec<Rational> = signal.iter()
             .map(|epr| {
@@ -4834,75 +5033,50 @@ impl Fate {
             })
             .collect();
         
-        // ================================================================
-        // STEP 1: COMPLETE FREE EXPLORATION (no pre-checks!)
-        // ================================================================
+        // STEP 1: FATE explores (sole Formula / Grade authority)
+        let mut fate_result = self.explore_with_verification(signal, kb);
+
+        // STEP 2: VOYAGER reverse-audits Fate formula (no competing Formula)
+        let audit = Self::audit_with_voyager(signal, fate_result.formula.as_deref());
+        fate_result.exploration_log.push(format!("Voyager audit: {}", audit.note));
+
+        let fate_voyager_agree = audit.reverse_ok;
+        let fate_voyager_note = audit.note.clone();
         
-        // === FATE: Full exploration ===
-        let fate_result = self.explore_with_verification(signal, kb);
-        
-        // === VOYAGER: Precise signal detection ===
-        let mut detector = PreciseSignalDetector::new();
-        let voyager_detection = detector.detect_signal_precisely(voyager_signal.clone());
-        let voyager_equation = detector.create_mathematical_equation(&voyager_detection, &voyager_signal);
-        
-        // Voyager dimension (no max limit restriction)
-        let config = DimensionConfig {
-            initial_dimensions: 4,
-            max_dimensions: 99,  // Effectively unlimited
-            auto_expand: true,
-            fractional_support: true,
-        };
-        let mut dim_manager = DimensionManager::new(config);
-        let voyager_dim = dim_manager.adaptive_dimension_expansion(&voyager_signal);
-        
-        // === SPACE: Dimensional analysis ===
+        // STEP 3: SPACE
         let mut dim_calc = FractionalDimensionCalculator::new();
         let space_result = dim_calc.calculate_optimal_dimension(&space_signal);
         
-        // ================================================================
-        // STEP 2: POST-VERIFICATION (after exploration complete!)
-        // ================================================================
-        
-        // OEIS post-check (doesn't block, only labels)
+        // STEP 4: OEIS post-label
         let oeis_match = self.oeis_post_verification(signal, kb);
-        
-        // ================================================================
-        // STEP 3: COMBINE RESULTS (no early returns!)
-        // ================================================================
         
         let final_status = self.assess_exploration_result(
             &fate_result,
-            &voyager_detection,
             &oeis_match,
             &space_result
         );
         
         FullExplorationResult {
-            // Fate (complete exploration result)
             fate_status: format!("{:?}", fate_result.status),
             fate_formula: fate_result.formula.clone(),
             fate_fit_level: fate_result.fit_level.as_ref().map(|l| format!("{:?}", l)),
             fate_is_discovery: fate_result.is_discovery,
             
-            // Voyager (complete analysis)
-            voyager_detection: format!("{:?}", voyager_detection),
-            voyager_equation: voyager_equation.as_ref().map(|j| j.suggested_type.to_math_string()),
-            voyager_dimension: voyager_dim.to_string(),
-            voyager_verified: voyager_equation.as_ref().map(|j| j.algebraically_verified).unwrap_or(false),
+            voyager_detection: audit.note.clone(),
+            voyager_equation: audit.audited_formula.clone(),
+            voyager_dimension: audit.voyager_dimension.clone(),
+            voyager_verified: audit.reverse_ok == Some(true),
+            voyager_redundant_points: None,
+            fate_voyager_agree,
+            fate_voyager_note,
+            voyager_audit: audit,
             
-            // Space (complete dimensional analysis)
             space_hausdorff: space_result.hausdorff_estimate.to_string(),
             space_box: space_result.box_estimate.to_string(),
             space_information: space_result.info_estimate.to_string(),
             
-            // OEIS (POST-verification, not pre-check)
             oeis_match,
-            
-            // Final assessment
             final_status,
-            
-            // Full result
             full_result: fate_result,
         }
     }
@@ -4945,25 +5119,17 @@ impl Fate {
     }
     
     /// Assess exploration result (POST-exploration assessment)
-    /// No early returns - all results are combined
+    /// No early returns - all results are combined. Voyager does not contribute Formula/Grade.
     fn assess_exploration_result(
         &self,
         fate: &ExplorationResult,
-        voyager: &voyager::PreciseDetectionResult,
         oeis: &Option<String>,
         space: &crate::space::DimensionResult,
     ) -> FinalStatus {
-        // Build assessment from ALL sources (no short-circuit!)
-        
         let mut sources = Vec::new();
         
-        // Collect all findings
         if let Some(oeis_id) = oeis {
             sources.push(format!("OEIS: {}", oeis_id));
-        }
-        
-        if let voyager::PreciseDetectionResult::KnownEquation { equation_id, .. } = voyager {
-            sources.push(format!("Voyager: {}", equation_id));
         }
         
         if fate.formula.is_some() {
@@ -5218,6 +5384,20 @@ impl std::fmt::Display for FinalStatus {
     }
 }
 
+/// Voyager reverse-audit of a Fate formula (not a competing Formula).
+#[derive(Debug, Clone)]
+pub struct VoyagerAudit {
+    /// Some(true)=Fate formula reproduces sample; Some(false)=failed; None=unevaluable / no formula
+    pub reverse_ok: Option<bool>,
+    pub note: String,
+    pub derivation_available: bool,
+    pub equation_id: Option<String>,
+    pub formatted_trace: Option<String>,
+    pub voyager_dimension: String,
+    /// Fate formula that was audited (if any)
+    pub audited_formula: Option<String>,
+}
+
 /// Full exploration result
 #[derive(Debug, Clone)]
 pub struct FullExplorationResult {
@@ -5225,14 +5405,167 @@ pub struct FullExplorationResult {
     pub fate_formula: Option<String>,
     pub fate_fit_level: Option<String>,
     pub fate_is_discovery: bool,
+    /// Voyager audit note (reverse-verify status), not a peer detection of a new formula
     pub voyager_detection: String,
+    /// Fate formula under Voyager audit (same as fate_formula when present)
     pub voyager_equation: Option<String>,
     pub voyager_dimension: String,
+    /// True iff Voyager reverse-verified Fate's formula on the sample (in-sample only).
     pub voyager_verified: bool,
+    /// Unused under reverse-audit model (kept for API stability; always None).
+    pub voyager_redundant_points: Option<usize>,
+    /// Some(true): Voyager reverse-verified Fate; Some(false): reverse failed; None: unevaluable.
+    pub fate_voyager_agree: Option<bool>,
+    pub fate_voyager_note: String,
+    pub voyager_audit: VoyagerAudit,
     pub space_hausdorff: String,
     pub space_box: String,
     pub space_information: String,
     pub oeis_match: Option<String>,
     pub final_status: FinalStatus,
     pub full_result: ExplorationResult,
+}
+
+/// What Voyager's "verified" flag means in full mode.
+pub const VOYAGER_VERIFIED_MEANING: &str = "Voyager verified = reverse-verified Fate's Formula on the given sample (in-sample only); it is not an out-of-sample test and not a grade. Final Formula / Grade / OOS are Fate's.";
+
+impl FullExplorationResult {
+    /// True when Voyager reverse-verify of Fate's formula failed.
+    pub fn formula_mismatch_warning(&self) -> bool {
+        self.fate_voyager_agree == Some(false)
+    }
+}
+
+/// Number of terms beyond the sample used to compare Fate and Voyager.
+const AGREEMENT_TERMS: usize = 3;
+
+fn strip_formula(f: &str) -> String {
+    let mut s = f.split(" [").next().unwrap_or(f).trim().to_string();
+    for p in ["f(n) =", "f(n)=", "a(n) =", "a(n)="] {
+        if let Some(rest) = s.strip_prefix(p) { s = rest.trim().to_string(); }
+    }
+    let mut s: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    s = s.replace("+-", "-").replace('*', "·");
+    while let Some(t) = s.strip_suffix("+0") { s = t.to_string(); }
+    s
+}
+
+fn parse_rat_text(t: &str) -> Option<EPR> {
+    let t = t.trim();
+    if t.is_empty() { return None; }
+    if let Some((n, d)) = t.split_once('/') {
+        let n: i128 = n.parse().ok()?;
+        let d: i128 = d.parse().ok()?;
+        if d == 0 { return None; }
+        Some(EPR::from_ratio(n, d))
+    } else {
+        t.parse::<i128>().ok().map(EPR::from_i128)
+    }
+}
+
+fn parse_coeff(t: &str) -> Option<EPR> {
+    let t = t.trim_end_matches('·');
+    match t { "" | "+" => Some(EPR::from_i128(1)), "-" => Some(EPR::from_i128(-1)), _ => parse_rat_text(t.trim_start_matches('+')) }
+}
+
+/// Polynomial in n written like "2·n²+3·n+7" or "1101/4·n" (whitespace already removed).
+fn eval_poly_text(e: &str, n: i128) -> Option<EPR> {
+    if e.is_empty() || e.chars().any(|c| !(c.is_ascii_digit() || "/n·²³^+-".contains(c))) { return None; }
+    let mut terms: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for c in e.chars() {
+        if (c == '+' || c == '-') && !cur.is_empty() && !cur.ends_with('/') && !cur.ends_with('^') {
+            terms.push(std::mem::take(&mut cur));
+        }
+        cur.push(c);
+    }
+    if !cur.is_empty() { terms.push(cur); }
+    let nn = EPR::from_i128(n);
+    let mut total = EPR::from_i128(0);
+    for t in terms {
+        let v = if let Some((coef, pow)) = t.split_once('n') {
+            let k: u32 = match pow { "" => 1, "²" => 2, "³" => 3, p => p.strip_prefix('^')?.parse().ok()? };
+            let mut x = parse_coeff(coef)?;
+            for _ in 0..k { x = x * nn.clone(); }
+            x
+        } else {
+            parse_rat_text(t.trim_start_matches('+'))?
+        };
+        total = total + v;
+    }
+    Some(total)
+}
+
+/// "c/(n+k)", "c/(n-k)" or "c/n".
+fn eval_recip_text(e: &str, n: i128) -> Option<EPR> {
+    let (c, den) = if let Some((c, rest)) = e.rsplit_once("/(n") {
+        let k = rest.strip_suffix(')')?;
+        let k = if k.is_empty() { EPR::from_i128(0) } else { parse_rat_text(k.trim_start_matches('+'))? };
+        (parse_rat_text(c)?, EPR::from_i128(n) + k)
+    } else if let Some(c) = e.strip_suffix("/n") {
+        (parse_rat_text(c)?, EPR::from_i128(n))
+    } else {
+        return None;
+    };
+    if den.is_zero() { None } else { Some(c / den) }
+}
+
+/// "s[n+1]=a·s[n]+b" (affine first-order recurrence) -> (a, b).
+fn parse_affine_recurrence(e: &str) -> Option<(EPR, EPR)> {
+    let rhs = e.strip_prefix("s[n+1]=")?;
+    if rhs.matches("s[").count() != 1 { return None; }
+    let (a, b) = rhs.split_once("s[n]")?;
+    let a = parse_coeff(a)?;
+    let b = if b.is_empty() { EPR::from_i128(0) } else { parse_rat_text(b.trim_start_matches('+'))? };
+    Some((a, b))
+}
+
+/// Next k terms of Fate's formula after the sample, or None if the formula is not one of the
+/// closed forms above or does not reproduce the sample itself (n starts at 1).
+fn fate_next_terms(formula: &str, signal: &[EPR], k: usize) -> Option<Vec<EPR>> {
+    let e = strip_formula(formula);
+    if signal.is_empty() { return None; }
+    if let Some((a, b)) = parse_affine_recurrence(&e) {
+        for w in signal.windows(2) {
+            if a.clone() * w[0].clone() + b.clone() != w[1] { return None; }
+        }
+        let mut last = signal[signal.len() - 1].clone();
+        let mut out = Vec::new();
+        for _ in 0..k { last = a.clone() * last + b.clone(); out.push(last.clone()); }
+        return Some(out);
+    }
+    let eval = |n: i128| eval_recip_text(&e, n).or_else(|| eval_poly_text(&e, n));
+    for (i, v) in signal.iter().enumerate() {
+        if eval(i as i128 + 1)? != *v { return None; }
+    }
+    (0..k).map(|j| eval((signal.len() + j) as i128 + 1)).collect()
+}
+
+fn voyager_next_terms(t: &voyager::EquationType, len: usize, k: usize) -> Option<Vec<EPR>> {
+    (0..k).map(|j| t.value_at(len + j).map(|r| EPR::from_ratio(r.numerator, r.denominator))).collect()
+}
+
+/// Does Fate's formula exactly reproduce every sample point? None = cannot evaluate.
+fn fate_reproduces_sample(formula: &str, signal: &[EPR]) -> Option<bool> {
+    if signal.is_empty() {
+        return None;
+    }
+    let e = strip_formula(formula);
+    if let Some((a, b)) = parse_affine_recurrence(&e) {
+        for w in signal.windows(2) {
+            if a.clone() * w[0].clone() + b.clone() != w[1] {
+                return Some(false);
+            }
+        }
+        return Some(true);
+    }
+    let eval = |n: i128| eval_recip_text(&e, n).or_else(|| eval_poly_text(&e, n));
+    for (i, v) in signal.iter().enumerate() {
+        match eval(i as i128 + 1) {
+            Some(got) if got == *v => {}
+            Some(_) => return Some(false),
+            None => return None,
+        }
+    }
+    Some(true)
 }

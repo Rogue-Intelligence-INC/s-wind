@@ -357,8 +357,10 @@ fn full_sweep(p: &P, pi: &EPR) {
         println!("{}", line);
     }
 
-    let out = std::path::Path::new("../ypf-pipeline-cleaning/engine_out");
-    std::fs::create_dir_all(out).ok();
+    // Output dir: --out-dir <path>, else SWIND_OUTPUT_DIR (swind pipeline sets it to the manifest's declared
+    // output dir), else a folder inside this repository's target/ (never a sibling project folder).
+    let out = ev::output_dir().unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target").join("ypf_pipeline_cleaning_engine_out"));
+    std::fs::create_dir_all(&out).expect("create output dir");
     std::fs::write(out.join("best_plan_per_case.csv"), &csv).expect("write csv");
     println!("\nWrote {}", out.join("best_plan_per_case.csv").display());
 }

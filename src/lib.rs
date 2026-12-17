@@ -90,7 +90,8 @@ pub use fate::{
     // Three-layer discovery assessment
     DiscoveryAssessment, OeisStatus, DiscoveryStatus,
     // Self-loop statistics
-    SelfLoopStats, FinalStatus, FullExplorationResult,
+    SelfLoopStats, FinalStatus, FullExplorationResult, VoyagerAudit,
+    VOYAGER_VERIFIED_MEANING,
 };
 
 // 知识库

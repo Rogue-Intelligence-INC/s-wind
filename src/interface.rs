@@ -24,9 +24,12 @@ use std::fs::{self, File};
 use std::io::Write;
 use std::path::Path;
 use voyager::{
-    DerivationRule, EquationType, MathematicalProcessingResult, 
+    DerivationRule, EquationType, MathematicalProcessingResult,
     PreciseSignalDetector, Rational as VoyagerRational,
 };
+use crate::fate::{ExplorationResult, Fate, VoyagerAudit};
+use crate::knowledge::KnowledgeBase;
+use crate::symbolic::EPR;
 
 /// S-wind Experiment Configuration
 #[derive(Debug, Clone)]
@@ -176,36 +179,101 @@ impl ExperimentRunner {
         Self::new(config)
     }
     
-    /// Run experiment and generate reports
-    pub fn run(&mut self, signal: Vec<VoyagerRational>) -> ExperimentResult {
-        let result = self.voyager.process_signal_mathematically(signal.clone(), 4);
-        
-        // Get equation ID
-        let equation_id = result.equation_created
+    /// Fate explores with caller KB; Voyager reverse-audits Fate formula and emits TeX.
+    pub fn run(&mut self, signal: Vec<VoyagerRational>, kb: &KnowledgeBase) -> ExperimentResult {
+        let eprs: Vec<EPR> = signal
+            .iter()
+            .map(|r| EPR::from_ratio(r.numerator, r.denominator))
+            .collect();
+        let mut fate = Fate::new();
+        let fate_result = fate.explore_with_verification(&eprs, kb);
+        self.run_with_result(signal, &fate_result)
+    }
+
+    /// Reuse an existing Fate `ExplorationResult` (pipeline path — no second Fate).
+    /// Voyager only reverse-verifies / derives that Fate formula.
+    pub fn run_with_result(
+        &mut self,
+        signal: Vec<VoyagerRational>,
+        fate_result: &ExplorationResult,
+    ) -> ExperimentResult {
+        let eprs: Vec<EPR> = signal
+            .iter()
+            .map(|r| EPR::from_ratio(r.numerator, r.denominator))
+            .collect();
+        let fate_formula = fate_result.formula.clone();
+        let fate_grade = fate_result
+            .discovery_assessment
             .as_ref()
-            .map(|eq| eq.equation_id.clone())
-            .unwrap_or_else(|| format!("eq_{}", self.voyager.known_equation_count()));
-        
-        // Get derivation trace
-        let derivation_trace = self.voyager.get_derivation_trace(&equation_id).cloned();
-        let formatted_trace = self.voyager.format_derivation_trace(&equation_id);
-        
-        // Generate output files
+            .map(|a| format!("{:?}", a.discovery_status));
+
+        let audit = Fate::audit_with_voyager(&eprs, fate_formula.as_deref());
+
+        // Optional Voyager scaffold only when reverse-ok and derivation available
+        let result = if audit.derivation_available {
+            self.voyager.process_signal_mathematically(signal.clone(), 4)
+        } else {
+            MathematicalProcessingResult {
+                detection: voyager::PreciseDetectionResult::UnknownSignal {
+                    signal_signature: signal.clone(),
+                    potential_patterns: vec!["audit-only".into()],
+                },
+                equation_created: None,
+                expansion: None,
+            }
+        };
+
+        let equation_id = audit
+            .equation_id
+            .clone()
+            .or_else(|| {
+                result
+                    .equation_created
+                    .as_ref()
+                    .map(|eq| eq.equation_id.clone())
+            })
+            .unwrap_or_else(|| "audit".into());
+
+        let derivation_trace = audit
+            .equation_id
+            .as_ref()
+            .and_then(|id| self.voyager.get_derivation_trace(id).cloned())
+            .or_else(|| self.voyager.get_derivation_trace(&equation_id).cloned());
+        let formatted_trace = audit.formatted_trace.clone().or_else(|| {
+            self.voyager.format_derivation_trace(&equation_id)
+        });
+
         if self.config.generate_latex || self.config.generate_markdown {
             let output_dir = Path::new(&self.config.output_dir);
             if !output_dir.exists() {
                 fs::create_dir_all(output_dir).ok();
             }
-            
+
             if self.config.generate_latex {
-                self.generate_latex_files(&signal, &result, &equation_id, output_dir);
+                self.generate_latex_files(
+                    &signal,
+                    &result,
+                    &equation_id,
+                    output_dir,
+                    fate_formula.as_deref(),
+                    &audit,
+                );
             }
-            
+
             if self.config.generate_markdown {
-                self.generate_markdown_report(&signal, &result, &equation_id, output_dir, &formatted_trace);
+                self.generate_markdown_report(
+                    &signal,
+                    &result,
+                    &equation_id,
+                    output_dir,
+                    &formatted_trace,
+                    fate_formula.as_deref(),
+                    fate_grade.as_deref(),
+                    &audit,
+                );
             }
         }
-        
+
         ExperimentResult {
             input_signal: signal,
             processing_result: result,
@@ -213,6 +281,10 @@ impl ExperimentRunner {
             derivation_trace,
             formatted_trace,
             timestamp: self.timestamp.clone(),
+            fate_formula,
+            fate_grade,
+            voyager_reverse_ok: audit.reverse_ok,
+            voyager_audit_note: audit.note,
         }
     }
     
@@ -223,23 +295,22 @@ impl ExperimentRunner {
         result: &MathematicalProcessingResult,
         equation_id: &str,
         output_dir: &Path,
+        fate_formula: Option<&str>,
+        audit: &VoyagerAudit,
     ) {
-        // 1. Answer file
-        let answer = self.generate_answer_tex(signal, result);
+        let answer = self.generate_answer_tex(signal, fate_formula, audit);
         let answer_path = output_dir.join(format!("{}_answer_{}.tex", self.config.name, self.timestamp));
         if let Ok(mut f) = File::create(&answer_path) {
             f.write_all(answer.as_bytes()).ok();
         }
         
-        // 2. Reverse verification file
-        let reverse = self.generate_reverse_tex(signal, result);
+        let reverse = self.generate_reverse_tex(signal, fate_formula, audit);
         let reverse_path = output_dir.join(format!("{}_reverse_{}.tex", self.config.name, self.timestamp));
         if let Ok(mut f) = File::create(&reverse_path) {
             f.write_all(reverse.as_bytes()).ok();
         }
         
-        // 3. Derivation file
-        let derivation = self.generate_derivation_tex(signal, result, equation_id);
+        let derivation = self.generate_derivation_tex(signal, result, equation_id, fate_formula, audit);
         let deriv_path = output_dir.join(format!("{}_derivation_{}.tex", self.config.name, self.timestamp));
         if let Ok(mut f) = File::create(&deriv_path) {
             f.write_all(derivation.as_bytes()).ok();
@@ -258,52 +329,40 @@ impl ExperimentRunner {
         equation_id: &str,
         output_dir: &Path,
         formatted_trace: &Option<String>,
+        fate_formula: Option<&str>,
+        fate_grade: Option<&str>,
+        audit: &VoyagerAudit,
     ) {
         let mut md = String::new();
         
-        // Header
         md.push_str(&format!("# S-wind Experiment Report: {}\n\n", self.config.name));
         md.push_str(&format!("**Generated**: {}  \n", self.timestamp));
-        md.push_str("**S-wind Version**: With Pattern class assumed\n\n");
+        md.push_str("**Authority**: Fate = explore / Formula / Grade; Voyager = reverse-verify / derivation only\n\n");
         md.push_str("---\n\n");
         
-        // Input
         md.push_str("## Input Signal\n\n");
         let signal_str: Vec<String> = signal.iter().map(|r| r.to_string()).collect();
         md.push_str(&format!("```\nS = {{{}}}\n```\n\n", signal_str.join(", ")));
         md.push_str(&format!("**Sample count**: {}\n\n", signal.len()));
+
+        md.push_str("## Fate Result (Formula / Grade)\n\n");
+        md.push_str(&format!("**Formula**: {}\n\n", fate_formula.unwrap_or("(none)")));
+        md.push_str(&format!("**Grade**: {}\n\n", fate_grade.unwrap_or("(none)")));
         
-        // Result
-        md.push_str("## Detection Result\n\n");
-        
-        if let Some(eq) = &result.equation_created {
-            let (pattern_class, eq_latex) = match &eq.equation_type {
-                EquationType::Constant(c) => {
-                    ("constant function".to_string(), format!("f ≡ {}", c))
-                }
-                EquationType::Linear { coefficient, constant, offset } => {
-                    ("linear polynomial (degree 1)".to_string(), 
-                     format!("f(n) = {}·n + {} (n starts at {})", coefficient, constant, 1 + offset))
-                }
-                EquationType::Quadratic { a, b, c, offset } => {
-                    ("quadratic polynomial (degree 2)".to_string(),
-                     format!("f(n) = {}·n² + {}·n + {} (n starts at {})", a, b, c, 1 + offset))
-                }
-                EquationType::Reciprocal { numerator, offset } => {
-                    ("reciprocal form (c/(n+k))".to_string(),
-                     format!("f(n) = {}/(n + {})", numerator, offset))
-                }
-                _ => ("unknown".to_string(), "?".to_string()),
-            };
-            
-            md.push_str(&format!("**Pattern class assumed**: {}\n\n", pattern_class));
-            md.push_str(&format!("**Equation ID**: `{}`\n\n", eq.equation_id));
-            md.push_str("**Discovered Interpolant**:\n\n");
-            md.push_str(&format!("```\n{}\n```\n\n", eq_latex));
-            md.push_str(&format!("**Algebraically verified**: {}\n\n", 
-                if eq.algebraically_verified { "✅ YES" } else { "❌ NO" }));
+        md.push_str("## Voyager Reverse Audit\n\n");
+        md.push_str(&format!("**Status**: {}\n\n", audit.note));
+        md.push_str(&format!(
+            "**Reverse OK**: {}\n\n",
+            match audit.reverse_ok {
+                Some(true) => "YES",
+                Some(false) => "NO",
+                None => "N/A",
+            }
+        ));
+        if result.equation_created.is_some() && audit.derivation_available {
+            md.push_str(&format!("**Derivation scaffold id**: `{}`\n\n", equation_id));
         } else {
-            md.push_str("**Result**: No equation created (unknown pattern)\n\n");
+            md.push_str("**Derivation**: unavailable for this Fate form (no competing Voyager formula)\n\n");
         }
         
         // Derivation
@@ -359,10 +418,16 @@ impl ExperimentRunner {
         }
     }
     
-    fn generate_answer_tex(&self, signal: &[VoyagerRational], result: &MathematicalProcessingResult) -> String {
+    fn generate_answer_tex(
+        &self,
+        signal: &[VoyagerRational],
+        fate_formula: Option<&str>,
+        audit: &VoyagerAudit,
+    ) -> String {
         let mut tex = String::new();
         
         tex.push_str("% S-wind Answer Output\n");
+        tex.push_str("% Fate = Formula; Voyager = reverse-verify / derivation only\n");
         tex.push_str(&format!("% Problem: {}\n", self.config.name));
         tex.push_str(&format!("% Generated: {}\n\n", self.timestamp));
         
@@ -375,23 +440,24 @@ impl ExperimentRunner {
         tex.push_str("\\subsection*{Input Signal}\n");
         tex.push_str(&format!("$$S = \\{{{}\\}}$$\n\n", 
             signal.iter().map(|r| r.to_latex()).collect::<Vec<_>>().join(", ")));
-        
-        if let Some(eq) = &result.equation_created {
-            let eq_latex = self.equation_to_latex(&eq.equation_type);
-            tex.push_str("\\subsection*{Discovered Interpolant}\n");
-            tex.push_str(&format!("$${}$$\n\n", eq_latex));
-            tex.push_str(&format!("Algebraically verified: {}\n", 
-                if eq.algebraically_verified { "\\textbf{YES}" } else { "NO" }));
-        }
+
+        tex.push_str("\\subsection*{Fate Formula}\n");
+        tex.push_str(&format!("$${}$$\n\n", fate_formula.unwrap_or("(none)")));
+        tex.push_str(&format!("Voyager reverse audit: {}\n", self.escape_latex(&audit.note)));
         
         tex.push_str("\n\\end{document}\n");
         tex
     }
     
-    fn generate_reverse_tex(&self, signal: &[VoyagerRational], result: &MathematicalProcessingResult) -> String {
+    fn generate_reverse_tex(
+        &self,
+        signal: &[VoyagerRational],
+        fate_formula: Option<&str>,
+        audit: &VoyagerAudit,
+    ) -> String {
         let mut tex = String::new();
         
-        tex.push_str("% S-wind Reverse Verification\n");
+        tex.push_str("% S-wind Reverse Verification of Fate Formula\n");
         tex.push_str(&format!("% Problem: {}\n\n", self.config.name));
         
         tex.push_str("\\documentclass{article}\n");
@@ -399,38 +465,36 @@ impl ExperimentRunner {
         tex.push_str("\\begin{document}\n\n");
         
         tex.push_str(&format!("\\section*{{Reverse Verification: {}}}\n\n", self.config.name.replace('_', " ")));
+        tex.push_str(&format!("Fate formula: ${}$\\\\\n", fate_formula.unwrap_or("(none)")));
+        tex.push_str(&format!("Audit: {}\\\\\n\n", self.escape_latex(&audit.note)));
         
-        if let Some(eq) = &result.equation_created {
-            tex.push_str("\\begin{tabular}{|c|c|c|c|}\n\\hline\n");
-            tex.push_str("$n$ & $s_i$ & $f(n)$ & Match \\\\\n\\hline\n");
-            
-            let offset = match &eq.equation_type {
-                EquationType::Linear { offset, .. } => *offset,
-                EquationType::Quadratic { offset, .. } => *offset,
-                _ => 0,
+        tex.push_str("\\begin{tabular}{|c|c|c|}\n\\hline\n");
+        tex.push_str("$n$ & $s_i$ & Reverse \\\\\n\\hline\n");
+        for (i, val) in signal.iter().enumerate() {
+            let status = match audit.reverse_ok {
+                Some(true) => "$\\checkmark$",
+                Some(false) => "$\\times$",
+                None => "?",
             };
-            
-            for (i, val) in signal.iter().enumerate() {
-                let n = (i as i128) + 1 + offset;
-                let computed = self.evaluate_equation(&eq.equation_type, n);
-                let matches = computed == *val;
-                
-                tex.push_str(&format!("{} & {} & {} & {} \\\\\n\\hline\n",
-                    n, val.to_latex(), computed.to_latex(),
-                    if matches { "$\\checkmark$" } else { "$\\times$" }));
-            }
-            
-            tex.push_str("\\end{tabular}\n");
+            tex.push_str(&format!("{} & {} & {} \\\\\n\\hline\n", i + 1, val.to_latex(), status));
         }
+        tex.push_str("\\end{tabular}\n");
         
         tex.push_str("\n\\end{document}\n");
         tex
     }
     
-    fn generate_derivation_tex(&self, _signal: &[VoyagerRational], result: &MathematicalProcessingResult, equation_id: &str) -> String {
+    fn generate_derivation_tex(
+        &self,
+        _signal: &[VoyagerRational],
+        result: &MathematicalProcessingResult,
+        equation_id: &str,
+        fate_formula: Option<&str>,
+        audit: &VoyagerAudit,
+    ) -> String {
         let mut tex = String::new();
         
-        tex.push_str("% S-wind Detailed Derivation\n");
+        tex.push_str("% S-wind Detailed Derivation (of Fate Formula)\n");
         tex.push_str(&format!("% Problem: {}\n\n", self.config.name));
         
         tex.push_str("\\documentclass{article}\n");
@@ -439,44 +503,43 @@ impl ExperimentRunner {
         tex.push_str("\\begin{document}\n\n");
         
         tex.push_str(&format!("\\section*{{Derivation: {}}}\n\n", self.config.name.replace('_', " ")));
+        tex.push_str(&format!("Fate formula under audit: ${}$\\\\\n", fate_formula.unwrap_or("(none)")));
+        tex.push_str(&format!("{}\n\n", self.escape_latex(&audit.note)));
         
-        if let Some(trace) = self.voyager.get_derivation_trace(equation_id) {
-            tex.push_str("\\begin{proposition}\n");
-            
-            if let Some(eq) = &result.equation_created {
-                let pattern_class = self.pattern_class_string(&eq.equation_type);
-                tex.push_str(&format!("\\textit{{Pattern class assumed}}: {}.\n\n", pattern_class));
-                tex.push_str(&format!("Let ${}$.\n", self.equation_to_latex(&eq.equation_type)));
+        if audit.derivation_available {
+            if let Some(trace) = self.voyager.get_derivation_trace(equation_id) {
+                tex.push_str("\\begin{proposition}\n");
+                if let Some(eq) = &result.equation_created {
+                    let pattern_class = self.pattern_class_string(&eq.equation_type);
+                    tex.push_str(&format!("\\textit{{Pattern class assumed}}: {}.\n\n", pattern_class));
+                    tex.push_str(&format!("Let ${}$.\n", self.equation_to_latex(&eq.equation_type)));
+                }
+                tex.push_str("\\end{proposition}\n\n");
+                tex.push_str("\\textbf{Derivation.}\n\n");
+                tex.push_str("\\begin{longtable}{|c|p{5cm}|p{6cm}|p{2cm}|}\n");
+                tex.push_str("\\hline\n\\textbf{Step} & \\textbf{Description} & \\textbf{Output} & \\textbf{Rule} \\\\\n\\hline\\endhead\n");
+                for step in trace {
+                    let rule = match step.rule_applied {
+                        DerivationRule::Axiom => "Given",
+                        DerivationRule::Definition => "Definition",
+                        DerivationRule::Verification => "Verification",
+                        DerivationRule::Subtraction => "Subtraction",
+                        DerivationRule::Addition => "Addition",
+                        DerivationRule::Simplification => "Simplification",
+                        DerivationRule::Substitution => "Substitution",
+                        DerivationRule::PatternMatch => "Pattern Match",
+                        _ => "Rule",
+                    };
+                    let desc = self.escape_latex(&step.description);
+                    let output = self.escape_latex(&step.output_expr);
+                    tex.push_str(&format!("{} & {} & {} & {} \\\\\n\\hline\n",
+                        step.step_number, desc, output, rule));
+                }
+                tex.push_str("\\end{longtable}\n\n");
+                tex.push_str("$\\square$ (scaffold matched Fate formula on sample)\n");
             }
-            
-            tex.push_str("\\end{proposition}\n\n");
-            tex.push_str("\\textbf{Derivation.}\n\n");
-            
-            tex.push_str("\\begin{longtable}{|c|p{5cm}|p{6cm}|p{2cm}|}\n");
-            tex.push_str("\\hline\n\\textbf{Step} & \\textbf{Description} & \\textbf{Output} & \\textbf{Rule} \\\\\n\\hline\\endhead\n");
-            
-            for step in trace {
-                let rule = match step.rule_applied {
-                    DerivationRule::Axiom => "Given",
-                    DerivationRule::Definition => "Definition",
-                    DerivationRule::Verification => "Verification",
-                    DerivationRule::Subtraction => "Subtraction",
-                    DerivationRule::Addition => "Addition",
-                    DerivationRule::Simplification => "Simplification",
-                    DerivationRule::Substitution => "Substitution",
-                    DerivationRule::PatternMatch => "Pattern Match",
-                    _ => "Rule",
-                };
-                
-                let desc = self.escape_latex(&step.description);
-                let output = self.escape_latex(&step.output_expr);
-                
-                tex.push_str(&format!("{} & {} & {} & {} \\\\\n\\hline\n",
-                    step.step_number, desc, output, rule));
-            }
-            
-            tex.push_str("\\end{longtable}\n\n");
-            tex.push_str("$\\square$ (verified on sample domain)\n");
+        } else {
+            tex.push_str("Derivation scaffold unavailable for this Fate form.\n");
         }
         
         tex.push_str("\n\\end{document}\n");
@@ -541,21 +604,27 @@ impl ExperimentRunner {
     }
 }
 
-/// 实验结果
+/// Experiment result — Formula/Grade from Fate; Voyager = reverse audit only
 #[derive(Debug)]
 pub struct ExperimentResult {
     pub input_signal: Vec<VoyagerRational>,
+    /// Optional Voyager derivation scaffold (only when matched to Fate formula)
     pub processing_result: MathematicalProcessingResult,
     pub equation_id: String,
     pub derivation_trace: Option<Vec<voyager::DerivationStep>>,
     pub formatted_trace: Option<String>,
     pub timestamp: String,
+    pub fate_formula: Option<String>,
+    pub fate_grade: Option<String>,
+    /// Voyager reverse-verify of Fate formula
+    pub voyager_reverse_ok: Option<bool>,
+    pub voyager_audit_note: String,
 }
 
 impl ExperimentResult {
-    /// 是否成功检测到模式
+    /// True when Fate produced a formula (sole success criterion)
     pub fn is_success(&self) -> bool {
-        self.processing_result.equation_created.is_some()
+        self.fate_formula.is_some()
     }
     
     /// 获取检测到的方程类型
@@ -573,10 +642,12 @@ impl ExperimentResult {
 // Convenience Functions (便捷函数)
 // ============================================================================
 
-/// 快速运行实验 (使用默认配置)
+/// 快速运行实验 (fundamentals KB)
 pub fn quick_experiment(name: &str, signal: Vec<VoyagerRational>) -> ExperimentResult {
+    let mut kb = KnowledgeBase::new();
+    kb.initialize_fundamentals();
     let mut runner = ExperimentRunner::with_name(name);
-    runner.run(signal)
+    runner.run(signal, &kb)
 }
 
 /// 从整数序列运行实验
@@ -616,12 +687,12 @@ pub fn capabilities() -> Vec<&'static str> {
         "OUTPUT: LaTeX Detailed derivation (_derivation.tex)",
         "OUTPUT: Markdown report (_report.md)",
         
-        // 推导能力
-        "DERIVE: 自动差分分析 (Δ¹, Δ²)",
-        "DERIVE: 系数推导 (Newton 差分定理)",
-        "DERIVE: 偏移推断 (offset inference)",
-        "DERIVE: 逐点代数验证",
-        "DERIVE: 动态步数 (随输入规模增加)",
+        // 推导能力 (Voyager reverse-audit)
+        "DERIVE: Voyager reverse-verifies Fate Formula (in-sample)",
+        "DERIVE: 完整代数推导 scaffold（仅当与 Fate 形式一致）",
+
+        // Authority
+        "AUTH: Fate = explore / Formula / Grade; Voyager = reverse-verify / derivation only",
         
         // 精确性
         "EXACT: i128/i128 有理数算术",
@@ -638,5 +709,60 @@ pub fn print_capabilities() {
     
     for cap in capabilities() {
         println!("  • {}", cap);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn experiment_runner_fate_first_voyager_audits() {
+        let signal = SignalBuilder::from_integers(&[10, 17, 24]).build();
+        let mut cfg = ExperimentConfig::default();
+        cfg.generate_latex = false;
+        cfg.generate_markdown = false;
+        cfg.verbose = false;
+        let mut kb = KnowledgeBase::new();
+        kb.initialize_fundamentals();
+        let er = ExperimentRunner::new(cfg).run(signal, &kb);
+        assert!(er.is_success());
+        assert!(er.fate_formula.is_some(), "Fate must own the formula: {:?}", er.fate_formula);
+        assert_eq!(er.voyager_reverse_ok, Some(true), "{}", er.voyager_audit_note);
+    }
+
+    #[test]
+    fn experiment_runner_industry_ypf_syria() {
+        let cases = [
+            ("1101/4,1101/2,3303/4,1101,5505/4,3303/2,7707/4", "1101/4"),
+            ("169/10,169/5,507/10,338/5,169/2,507/5", "169/10"),
+        ];
+        let mut kb = KnowledgeBase::new();
+        kb.initialize_fundamentals();
+        for (seq, expect) in cases {
+            let signal = SignalBuilder::from_string(seq).unwrap().build();
+            let mut cfg = ExperimentConfig::default();
+            cfg.generate_latex = false;
+            cfg.generate_markdown = false;
+            cfg.verbose = false;
+            let er = ExperimentRunner::new(cfg).run(signal, &kb);
+            let f = er.fate_formula.clone().unwrap_or_default();
+            assert!(f.contains(expect), "{seq}: Fate formula `{f}` missing `{expect}`");
+            assert_eq!(er.voyager_reverse_ok, Some(true), "{seq}: {}", er.voyager_audit_note);
+        }
+    }
+
+    #[test]
+    fn experiment_runner_is_success_only_fate() {
+        let signal = SignalBuilder::from_integers(&[1, 5, 2]).build();
+        let mut cfg = ExperimentConfig::default();
+        cfg.generate_latex = false;
+        cfg.generate_markdown = false;
+        cfg.verbose = false;
+        let mut kb = KnowledgeBase::new();
+        kb.initialize_fundamentals();
+        let er = ExperimentRunner::new(cfg).run(signal, &kb);
+        assert!(er.fate_formula.is_none());
+        assert!(!er.is_success());
     }
 }

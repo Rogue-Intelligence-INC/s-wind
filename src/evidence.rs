@@ -54,6 +54,24 @@ pub fn param(name: &str, base: EPR, unit: &str, source: &str) -> EPR {
 pub fn param_i(name: &str, base: i128, unit: &str, source: &str) -> EPR { param(name, EPR::from_i128(base), unit, source) }
 
 /// True when only the reference case is requested (sensitivity reruns).
+/// Directory an optimiser writes its own files to (CSV, JSON, ...).
+/// Order: a "--out-dir <path>" argument, then SWIND_OUTPUT_DIR (set by "swind pipeline" to the manifest's
+/// declared output dir). None means neither was given; the caller then picks a default inside the repository.
+pub fn output_dir() -> Option<std::path::PathBuf> {
+    let args: Vec<String> = std::env::args().collect();
+    resolve_output_dir(&args, std::env::var("SWIND_OUTPUT_DIR").ok().as_deref())
+}
+
+/// Pure part of [output_dir] (testable without touching the process environment).
+pub fn resolve_output_dir(args: &[String], env_dir: Option<&str>) -> Option<std::path::PathBuf> {
+    if let Some(i) = args.iter().position(|a| a == "--out-dir") {
+        if let Some(p) = args.get(i + 1).filter(|p| !p.trim().is_empty()) {
+            return Some(std::path::PathBuf::from(p));
+        }
+    }
+    env_dir.filter(|d| !d.trim().is_empty()).map(std::path::PathBuf::from)
+}
+
 pub fn reference_only() -> bool { std::env::var("SWIND_MODE").map_or(false, |m| m == "reference") }
 
 /// One configuration: its objective value, a stable decision key (identifies the configuration, so the
@@ -109,4 +127,21 @@ pub fn eliminated_all(tally: &HashMap<&'static str, u64>) {
     let mut v: Vec<_> = tally.iter().collect();
     v.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
     for (r, c) in v { eliminated(r, *c); }
+}
+
+#[cfg(test)]
+mod output_dir_tests {
+    use super::resolve_output_dir;
+    use std::path::PathBuf;
+
+    // Regression (2026-12-17) issue 7: optimiser output goes to the argument / pipeline dir, never a hardcoded sibling.
+    #[test]
+    fn output_dir_precedence() {
+        let a = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(resolve_output_dir(&a(&["x"]), None), None);
+        assert_eq!(resolve_output_dir(&a(&["x"]), Some("env_out")), Some(PathBuf::from("env_out")));
+        assert_eq!(resolve_output_dir(&a(&["x", "--out-dir", "arg_out"]), Some("env_out")), Some(PathBuf::from("arg_out")));
+        assert_eq!(resolve_output_dir(&a(&["x", "--out-dir"]), Some("env_out")), Some(PathBuf::from("env_out")));
+        assert_eq!(resolve_output_dir(&a(&["x"]), Some("  ")), None);
+    }
 }

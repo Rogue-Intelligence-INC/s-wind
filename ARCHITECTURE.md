@@ -32,9 +32,9 @@ Other CLI verbs (`list`, `optimize`, `paper`, `batch`) are project-catalog
 utilities. The 87 binaries under `src/bin/` are archived research scripts,
 not entry points (a usage census found only 12 of them call the engine at
 all). The library API (`Fate`, `KnowledgeBase`, `ExperimentRunner`) remains
-available for embedding, and the Voyager report runtime
-(`interface::ExperimentRunner`) still powers derivation-trace documents,
-but neither is a separate product entry.
+available for embedding. `ExperimentRunner` runs Fate (caller KB) then
+Voyager reverse-audits that Fate Formula for TeX — Voyager never invents
+a competing Formula — and is not a separate product entry.
 
 Supporting modules: `quad` (four Rational physics signal generators used by
 experiment binaries as signal sources/demos — not inside Fate's loop),
@@ -123,17 +123,21 @@ extends coverage by transformation, not by generating new points.
 
 ## 4. Integrated path — `full_exploration()`
 
-Runs §2, Voyager detection, Voyager dimension management, and Space
-fractional-dimension estimation over the same signal, then an OEIS
-**post**-check (labels only, never blocks), then merges everything into a
-`FinalStatus`. Inputs are converted EPR → i128 rationals for Voyager/Space;
-values beyond i128 currently degrade silently (known limitation A5 in the
-pitch appendix).
+Order: **Fate explore → Voyager reverse-audit → Space → OEIS label → FinalStatus**.
 
-**Voyager** (`PreciseSignalDetector`): checks the signal against its
-equation archive (starts empty; only equations it creates itself), creates
-a new equation with a full derivation trace, and archives it. Used by the
-interface runtime to emit answer / reverse-verification / derivation files.
+Original non-overlapping split (see `SWIND_USER_MANUAL.md`):
+
+1. Fate `explore_with_verification` — sole Formula / Grade / OOS / Pending.
+2. Voyager `audit_with_voyager` — reverse-verifies Fate's formula on the sample
+   and optionally emits a derivation scaffold **only when it matches Fate**.
+   Voyager never invents a competing product Formula.
+3. Space fractional-dimension estimation on the same signal.
+4. OEIS is a **post**-check (labels only, never blocks).
+5. `fate_voyager_agree` means reverse-verify passed/failed/unevaluable;
+   `formula_mismatch_warning` is reverse-verify failure only.
+
+Inputs for Voyager/Space convert EPR → i128; values beyond i128 degrade
+silently (known limitation A5 in the pitch appendix).
 
 ## 5. KnowledgeBase runtime
 

@@ -83,7 +83,9 @@ fn main() {
                 };
                 
                 let mut runner = ExperimentRunner::new(config.clone());
-                let result = runner.run(signal);
+                let mut kb = s_wind::KnowledgeBase::new();
+                kb.initialize_fundamentals();
+                let result = runner.run(signal, &kb);
                 
                 println!("\n  ┌──────────────────────────────────────────────────────────────┐");
                 println!("  │ 探索结果                                                      │");

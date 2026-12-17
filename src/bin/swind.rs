@@ -148,10 +148,11 @@ fn print_help() {
     println!("                           Generate paper for a project");
     println!("  batch                    Process all projects\n");
     println!("📁 Example:");
-    println!("  cargo run --release --bin swind list");
-    println!("  cargo run --release --bin swind optimize --project A1");
-    println!("  cargo run --release --bin swind paper --project A1 --format all");
-    println!("  cargo run --release --bin swind batch");
+    println!("  swind explore \"10,17,24\"                      (default mode: loop)");
+    println!("  swind explore \"12,21,34,51,72,97,126,159\" --mode verified --save-pending");
+    println!("  swind explore \"1/2,1/3,1/4\" --mode full          (Formula/Grade/OOS are Fate's)");
+    println!("  swind pipeline pipelines/<project>.json");
+    println!("  (legacy catalog commands: list / optimize --project A1 / paper / batch)");
 }
 
 fn run_export(args: &[String]) {
@@ -1361,7 +1362,14 @@ fn run_explore(args: &[String]) {
         "full" => {
             let full = fate.full_exploration(&signal, &kb);
             println!("Final status: {:?}", full.final_status);
-            println!("Voyager equation: {:?} (verified: {})", full.voyager_equation, full.voyager_verified);
+            println!("Voyager audit (of Fate formula): {} (reverse_ok: {:?})", full.fate_voyager_note, full.fate_voyager_agree);
+            println!("{}", s_wind::VOYAGER_VERIFIED_MEANING);
+            if full.formula_mismatch_warning() {
+                println!("⚠ WARNING: Voyager reverse-verify of Fate formula FAILED: {}", full.fate_voyager_note);
+                println!("⚠ Formula / Grade / OOS remain Fate's. Voyager does not invent a competing Formula.");
+            } else {
+                println!("Fate → Voyager: {}", full.fate_voyager_note);
+            }
             full.full_result
         }
         _ => { // loop (default): continued exploration until settled or MYSTERY
@@ -1393,7 +1401,8 @@ fn run_explore(args: &[String]) {
         }
 
         if save_pending {
-            let eligible = result.is_discovery || matches!(
+            // Queue on the graded result only (the engine's is_discovery label is not a grade).
+            let eligible = matches!(
                 a.discovery_status,
                 DiscoveryStatus::CandidateLaw | DiscoveryStatus::StrongCandidate | DiscoveryStatus::GenuineDiscovery
             );

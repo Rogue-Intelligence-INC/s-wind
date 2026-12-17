@@ -105,6 +105,58 @@ def _route_obligations(value, arguments, proposal, context):
     return {"json_object": isinstance(out, dict), "has_stdout": bool(isinstance(out, dict) and "stdout" in out)}
 
 
+def _explore_produce(value, arguments, context):
+    if isinstance(value, dict):
+        sequence = value.get("sequence") or arguments.get("sequence")
+        mode = value.get("mode") or arguments.get("mode") or "full"
+        save_pending = bool(value.get("save_pending") or arguments.get("save_pending"))
+    elif isinstance(value, str):
+        sequence = value
+        mode = arguments.get("mode") or "full"
+        save_pending = bool(arguments.get("save_pending"))
+    else:
+        raise ValueError("swind_explore_requires_sequence")
+    if not isinstance(sequence, str) or not sequence.strip():
+        raise ValueError("sequence_required")
+    result = runner.explore(
+        sequence.strip(),
+        mode=str(mode),
+        save_pending=save_pending,
+        binary=_binary_from_args(arguments),
+    )
+    return {"value": result, "paths": [[]]}
+
+
+def _explore_obligations(value, arguments, proposal, context):
+    out = proposal.get("value") if isinstance(proposal, dict) else None
+    return {
+        "json_object": isinstance(out, dict),
+        "has_authority": bool(isinstance(out, dict) and out.get("authority")),
+        "formula_from_fate": bool(isinstance(out, dict) and "formula" in out),
+    }
+
+
+def _pipeline_produce(value, arguments, context):
+    if isinstance(value, dict):
+        manifest = value.get("manifest") or arguments.get("manifest")
+    elif isinstance(value, str):
+        manifest = value
+    else:
+        manifest = arguments.get("manifest")
+    if not isinstance(manifest, str) or not manifest.strip():
+        raise ValueError("manifest_required")
+    result = runner.pipeline(manifest.strip(), binary=_binary_from_args(arguments))
+    return {"value": result, "paths": [[]]}
+
+
+def _pipeline_obligations(value, arguments, proposal, context):
+    out = proposal.get("value") if isinstance(proposal, dict) else None
+    return {
+        "json_object": isinstance(out, dict),
+        "pipeline_ok_field": bool(isinstance(out, dict) and "ok" in out),
+    }
+
+
 def install(*, swind_bin: str | None = None, force: bool = False) -> list[str]:
     """Register industry.swind.* operations. Idempotent unless force=True."""
     global _REGISTERED
@@ -119,6 +171,30 @@ def install(*, swind_bin: str | None = None, force: bool = False) -> list[str]:
                 {},
                 _route_produce,
                 _route_obligations,
+                "industry_compute",
+            ),
+        ),
+        (
+            "industry.swind.explore",
+            tasks.Operation(
+                "Fate explores sequence (Formula/Grade); Voyager reverse-audits when mode=full.",
+                {
+                    "sequence": {"type": "string"},
+                    "mode": {"type": "string"},
+                    "save_pending": {"type": "boolean"},
+                },
+                _explore_produce,
+                _explore_obligations,
+                "industry_compute",
+            ),
+        ),
+        (
+            "industry.swind.pipeline",
+            tasks.Operation(
+                "Run fixed end-to-end industry pipeline (Fate Formula + Voyager reverse-audit gates).",
+                {"manifest": {"type": "string"}},
+                _pipeline_produce,
+                _pipeline_obligations,
                 "industry_compute",
             ),
         ),

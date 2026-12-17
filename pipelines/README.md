@@ -16,10 +16,10 @@ optimiser's working directory.
 | Stage | What runs | Gate |
 |---|---|---|
 | 1 Knowledge base | `initialize_fundamentals` + 183 OEIS b-files (`data/oeis`) + `BlondleBundle::load_complete` + manifest industry libraries (`industry::<ID>`; formulas whose source says **Not computed** are `PendingReview`, not Verified) | library schema valid, non-empty, unique ids, latex and source present |
-| 2 Optimisation | `cargo build --example <optimizer>` then run it | exit 0; every `data-check` / `data-check-scope` ends with `: OK` or `: PENDING`; ≥1 OK; every Not-computed library id acknowledged PENDING (emitted by `Library::announce`); no OK line that names a Not-computed id; `Closure:` + ≥1 optimum |
+| 2 Optimisation | `cargo build --example <optimizer>` then run it from the real cargo target dir (`CARGO_TARGET_DIR` honoured) with `SWIND_OUTPUT_DIR` = output_dir | exit 0; every `data-check` / `data-check-scope` ends with `: OK` or `: PENDING`; ≥1 OK; every Not-computed library id acknowledged PENDING (emitted by `Library::announce`); no OK line that names a Not-computed id; `Closure:` + ≥1 optimum |
 | 3 Baseline | current-practice configurations reported by the optimiser (`evidence::baseline`) | reference case feasible, ≥1 baseline, optimum not worse than any feasible baseline |
 | 4 Sensitivity | optimiser rerun with `SWIND_MODE=reference` and `SWIND_PARAMS` for every declared parameter × factor, plus named scenarios | scenarios only set declared parameters; every rerun reports a reference case (reruns rejected by a data self-check are reported, not failed) |
-| 5 Verification | each sequence through `explore_with_verification`, `explore_with_self_loop`, `full_exploration` (Voyager + Space + OEIS) and `ExperimentRunner` (answer / reverse / derivation TeX + report) | recovered formula contains `expect` |
+| 5 Verification | each sequence through Fate `explore_with_verification` / self-loop / `full_exploration` (Fate → Voyager reverse-audit + Space + OEIS); `ExperimentRunner.run_with_result` reuses that Fate result for reverse/derivation TeX only | (a) Fate formula contains `expect`; (b) Voyager reverse-verify of that Fate formula must pass when `expect` is declared; (c) optional `min_grade` vs real Fate grade. Without `min_grade` the gate does not certify a law |
 | 6 Fit | `swind fit` on each declared dataset | fit command succeeds |
 | 7 Review track | surviving candidates → `add_discovery` (PendingReview); KB → `kb.json`, `kb_export.tex` | save and export succeed |
 | 8 Evidence | `evidence.json` + `EVIDENCE.md`; the public annex markdown if `evidence.annex` is set | reference, ≥1 ranked alternative, valid claim statuses |
@@ -39,7 +39,7 @@ Outputs in `output_dir`: `PIPELINE_REPORT.md|pdf`, `run_manifest.json`, `optimiz
   "output_dir": "../project/swind_run",
   "libraries": ["knowledge_base/<domain>/<file>.json"],
   "optimizer": { "example": "<examples/*.rs name>", "args": [] },
-  "verify": [ { "name": "law_check", "sequence": "1/2,1,3/2", "expect": "1/2·n" } ],
+  "verify": [ { "name": "law_check", "sequence": "1/2,1,3/2", "expect": "1/2·n", "min_grade": "CandidateLaw" } ],
   "fit": [ { "name": "rows", "data": "path/to/fit.json", "grid": 60 } ],
   "evidence": {
     "factors": ["7/10", "13/10"],
@@ -52,6 +52,8 @@ Outputs in `output_dir`: `PIPELINE_REPORT.md|pdf`, `run_manifest.json`, `optimiz
                "collect_to": "../deliverables", "extra": [ { "markdown": "...", "pdf": "..." } ] }
 }
 ```
+
+min_grade is optional (Known < TrivialInterpolation < DescriptiveOnly < CandidateLaw < StrongCandidate < GenuineDiscovery).
 
 Claim statuses: `measured by us`, `third-party measured`, `published specification or quote`, `model prediction`,
 `to be validated`. Strong statuses (measured / published) are rejected if the claim or basis admits

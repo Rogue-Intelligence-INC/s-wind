@@ -5,6 +5,7 @@
 //! All feasibility decisions use EPR exact rational arithmetic (no floats).
 //! Market prices are declared assumptions (2026 illustrative): Q235 4.20, Q355 4.45 CNY/kg.
 
+use s_wind::industry::Library;
 use s_wind::EPR;
 
 fn r(n: i128, d: i128) -> EPR { EPR::from_ratio(n, d) }
@@ -59,6 +60,12 @@ fn main() {
     let g = r(981, 100);                         // 9.81
     let spacings_mm: [i128; 6] = [1500, 2000, 2500, 3000, 3500, 4000];
 
+    // Industry library plug-in: structural formulas (the deflection constraint is BEAM_DEFLECTION, 5wL^4/384EI).
+    // The library file carries formula metadata only (no numeric value slots), so no constant is bound from it;
+    // the library-check line reports the actual count.
+    let lib = Library::load("knowledge_base/engineering/structural.json");
+    lib.announce();
+
     // Data self-consistency check: kg/m ~ area * 0.785, Wx ~ 2*Ix/h (within 3%)
     for s in SECTIONS {
         let mass = r(s.area100, 100) * r(785, 1000);
@@ -105,7 +112,11 @@ fn main() {
         }
     }
     feasible.sort_by(|a, b| a.0.cmp(&b.0));
-    println!("\nExhaustive search: {} combinations, {} feasible", total, feasible.len());
+    let declared = (SECTIONS.len() * GRADES.len() * spacings_mm.len()) as u32;
+    println!("\nExhaustive search: {} combinations evaluated (declared space {} = {} sections x {} grades x {} spacings), {} feasible",
+        total, declared, SECTIONS.len(), GRADES.len(), spacings_mm.len(), feasible.len());
+    assert_eq!(total, declared, "closure failed: not every configuration was evaluated");
+    println!("Closure: evaluated == declared space ({} = {})  ✓", total, declared);
     println!("Top 5 cheapest feasible (exact EPR decisions; ratios shown decimal):");
     for (i, (c, d, su, du, tu)) in feasible.iter().take(5).enumerate() {
         println!("  #{} {} cost={:.2} CNY/m2  sigma/f={:.3} defl/lim={:.3} tau/fv={:.3}",

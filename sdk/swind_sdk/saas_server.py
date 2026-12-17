@@ -76,6 +76,21 @@ class SwindSaaSHandler(BaseHTTPRequestHandler):
         try:
             if path == "/v1/route":
                 result = runner.route(body.get("request") or body, binary=self.swind_bin)
+            elif path == "/v1/explore":
+                sequence = body.get("sequence")
+                if not isinstance(sequence, str) or not sequence.strip():
+                    return self._send(400, {"error": "sequence_required"})
+                result = runner.explore(
+                    sequence.strip(),
+                    mode=str(body.get("mode") or "full"),
+                    save_pending=bool(body.get("save_pending")),
+                    binary=self.swind_bin,
+                )
+            elif path == "/v1/pipeline":
+                manifest = body.get("manifest")
+                if not isinstance(manifest, str) or not manifest.strip():
+                    return self._send(400, {"error": "manifest_required"})
+                result = runner.pipeline(manifest.strip(), binary=self.swind_bin)
             elif path == "/v1/assemble":
                 request = body.get("request")
                 evidence = body.get("evidence")

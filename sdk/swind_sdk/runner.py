@@ -123,3 +123,94 @@ def export_from_evidence(
 
 def list_packs(*, binary: str | None = None) -> str:
     return run_swind(["industry", "packs"], binary=binary).stdout
+
+
+def _parse_explore_stdout(text: str) -> dict[str, Any]:
+    """Parse `swind explore` text into a structured Fate/Voyager result."""
+    out: dict[str, Any] = {
+        "formula": None,
+        "grade": None,
+        "fit_level": None,
+        "status": None,
+        "final_status": None,
+        "mode": None,
+        "voyager_audit": None,
+        "voyager_reverse_ok": None,
+        "authority": {
+            "formula_grade": "Fate",
+            "reverse_derivation": "Voyager",
+        },
+    }
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("Mode:"):
+            out["mode"] = s[len("Mode:") :].strip()
+        elif s.startswith("Formula:"):
+            out["formula"] = s[len("Formula:") :].strip()
+        elif s.startswith("Grade:"):
+            out["grade"] = s[len("Grade:") :].strip()
+        elif s.startswith("Fit level:"):
+            out["fit_level"] = s[len("Fit level:") :].strip()
+        elif s.startswith("Status:"):
+            out["status"] = s[len("Status:") :].strip()
+        elif s.startswith("Final status:"):
+            out["final_status"] = s[len("Final status:") :].strip()
+        elif s.startswith("Voyager audit (of Fate formula):"):
+            rest = s[len("Voyager audit (of Fate formula):") :].strip()
+            out["voyager_audit"] = rest
+            if "reverse_ok: Some(true)" in rest:
+                out["voyager_reverse_ok"] = True
+            elif "reverse_ok: Some(false)" in rest:
+                out["voyager_reverse_ok"] = False
+        elif s.startswith("Fate → Voyager:"):
+            if not out["voyager_audit"]:
+                out["voyager_audit"] = s[len("Fate → Voyager:") :].strip()
+            if "FAILED" in s:
+                out["voyager_reverse_ok"] = False
+            elif "reverse-verified" in s.lower():
+                out["voyager_reverse_ok"] = True
+    return out
+
+
+def explore(
+    sequence: str,
+    *,
+    mode: str = "full",
+    save_pending: bool = False,
+    binary: str | None = None,
+) -> dict[str, Any]:
+    """Fate explores (Formula/Grade); Voyager reverse-audits when mode=full.
+
+    Modes: fast | verified | loop | full (default full for industry SDK use).
+    """
+    mode = (mode or "full").strip().lower()
+    if mode not in {"fast", "verified", "loop", "full"}:
+        raise SwindError(f"invalid explore mode: {mode}")
+    args = ["explore", sequence, "--mode", mode]
+    if save_pending:
+        args.append("--save-pending")
+    proc = run_swind(args, binary=binary)
+    parsed = _parse_explore_stdout(proc.stdout)
+    parsed["sequence"] = sequence
+    parsed["mode"] = mode
+    parsed["stdout"] = proc.stdout
+    return parsed
+
+
+def pipeline(manifest: str | Path, *, binary: str | None = None, cwd: Path | None = None) -> dict[str, Any]:
+    """Run fixed end-to-end industry pipeline; exit 0 only if every gate passes."""
+    path = Path(manifest)
+    if not path.is_file() and not path.is_dir():
+        raise SwindError(f"pipeline manifest not found: {manifest}")
+    proc = run_swind(["pipeline", str(path)], binary=binary, cwd=cwd)
+    text = proc.stdout
+    passed = "== PASS" in text or "result: **PASS**" in text
+    return {
+        "ok": passed,
+        "manifest": str(path.resolve()),
+        "stdout": text,
+        "authority": {
+            "formula_grade": "Fate",
+            "reverse_derivation": "Voyager",
+        },
+    }

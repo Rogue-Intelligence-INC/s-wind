@@ -1,6 +1,11 @@
-# S-wind 当前状态快照
+# S-wind 研究快照（历史文档，不是产品当前状态）
 
-> 运行 `cargo run --release --bin swind_unified_model_v2` 查看完整输出
+> 本文件记录的是研究脚本 `swind_unified_model_v2` 的一次输出（P(D)/Q(D) 多项式恒等式），不是 S-wind 产品的
+> 当前状态或入口。当前入口与运行逻辑见 ARCHITECTURE.md、pipelines/README.md 和 `swind help`：
+> `swind explore <seq> --mode verified|loop|full`、`swind fit`、`swind pipeline <manifest>`。
+> 下表中的物理对应（α⁻¹、质量比等）是研究观察，未经分级验证，不能作为结论引用。
+>
+> 复现此快照：`cargo run --release --bin swind_unified_model_v2`
 
 ## 核心结果
 

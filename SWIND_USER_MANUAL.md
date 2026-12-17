@@ -38,7 +38,7 @@ fn main() {
     let mut fate = Fate::new();
     
     let signal = vec![EPR::from_i128(1), EPR::from_i128(2), EPR::from_i128(3)];
-    let result = fate.explore(&signal, &kb);
+    let result = fate.explore_with_verification(&signal, &kb);  // gated path; fate.explore() is the ungated fast path
     
     println!("Status: {}", result.status.label());
     if let Some(formula) = result.formula {
@@ -119,7 +119,7 @@ let mut fate = Fate::new();
 
 // 输入信号进行探索
 let signal = vec![EPR::from_i128(1), EPR::from_i128(2), EPR::from_i128(3)];
-let result = fate.explore(&signal, &kb);
+let result = fate.explore_with_verification(&signal, &kb);  // gated path; fate.explore() is the ungated fast path
 
 // 检查结果
 println!("Status: {}", result.status.label());
@@ -145,9 +145,13 @@ ID: LEVEL_UP_36
 
 ---
 
-## 5. Voyager 反推验证
+## 5. Voyager 反推验证（对 Fate 公式）
 
-### 5.1 基本用法
+原初分工：Fate 探索并给出 Formula/Grade；Voyager **只**反推验证该公式并输出推导，不另立一套结论。
+
+产品路径请用 `Fate::full_exploration` / `Fate::audit_with_voyager`，或 `ExperimentRunner::run_with_result`。
+
+### 5.1 基本用法（底层 detector，研究用）
 
 ```rust
 use voyager::{PreciseSignalDetector, Rational};
@@ -161,7 +165,7 @@ let signal = vec![
     Rational::new(3, 2),
 ];
 
-// 检测模式
+// 检测模式（底层能力；产品 Formula 仍以 Fate 为准）
 let result = detector.detect_signal_precisely(signal.clone());
 
 // 获取推导
@@ -288,32 +292,34 @@ println!("新发现 ID: {}", id);
 
 ---
 
-## 9. 运行实验
+## 9. 运行（当前入口，以 ARCHITECTURE.md、pipelines/README.md 和 src/bin/swind.rs 为准）
 
 ### 9.1 命令行
 
 ```bash
-# 前沿实验
-cargo run --bin frontier_experiments --release
+cargo build --release --bin swind
 
-# 高价值实验
-cargo run --bin high_value_experiments --release
+# 序列探索（默认 loop；分级路径为 verified / loop / full；fast 为未分级快路径，结果不能作为结论）
+swind explore "10,17,24"
+swind explore "12,21,34,51,72,97,126,159" --mode verified --save-pending
+swind explore "1/2,1/3,1/4" --mode full   # Fate 探索 → Voyager 反推 Fate 公式 → Space；Formula/Grade/OOS 仅 Fate
 
-# 反推验证示例
-cargo run --example reverse_verification --release
+# 穷举精确拟合
+swind fit data.json --grid 40 --top 5
 
-# 生成输出文件
-cargo run --bin generate_output --release
+# 固定端到端行业流程（单个 manifest 或目录）
+swind pipeline pipelines/<project>.json
 ```
+
+旧文档中的 frontier_experiments、high_value_experiments、generate_output（src/bin）和 reverse_verification（examples）
+在当前仓库中已不存在，不再是可用入口。
 
 ### 9.2 输出文件
 
-```
-s-wind-sim/output/
-├── {problem}_answer_{timestamp}.tex      # 答案
-├── {problem}_reverse_{timestamp}.tex     # 反推验证
-└── {problem}_derivation_{timestamp}.tex  # 详细推导
-```
+pipeline 的全部输出写入 manifest 声明的 output_dir（PIPELINE_REPORT.md、run_manifest.json、optimizer_log.txt、
+derivations/、kb.json、kb_export.tex、evidence.json、EVIDENCE.md 等），优化器自己的文件通过
+SWIND_OUTPUT_DIR 写到同一目录。ExperimentRunner 的答案 / 反推 / 推导 TeX 写入其 output_dir（pipeline 中为
+output_dir/derivations/）。
 
 ---
 
@@ -339,7 +345,7 @@ expr.to_latex()  // "n^{2}"
 
 ### ExplorationResult.derivation_steps
 ```rust
-let result = fate.explore(&signal, &kb);
+let result = fate.explore_with_verification(&signal, &kb);  // gated path; fate.explore() is the ungated fast path
 for step in result.derivation_steps {
     println!("{}", step);  // S-wind 自动生成的推导步骤
 }

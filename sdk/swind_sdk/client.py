@@ -58,3 +58,21 @@ class Client:
         if channels:
             body["channels"] = channels
         return self._request("POST", "/v1/export/from-evidence", body)
+
+    def explore(
+        self,
+        sequence: str,
+        *,
+        mode: str = "full",
+        save_pending: bool = False,
+    ) -> dict:
+        """Fate explores (Formula/Grade); Voyager reverse-audits when mode=full."""
+        return self._request(
+            "POST",
+            "/v1/explore",
+            {"sequence": sequence, "mode": mode, "save_pending": save_pending},
+        )
+
+    def pipeline(self, manifest: str) -> dict:
+        """Run industry pipeline manifest (or directory of manifests)."""
+        return self._request("POST", "/v1/pipeline", {"manifest": manifest})

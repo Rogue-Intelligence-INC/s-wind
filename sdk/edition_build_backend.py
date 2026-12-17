@@ -38,7 +38,7 @@ def metadata(config):
             "License-File: LICENSE",
             "Description-Content-Type: text/markdown",
             "Requires-Dist: cryptography>=42",
-            "Project-URL: Repository, https://github.com/Rogue-Intelligence-INC/s-wind",
+            "Project-URL: Repository, https://github.com/Rogue-Intelligence-INC/s-wind-windows",
             "",
             (ROOT / "PACKAGE_README.md").read_text(encoding="utf-8"),
             "",

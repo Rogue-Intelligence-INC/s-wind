@@ -26,5 +26,5 @@ Unified framework from one algebraic axiom \(\Phi^2 = \Phi + 1\): roots \(\varph
 
 ## Repository
 
-- **Code & papers**: [github.com/Rogue-Intelligence-INC/s-wind](https://github.com/Rogue-Intelligence-INC/s-wind)
+- **Code & papers**: [github.com/Rogue-Intelligence-INC/s-wind-windows](https://github.com/Rogue-Intelligence-INC/s-wind-windows)
 - **Papers path**: `papers/E7_D2_theory/`
